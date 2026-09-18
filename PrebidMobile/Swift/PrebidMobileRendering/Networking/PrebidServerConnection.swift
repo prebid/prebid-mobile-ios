@@ -26,7 +26,11 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
     
     public private(set) var userAgentService = UserAgentService.shared
     
-    var protocolClasses: [URLProtocol.Type] = []
+    var protocolClasses: [URLProtocol.Type] = [] {
+        // `URLSessionConfiguration` is copied when the session is created, so a
+        // change to the protocol list only takes effect on a rebuilt session.
+        didSet { invalidateSession() }
+    }
     
     public static let shared = PrebidServerConnection()
     
@@ -59,11 +63,22 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
     // The unique identifier of connection. Predominantly uses in tests.
     let internalID = UUID()
     
+    // Only bounds requests that don't set their own `timeoutInterval`; see `session`.
+    private static let sessionTimeout: TimeInterval = 60
+    
+    private let sessionLock = NSLock()
+    
+    private var cachedSession: URLSession?
+    
     // MARK: Init
     
     convenience init(userAgentService: UserAgentService) {
         self.init()
         self.userAgentService = userAgentService
+    }
+    
+    deinit {
+        invalidateSession()
     }
     
     // MARK: - Public methods
@@ -74,8 +89,8 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
         }
         
         request.httpMethod = HTTPMethodGET
+        request.timeoutInterval = PrebidConstants.FIRE_AND_FORGET_TIMEOUT
         
-        let session = createSession(PrebidConstants.FIRE_AND_FORGET_TIMEOUT)
         let task = session.dataTask(with: request)
         task.resume()
     }
@@ -101,10 +116,9 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
         }
         
         request.httpMethod = HTTPMethodPOST
-        request.timeoutInterval = timeout
+        request.setTimeoutInterval(timeout)
         request.setValue(contentType, forHTTPHeaderField: PrebidServerConnection.contentTypeKey)
         
-        let session = createSession(timeout)
         let task = session.uploadTask(with: request, from: data) { data, response, error in
             PrebidServerConnection.proccessResponse(request, urlResponse: response, responseData: data, error: error,
                                                     fullServerCallback: callback)
@@ -119,8 +133,8 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
         }
         
         request.setValue(PrebidServerConnection.contentTypeVal, forHTTPHeaderField: PrebidServerConnection.contentTypeKey)
+        request.timeoutInterval = PrebidConstants.FIRE_AND_FORGET_TIMEOUT
         
-        let session = createSession(PrebidConstants.FIRE_AND_FORGET_TIMEOUT)
         let task = session.dataTask(with: request) { data, response, error in
             PrebidServerConnection.proccessResponse(request, urlResponse: response,
                                                     responseData: data, error: error, fullServerCallback: callback)
@@ -138,10 +152,9 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
         }
         
         request.httpMethod = headersOnly ? HTTPMethodHEAD : HTTPMethodGET
-        request.timeoutInterval = timeout
+        request.setTimeoutInterval(timeout)
         request.setValue(PrebidServerConnection.contentTypeVal, forHTTPHeaderField: PrebidServerConnection.contentTypeKey)
         
-        let session = createSession(timeout)
         let task = session.dataTask(with: request) { data, response, error in
             PrebidServerConnection.proccessResponse(request, urlResponse: response,
                                                     responseData: data, error: error, fullServerCallback: callback)
@@ -213,14 +226,45 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
         fullServerCallback(serverResponse)
     }
     
-    private func createSession(_ timeout: TimeInterval) -> URLSession {
+    /// A single session shared by every request this connection makes.
+    ///
+    /// `URLSession` keeps its connection pool per session, so creating one per request
+    /// forced a fresh DNS + TCP + TLS handshake every time. Reusing one session lets
+    /// consecutive requests to the same host ride an already-open connection.
+    ///
+    /// Internal rather than private so tests can assert the identity is stable.
+    var session: URLSession {
+        sessionLock.lock()
+        defer { sessionLock.unlock() }
+        
+        if let cachedSession = cachedSession {
+            return cachedSession
+        }
+        
         let config = URLSessionConfiguration.ephemeral
         config.httpCookieAcceptPolicy = .never
         config.httpCookieStorage = nil
-        config.timeoutIntervalForRequest = timeout
+        // Requests carry their own `timeoutInterval`, which takes precedence over this
+        // value, so the session-level timeout only has to be permissive enough not to
+        // pre-empt them.
+        config.timeoutIntervalForRequest = PrebidServerConnection.sessionTimeout
         config.protocolClasses = protocolClasses
         
-        return URLSession(configuration: config)
+        let session = URLSession(configuration: config)
+        
+        cachedSession = session
+        return session
+    }
+    
+    /// Drops the cached session. `finishTasksAndInvalidate()` lets the requests already in
+    /// flight complete and call back, then releases the session and its connections.
+    private func invalidateSession() {
+        sessionLock.lock()
+        let session = cachedSession
+        cachedSession = nil
+        sessionLock.unlock()
+        
+        session?.finishTasksAndInvalidate()
     }
     
     // When the request cannot be created, the callback still runs, with the error, so a caller waiting
@@ -269,5 +313,17 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
         }
         
         return request
+    }
+}
+
+// MARK: - Helpers
+
+fileprivate extension URLRequest {
+    
+    /// Applies `timeout` only when it is a real value, leaving the `URLRequest`
+    /// default in place otherwise.
+    mutating func setTimeoutInterval(_ timeout: TimeInterval) {
+        guard timeout > 0 else { return }
+        timeoutInterval = timeout
     }
 }
