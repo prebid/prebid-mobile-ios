@@ -74,6 +74,7 @@
 		99B695CC25C8DD65E4C23901 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 2E313EDA8B6F6AE151BC5A94 /* GoogleMobileAds */; };
 		E5D79CAC2FADC40F00C0C44A /* GAMEventHandlerRequestConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D79CAB2FADC40F00C0C44A /* GAMEventHandlerRequestConfigurationTests.swift */; };
 		E5D79CAE2FADC40F00C0C44A /* GAMBannerEventHandlerImpressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D79CAD2FADC40F00C0C44A /* GAMBannerEventHandlerImpressionTests.swift */; };
+		E5D79CAE2FADC40F00C0C44B /* GAMFullScreenEventHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D79CAD2FADC40F00C0C44B /* GAMFullScreenEventHandlerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -169,6 +170,7 @@
 		92F438B9276896FF00FDC950 /* PrebidMobile.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobile.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E5D79CAB2FADC40F00C0C44A /* GAMEventHandlerRequestConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GAMEventHandlerRequestConfigurationTests.swift; sourceTree = "<group>"; };
 		E5D79CAD2FADC40F00C0C44A /* GAMBannerEventHandlerImpressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GAMBannerEventHandlerImpressionTests.swift; sourceTree = "<group>"; };
+		E5D79CAD2FADC40F00C0C44B /* GAMFullScreenEventHandlerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GAMFullScreenEventHandlerTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -250,6 +252,7 @@
 				344A7F07250B73BA00743A93 /* TestModels */,
 				E5D79CAB2FADC40F00C0C44A /* GAMEventHandlerRequestConfigurationTests.swift */,
 				E5D79CAD2FADC40F00C0C44A /* GAMBannerEventHandlerImpressionTests.swift */,
+				E5D79CAD2FADC40F00C0C44B /* GAMFullScreenEventHandlerTests.swift */,
 			);
 			path = PrebidMobileGAMEventHandlersTests;
 			sourceTree = "<group>";
@@ -702,6 +705,7 @@
 				344A7F0C250B744D00743A93 /* GADAdSize+Equatable.swift in Sources */,
 				E5D79CAC2FADC40F00C0C44A /* GAMEventHandlerRequestConfigurationTests.swift in Sources */,
 				E5D79CAE2FADC40F00C0C44A /* GAMBannerEventHandlerImpressionTests.swift in Sources */,
+				E5D79CAE2FADC40F00C0C44B /* GAMFullScreenEventHandlerTests.swift in Sources */,
 				3405F951250A55AE00268A77 /* GAMBannerViewWrapperTest.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
