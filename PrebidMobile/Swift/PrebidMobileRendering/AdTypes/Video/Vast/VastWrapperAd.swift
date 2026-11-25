@@ -30,6 +30,9 @@ class VastWrapperAd: VastAbstractAd {
     /// in a response limited to one ad. Set by the ads builder.
     var fallbackAd: VastAbstractAd?
 
+    /// The verifications of the wrapper. They are merged into the InLine ads it resolves to.
+    var verificationParameters = VideoVerificationParameters()
+
     override init() {
         super.init()
     }
