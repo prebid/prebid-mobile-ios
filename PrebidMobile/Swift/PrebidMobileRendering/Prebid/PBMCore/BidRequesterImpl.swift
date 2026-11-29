@@ -20,13 +20,20 @@ class BidRequesterImpl: NSObject, BidRequester {
 
     private typealias Completion = (BidResponse?, Error?) -> Void
 
+    /// Time on top of the request timeouts before a bid request that has not finished is reported
+    /// as timed out. See `requestDeadline(forTimeout:)`.
+    static let requestDeadlineMargin: TimeInterval = 1
+
     private let connection: PrebidServerConnectionProtocol
     private let sdkConfiguration: Prebid
     private let targeting: Targeting
     private let adUnitConfiguration: AdUnitConfig
 
     private let completionLock = NSLock()
-    private var completion: Completion?
+    /// The request in flight. Its ID tells its own network callback and deadline apart from those
+    /// of an earlier request that the deadline already completed.
+    private var pendingRequest: (id: UInt, completion: Completion)?
+    private var lastRequestID: UInt = 0
 
     required init(
         connection: PrebidServerConnectionProtocol,
@@ -54,12 +61,10 @@ class BidRequesterImpl: NSObject, BidRequester {
             return
         }
 
-        if isRequestInProgress {
+        guard let requestID = startRequest(completion) else {
             completion(nil, PBMError.requestInProgress())
             return
         }
-
-        setCompletion(completion)
 
         let requestString = rtbRequest()
 
@@ -69,7 +74,7 @@ class BidRequesterImpl: NSObject, BidRequester {
         } catch {
             // Release the completion stored above, or every later request on this
             // instance fails with requestInProgress
-            _ = takeCompletion()
+            _ = takeCompletion(of: requestID)
             completion(nil, error)
             return
         }
@@ -85,15 +90,20 @@ class BidRequesterImpl: NSObject, BidRequester {
 
         let rtbRequestData = requestString?.data(using: .utf8)
 
+        let requestDeadline = Self.requestDeadline(forTimeout: postTimeout)
+        DispatchQueue.global().asyncAfter(deadline: .now() + requestDeadline) { [weak self] in
+            self?.completeTimedOutRequest(requestID, deadline: requestDeadline, requestServerURL: requestServerURL)
+        }
+
         let requestDate = Date()
         connection.post(requestServerURL, data: rtbRequestData, timeout: postTimeout) { [weak self] serverResponse in
             guard let self else { return }
 
             // Fix for GitHub Issue #1195: Thread-safe completion handling
             // Protect against duplicate callback invocations (redirects, retries, network bugs)
-            guard let completion = self.takeCompletion() else {
-                // Completion already called or nil - this is a duplicate callback
-                Log.info("WARNING: Network callback invoked multiple times. Ignoring duplicate callback. Thread: \(Thread.current)")
+            guard let completion = self.takeCompletion(of: requestID) else {
+                // Completion already called: a duplicate callback, or a response after the request deadline
+                Log.info("WARNING: Ignoring a network callback for a bid request that has already completed. It is a duplicate callback or arrived after the request deadline. Thread: \(Thread.current)")
                 return
             }
 
@@ -229,25 +239,62 @@ class BidRequesterImpl: NSObject, BidRequester {
         idString.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
+    // MARK: - Request deadline
+
+    /// The longest a bid request may take before it is reported as timed out, so that its
+    /// completion is always called.
+    ///
+    /// The URLSession timeout restarts whenever data arrives. It ends a request that stops
+    /// responding, a redirect included, but not one whose response keeps arriving slowly. The
+    /// deadline allows one timeout to connect and one to read the response, plus a margin, so a
+    /// request that the server answers within the timeout finishes well before it.
+    static func requestDeadline(forTimeout timeout: TimeInterval) -> TimeInterval {
+        2 * timeout + requestDeadlineMargin
+    }
+
+    private func completeTimedOutRequest(_ requestID: UInt, deadline: TimeInterval, requestServerURL: String) {
+        guard let completion = takeCompletion(of: requestID) else {
+            return
+        }
+
+        let message = "The bid request did not finish within \(Int(deadline * 1000)) ms."
+        Log.warn("\(message) It is reported as timed out, and its response, if one arrives, is ignored.")
+
+        // The error URLSession reports when a request times out, so callers handle both alike.
+        completion(nil, NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut, userInfo: [
+            NSLocalizedDescriptionKey: message,
+            NSURLErrorFailingURLStringErrorKey: requestServerURL
+        ]))
+    }
+
     // MARK: - Completion storage
 
-    private var isRequestInProgress: Bool {
+    /// Stores the completion of a new request and returns the request's ID, or returns `nil`
+    /// without storing it when another request is in flight.
+    private func startRequest(_ completion: @escaping Completion) -> UInt? {
         completionLock.lock()
         defer { completionLock.unlock() }
-        return completion != nil
+
+        guard pendingRequest == nil else {
+            return nil
+        }
+
+        lastRequestID &+= 1
+        pendingRequest = (lastRequestID, completion)
+        return lastRequestID
     }
 
-    private func setCompletion(_ newCompletion: @escaping Completion) {
+    /// Returns the completion of the request with this ID, once. Returns `nil` when that request
+    /// has already completed.
+    private func takeCompletion(of requestID: UInt) -> Completion? {
         completionLock.lock()
         defer { completionLock.unlock() }
-        completion = newCompletion
-    }
 
-    private func takeCompletion() -> Completion? {
-        completionLock.lock()
-        defer { completionLock.unlock() }
-        let taken = completion
-        completion = nil
-        return taken
+        guard let pendingRequest, pendingRequest.id == requestID else {
+            return nil
+        }
+
+        self.pendingRequest = nil
+        return pendingRequest.completion
     }
 }
