@@ -5,9 +5,6 @@
       location = "group:PrebidMobile.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:Example/PrebidDemo/PrebidDemo.xcodeproj">
-   </FileRef>
-   <FileRef
       location = "group:EventHandlers/EventHandlers.xcodeproj">
    </FileRef>
    <FileRef

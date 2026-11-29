@@ -35,10 +35,10 @@ files under `.claude/`.
 ./scripts/buildPrebidMobile.sh
 
 # SPM release (run by .github/workflows/SPM.yml on version tags, in this order)
-./scripts/verifySPM.sh      # build the SPM demo against local copies of both packages; pushes nothing
+./scripts/verifySPM.sh      # build the demo apps against local copies of both packages; pushes nothing
 ./scripts/syncSPM.sh        # copy the package sources into a checkout of an SPM repo
 ./scripts/publishSPM.sh     # commit, push and tag that checkout
-./scripts/buildPrebidSPM.sh # build the SPM demo against the published packages
+./scripts/buildPrebidSPM.sh # build the demo apps against the published packages
 ```
 
 Development dependencies use Swift Package Manager; CocoaPods is not required to build this workspace. Build output goes to `generated/output/` as `XC<name>.xcframework` (e.g. `XCPrebidMobile.xcframework`). Logs go to `generated/log/prebid_mobile_build.log`. The script ends by running `./scripts/verifyXCFrameworkInterfaces.sh`, which typechecks each XCFramework's `.swiftinterface` files the way a consumer's compiler does; `xcodebuild` skips that check, so a broken interface otherwise archives cleanly. Build uses `Lib-`-prefixed scheme names (`Lib-PrebidMobile`, etc.) to avoid colliding with auto-generated SPM schemes.
@@ -54,6 +54,11 @@ Development dependencies use Swift Package Manager; CocoaPods is not required to
 
 # Run adapter tests (GAM, AdMob, MAX)
 ./scripts/testPrebidMobileAdapters.sh
+
+# Run the GMA integration checks and the smoke UI tests (InternalTestApp, live servers),
+# used on bump-to branches and with the run-full-tests label
+./scripts/testInternalTestApp.sh --gma
+./scripts/testInternalTestApp.sh --smoke-ui
 ```
 
 Flags: `--latest` is a no-op kept for backward compatibility (the old iOS 13 sanity run is gone); `--quick` switches the test plan from `PrebidMobileTests` (full) to `PrebidMobilePRTests` (PR subset). The script creates the `iPhone-17-Pro-PrebidMobile` simulator, runs `build-for-testing` then `test-without-building` with `-retry-tests-on-failure`, then deletes the simulator, on failure too. Any pre-existing simulator with that name is deleted first; if that fails, the script stops instead of creating a second one.
@@ -101,40 +106,42 @@ the tested vendor versions for local SPM builds. To update a vendor dependency,
 change the exact project requirements, then commit the refreshed workspace and root lockfiles. See
 `docs/development-dependencies.md`.
 
-Open `Example/PrebidDemo/PrebidDemoSPM.xcodeproj` separately to build the published
-SPM consumer. Keep it outside the native workspace: Xcode resolves one package
-graph per container, and published adapter ranges must not constrain native vendor
-upgrades. It shares demo sources and resources, but has independent project IDs,
-DerivedData, and package resolution. Command-line consumer builds use
-`.build/spm-demo/` and `.swiftpm-spm-demo-cache/`. Native projects use Xcode's standard
-product paths; no `LocalPrebid` build-folder override is needed.
+Open `Example/PrebidDemo/PrebidDemo.xcodeproj` on its own to build the demo apps,
+PrebidDemoSwift and PrebidDemoObjectiveC. They show a publisher's integration: they get the SDK
+and the adapters from the published SPM packages (`prebid-mobile-ios-sdk` and
+`prebid-mobile-ios-adapters`, Up to Next Major Version), never from this checkout, so demo code
+can use only released API. An example of a new API goes into InternalTestApp with the API, and
+into the demo apps once a release ships it. Keep the demo project outside the native workspace:
+Xcode resolves one package graph per container, and published adapter ranges must not constrain
+native vendor upgrades. Command-line demo builds use `.build/spm-demo/` and
+`.swiftpm-spm-demo-cache/`. Native projects use Xcode's standard product paths; no
+`LocalPrebid` build-folder override is needed.
 
 ```bash
-./scripts/verifyDevelopmentApps.sh # compile demo, internal, Skadn, and test/UI-test targets
-./scripts/verifyDevelopmentApps.sh --with-spm-demo # also build the standalone published consumer
+./scripts/verifyDevelopmentApps.sh # compile the internal and Skadn apps and their test/UI-test targets
+./scripts/verifyDevelopmentApps.sh --with-spm-demo # also build the demo apps against the published packages
 ./scripts/verifyDependencyIsolation.sh # check that the native and published package graphs stay separate
 ./scripts/testDevelopmentSupport.sh # run the internal app's form, mock-server and settings smoke tests
 ```
 
-PR CI runs `verifyDevelopmentApps.sh` without `--with-spm-demo`: the SPM demo compiles the
-Swift demo sources against the published packages, so it fails any PR that uses new SDK API in
-the demo until that API is released. A separate PR job runs `verifySPM.sh` against
-candidate package sources in a temporary consumer workspace, validating new APIs and
-vendor-major upgrades before publication.
+PR CI runs `verifyDevelopmentApps.sh --with-spm-demo`, so a demo change that needs SDK API no
+release has shipped fails. A separate PR job runs `verifySPM.sh`, which builds the demo apps
+against candidate package sources in a temporary workspace, validating vendor-major upgrades
+and the package layout before publication. Each of these builds fails unless every app embeds
+`OMSDK_Prebidorg.framework`; Xcode runs hide a missing embed.
 
 ## Architecture
 
 ### Workspace Structure
 
-The workspace (`PrebidMobile.xcworkspace`) contains five projects:
+The workspace (`PrebidMobile.xcworkspace`) contains four projects:
 - `PrebidMobile.xcodeproj` — core SDK + unit tests
 - `EventHandlers/EventHandlers.xcodeproj` — ad network adapters
-- `Example/PrebidDemo/PrebidDemo.xcodeproj` — demo apps
-- `InternalTestApp/InternalTestApp.xcodeproj` — internal apps and mock server
+- `InternalTestApp/InternalTestApp.xcodeproj` — internal apps, mock server, GMA integration checks and smoke UI tests
 - `tools/TestUtils/TestUtils.xcodeproj` — shared testing helpers
 
-The published-package consumer is a separate project,
-`Example/PrebidDemo/PrebidDemoSPM.xcodeproj`, and must not be added to this workspace.
+The demo apps, which consume the published packages, are a separate project,
+`Example/PrebidDemo/PrebidDemo.xcodeproj`, and must not be added to this workspace.
 
 ### Core SDK (`PrebidMobile/`)
 
@@ -175,7 +182,7 @@ Framework build uses `Lib-PrebidMobile`, `Lib-PrebidMobileGAMEventHandlers`, `Li
 GitHub Actions (macOS 26, with the Xcode version in `.xcode-version`, selected by `.github/actions/select-xcode`):
 - PRs run quick tests (`--latest --quick`) unless labeled `run-full-tests`
 - Branch names starting with `bump-to` trigger full test suite + UI/integration tests
-- Version tags run the SPM sync (`SPM.yml`): the SPM demo must build against local copies of both packages before anything is pushed to `prebid-mobile-ios-sdk` and `prebid-mobile-ios-adapters`, and GitHub releases are created only after the demo also builds against the published packages
+- Version tags run the SPM sync (`SPM.yml`): the demo apps must build against local copies of both packages before anything is pushed to `prebid-mobile-ios-sdk` and `prebid-mobile-ios-adapters`, and GitHub releases are created only after the demo also builds against the published packages
 
 ## Test seams
 

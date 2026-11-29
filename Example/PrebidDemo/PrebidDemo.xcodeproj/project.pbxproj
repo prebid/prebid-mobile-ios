@@ -7,7 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0B9C887BE298A3206ABA92F5 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 0782A1B5E6CE3F5772D04929 /* GoogleMobileAds */; };
+		02AB22DD17BE192E28A03D71 /* InAppDisplayBannerExtendedIdProviderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26A05EA109C4D2BB26350274 /* InAppDisplayBannerExtendedIdProviderViewController.swift */; };
+		0354DDB779411EAF8E7A3C1F /* AppLovinSDK in Frameworks */ = {isa = PBXBuildFile; productRef = C45B8F6F6E5820EA6EEB1179 /* AppLovinSDK */; };
+		19A206172324DD4008286B61 /* GoogleInteractiveMediaAds in Frameworks */ = {isa = PBXBuildFile; productRef = C0397F3C03229D060C966DC5 /* GoogleInteractiveMediaAds */; };
+		21DC5FFD186794102D587199 /* PrebidMobile in Frameworks */ = {isa = PBXBuildFile; productRef = 03C81753A8CFCE13EB4028A6 /* PrebidMobile */; };
+		24FC5450DC9058EDCD3276BF /* AppLovinSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 93FB8BD874E7C460DAEE5F87 /* AppLovinSDK */; };
+		35EDE314F5E78D5020546F49 /* PrebidMobile in Frameworks */ = {isa = PBXBuildFile; productRef = A9A4499035E1D393DAE3FCF1 /* PrebidMobile */; };
 		53072B562921021B00228462 /* GAMOriginalAPIDisplayInterstitialViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53072B552921021B00228462 /* GAMOriginalAPIDisplayInterstitialViewController.swift */; };
 		53072B592921023E00228462 /* InterstitialBaseViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53072B572921023E00228462 /* InterstitialBaseViewController.swift */; };
 		53072B5A2921023E00228462 /* InterstitialBaseViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 53072B582921023E00228462 /* InterstitialBaseViewController.xib */; };
@@ -34,15 +39,8 @@
 		530D4AAD291A4BC600A2C796 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 530D4AAB291A4BC600A2C796 /* Main.storyboard */; };
 		530D4AAF291A4BC700A2C796 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 530D4AAE291A4BC700A2C796 /* Assets.xcassets */; };
 		530D4AB2291A4BC700A2C796 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 530D4AB0291A4BC700A2C796 /* LaunchScreen.storyboard */; };
-		530E7210292F8DC30025B44D /* PrebidMobile.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 53F3603F292EACEB001C1183 /* PrebidMobile.framework */; };
-		530E7211292F8DC30025B44D /* PrebidMobile.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 53F3603F292EACEB001C1183 /* PrebidMobile.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		530E7213292F8DC40025B44D /* PrebidMobileAdMobAdapters.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 53F36043292EACF0001C1183 /* PrebidMobileAdMobAdapters.framework */; };
-		530E7215292F8DC60025B44D /* PrebidMobileGAMEventHandlers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 53F36044292EACF0001C1183 /* PrebidMobileGAMEventHandlers.framework */; };
-		530E7217292F8DC70025B44D /* PrebidMobileMAXAdapters.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 53F36045292EACF0001C1183 /* PrebidMobileMAXAdapters.framework */; };
 		533784C82AC2C883009A8650 /* GAMOriginalAPIMultiformatNativeStylesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 533784C72AC2C883009A8650 /* GAMOriginalAPIMultiformatNativeStylesViewController.swift */; };
 		533784CC2AC2CFF5009A8650 /* GAMOriginalAPIMultiformatNativeStylesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 533784CB2AC2CFF5009A8650 /* GAMOriginalAPIMultiformatNativeStylesViewController.m */; };
-		533E0FBE29111B36000CC24F /* PrebidGMASDKTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 533E0FBD29111B36000CC24F /* PrebidGMASDKTests.swift */; };
-		533E0FC529111D7E000CC24F /* LoggerHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 533E0FC429111D7E000CC24F /* LoggerHelper.swift */; };
 		5344E69F2922796000A1F582 /* InAppNativeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5344E69E2922796000A1F582 /* InAppNativeViewController.swift */; };
 		5344E6A129227BFE00A1F582 /* GAMDisplayBannerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5344E6A029227BFE00A1F582 /* GAMDisplayBannerViewController.swift */; };
 		5344E6A329227DE100A1F582 /* GAMVideoBannerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5344E6A229227DE100A1F582 /* GAMVideoBannerViewController.swift */; };
@@ -71,8 +69,6 @@
 		534C61612CB850FD0026119A /* GAMDisplayRewardedViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 534C61602CB850FD0026119A /* GAMDisplayRewardedViewController.m */; };
 		534C61642CB851C10026119A /* MAXDisplayRewardedViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 534C61632CB851C10026119A /* MAXDisplayRewardedViewController.m */; };
 		53514C962CFF97DB00A480C0 /* InAppDisplayBannerPluginRendererViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53514C952CFF97DB00A480C0 /* InAppDisplayBannerPluginRendererViewController.swift */; };
-		7F6A6ED74B52773CE63E319F /* SampleExtendedIdProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF065361C41EEE02770016CC /* SampleExtendedIdProvider.swift */; };
-		02AB22DD17BE192E28A03D71 /* InAppDisplayBannerExtendedIdProviderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26A05EA109C4D2BB26350274 /* InAppDisplayBannerExtendedIdProviderViewController.swift */; };
 		53514C9E2CFF988E00A480C0 /* SampleAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53514C982CFF988E00A480C0 /* SampleAdView.swift */; };
 		53514C9F2CFF988E00A480C0 /* SampleInterstitialController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53514C9B2CFF988E00A480C0 /* SampleInterstitialController.swift */; };
 		53514CA02CFF988E00A480C0 /* SampleRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53514C992CFF988E00A480C0 /* SampleRenderer.swift */; };
@@ -80,12 +76,9 @@
 		53514CA72CFFA52A00A480C0 /* SampleAdView.m in Sources */ = {isa = PBXBuildFile; fileRef = 53514CA62CFFA52A00A480C0 /* SampleAdView.m */; };
 		53514CAA2CFFA62700A480C0 /* SampleRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 53514CA92CFFA62700A480C0 /* SampleRenderer.m */; };
 		53514CAD2CFFA99200A480C0 /* InAppDisplayBannerPluginRendererViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 53514CAC2CFFA99200A480C0 /* InAppDisplayBannerPluginRendererViewController.m */; };
-		64DF52CFC88231640760A761 /* SampleExtendedIdProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = D3EDDB37E1E2243C4C9B3DB6 /* SampleExtendedIdProvider.m */; };
-		9181CEACEDB44C4F48373B6B /* InAppDisplayBannerExtendedIdProviderViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C507A4443FE81D4B7F1F387 /* InAppDisplayBannerExtendedIdProviderViewController.m */; };
 		53514CB02CFFAB6700A480C0 /* SampleInterstitialController.m in Sources */ = {isa = PBXBuildFile; fileRef = 53514CAF2CFFAB6700A480C0 /* SampleInterstitialController.m */; };
 		53514CB32CFFAD5E00A480C0 /* UIApplication+TopViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 53514CB22CFFAD5E00A480C0 /* UIApplication+TopViewController.m */; };
 		53514CB92CFFAECB00A480C0 /* InAppDisplayInterstitialPluginRendererViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 53514CB82CFFAECB00A480C0 /* InAppDisplayInterstitialPluginRendererViewController.m */; };
-		536937682D537A8F00AA6D08 /* GMAApiAvailabilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 536937672D537A8F00AA6D08 /* GMAApiAvailabilityTests.swift */; };
 		539928BF292534EB0078053C /* IntegrationCase.m in Sources */ = {isa = PBXBuildFile; fileRef = 539928BE292534EA0078053C /* IntegrationCase.m */; };
 		539928C2292535B70078053C /* AdFormatDescriptor.m in Sources */ = {isa = PBXBuildFile; fileRef = 539928C1292535B70078053C /* AdFormatDescriptor.m */; };
 		539928C92925379C0078053C /* IntegrationKindDescriptor.m in Sources */ = {isa = PBXBuildFile; fileRef = 539928C82925379C0078053C /* IntegrationKindDescriptor.m */; };
@@ -106,11 +99,6 @@
 		5399290429264C5A0078053C /* GAMOriginalAPIVideoInstreamViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5399290329264C5A0078053C /* GAMOriginalAPIVideoInstreamViewController.m */; };
 		539929072926580B0078053C /* GAMOriginalAPINativeBannerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 539929062926580B0078053C /* GAMOriginalAPINativeBannerViewController.m */; };
 		5399290A292665D80078053C /* GAMOriginalAPINativeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 53992909292665D80078053C /* GAMOriginalAPINativeViewController.m */; };
-		5399290C2926682F0078053C /* PrebidMobile.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5399290B2926682F0078053C /* PrebidMobile.framework */; };
-		5399290D2926682F0078053C /* PrebidMobile.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5399290B2926682F0078053C /* PrebidMobile.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		53992912292668520078053C /* PrebidMobileAdMobAdapters.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5399290F292668520078053C /* PrebidMobileAdMobAdapters.framework */; };
-		53992914292668520078053C /* PrebidMobileGAMEventHandlers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 53992910292668520078053C /* PrebidMobileGAMEventHandlers.framework */; };
-		53992916292668520078053C /* PrebidMobileMAXAdapters.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 53992911292668520078053C /* PrebidMobileMAXAdapters.framework */; };
 		539F960129DEE1DA0061E7A5 /* GAMOriginalAPIMultiformatBannerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539F960029DEE1DA0061E7A5 /* GAMOriginalAPIMultiformatBannerViewController.swift */; };
 		539F960329DEE3D40061E7A5 /* GAMOriginalAPIMultiformatInterstitialViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539F960229DEE3D40061E7A5 /* GAMOriginalAPIMultiformatInterstitialViewController.swift */; };
 		539F960629DEEA0A0061E7A5 /* GAMOriginalAPIMultiformatBannerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 539F960529DEEA0A0061E7A5 /* GAMOriginalAPIMultiformatBannerViewController.m */; };
@@ -121,7 +109,6 @@
 		53A368FD2AB8CBB300A03B3E /* MultiformatBaseViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 53A368FB2AB8CBB300A03B3E /* MultiformatBaseViewController.m */; };
 		53A368FE2AB8CBB300A03B3E /* MultiformatBaseViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 53A368FC2AB8CBB300A03B3E /* MultiformatBaseViewController.xib */; };
 		53A369012AB8CDEB00A03B3E /* GAMOriginalAPIMultiformatInAppNativeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 53A369002AB8CDEB00A03B3E /* GAMOriginalAPIMultiformatInAppNativeViewController.m */; };
-		53A369032AB9715500A03B3E /* MultiformatAdsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53A369022AB9715500A03B3E /* MultiformatAdsTest.swift */; };
 		53B03D8C291A6562000117E1 /* ExamplesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B03D8B291A6562000117E1 /* ExamplesViewController.swift */; };
 		53B03D8E291A66E7000117E1 /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B03D8D291A66E7000117E1 /* SettingsViewController.swift */; };
 		53B03D90291A7FD3000117E1 /* IntegrationKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B03D8F291A7FD3000117E1 /* IntegrationKind.swift */; };
@@ -169,69 +156,25 @@
 		53F35F4F2926D5C0001C1183 /* MAXNativeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 53F35F4E2926D5C0001C1183 /* MAXNativeViewController.m */; };
 		53F35F512926D702001C1183 /* MAXNativeAdView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 53F35F502926D702001C1183 /* MAXNativeAdView.xib */; };
 		53F35F57292792D6001C1183 /* SettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 53F35F56292792D6001C1183 /* SettingsViewController.m */; };
-		902B7FE1124C94CF090DABE2 /* AppLovinSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 9B69620BA8C7CF2C0D19E5F2 /* AppLovinSDK */; };
-		9205E49127B561A9003DCCCC /* TestExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9205E49027B561A9003DCCCC /* TestExtensions.swift */; };
-		9205E49427B5622B003DCCCC /* XCTestCase+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9205E49327B5622B003DCCCC /* XCTestCase+Extensions.swift */; };
-		B49E78EB655B64A7AF43A929 /* GoogleInteractiveMediaAds in Frameworks */ = {isa = PBXBuildFile; productRef = 6AFDB6AE3F96F2429D34FEC4 /* GoogleInteractiveMediaAds */; };
-		BE2456ABF48A8332F2CE37A1 /* GoogleInteractiveMediaAds in Frameworks */ = {isa = PBXBuildFile; productRef = B3FBF3A250FE146FCB65E211 /* GoogleInteractiveMediaAds */; };
-		C324CF5A29350A1F008DAA20 /* BannerVideoAdsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C324CF5929350A1F008DAA20 /* BannerVideoAdsTest.swift */; };
-		C324CF5C29350A23008DAA20 /* InterstitialVideoAdsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C324CF5B29350A23008DAA20 /* InterstitialVideoAdsTest.swift */; };
-		C324CF5E29350A25008DAA20 /* RewardedVideoAdsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C324CF5D29350A25008DAA20 /* RewardedVideoAdsTest.swift */; };
-		C38D69C529362B7700E82B31 /* BaseAdsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38D69BF29362B7700E82B31 /* BaseAdsTest.swift */; };
-		C38D69C629362B7700E82B31 /* NativeAdsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38D69C029362B7700E82B31 /* NativeAdsTest.swift */; };
-		C38D69C729362B7700E82B31 /* BannerAdsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38D69C129362B7700E82B31 /* BannerAdsTest.swift */; };
-		C38D69C829362B7700E82B31 /* InterstitialAdsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38D69C229362B7700E82B31 /* InterstitialAdsTest.swift */; };
-		C38D69C929362B7700E82B31 /* TestCases.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38D69C429362B7700E82B31 /* TestCases.swift */; };
+		5C9909C681E32C919A7D0627 /* GoogleInteractiveMediaAds in Frameworks */ = {isa = PBXBuildFile; productRef = 2562D95561F16794EE4FA7ED /* GoogleInteractiveMediaAds */; };
+		64B45829CF2A21069E5FD5D8 /* PrebidMobileMAXAdapters in Frameworks */ = {isa = PBXBuildFile; productRef = 4CF4F545E05BFD63C362D55F /* PrebidMobileMAXAdapters */; };
+		64DF52CFC88231640760A761 /* SampleExtendedIdProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = D3EDDB37E1E2243C4C9B3DB6 /* SampleExtendedIdProvider.m */; };
+		700CD2C5B69C16033B73807E /* PrebidMobileGAMEventHandlers in Frameworks */ = {isa = PBXBuildFile; productRef = 960D675AD9223A04ED0D3BF6 /* PrebidMobileGAMEventHandlers */; };
+		7F6A6ED74B52773CE63E319F /* SampleExtendedIdProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF065361C41EEE02770016CC /* SampleExtendedIdProvider.swift */; };
+		9181CEACEDB44C4F48373B6B /* InAppDisplayBannerExtendedIdProviderViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C507A4443FE81D4B7F1F387 /* InAppDisplayBannerExtendedIdProviderViewController.m */; };
+		A7F6221D2355B80D20E1A698 /* PrebidMobileAdMobAdapters in Frameworks */ = {isa = PBXBuildFile; productRef = 863973716B4391CBA70B4274 /* PrebidMobileAdMobAdapters */; };
+		B1AE57D33E27997D3C2B8CA1 /* PrebidMobileGAMEventHandlers in Frameworks */ = {isa = PBXBuildFile; productRef = 20F2A6B354FC64714F652565 /* PrebidMobileGAMEventHandlers */; };
+		BF575E65633BF3EDFA04DB7C /* PrebidMobileMAXAdapters in Frameworks */ = {isa = PBXBuildFile; productRef = 1B5401F74B23592617E87E98 /* PrebidMobileMAXAdapters */; };
+		C04719738F114E593D53FD17 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 7803D2D7B3D4C4342E9CCC2F /* GoogleMobileAds */; };
+		C37B64F809BC6521961FF17B /* PrebidMobileAdMobAdapters in Frameworks */ = {isa = PBXBuildFile; productRef = 4DEFF034395B8FCC1D0A9DA3 /* PrebidMobileAdMobAdapters */; };
 		C3ACBEAF2937A6DE00A9BAE2 /* UIApplication+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3ACBEAE2937A6DE00A9BAE2 /* UIApplication+Extensions.swift */; };
-		D7339154D955541F64CF45D0 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = CD7F6FB7002B6E8E951D11B8 /* GoogleMobileAds */; };
-		F442F3C11B90D158B34AA8ED /* AppLovinSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 966E5373EFAF0071924A1AE8 /* AppLovinSDK */; };
-		FA12E4F0231EB53A00CAA05B /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA12E4E0231EB4BB00CAA05B /* Constants.swift */; };
+		C7E57B3AEEE2ECFCB998BA22 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = ADCE54068D98C972B5E6FF69 /* GoogleMobileAds */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXContainerItemProxy section */
-		53F36061292EB1C2001C1183 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = FA12E453231E9C5900CAA05B /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 530D4AA2291A4BC600A2C796;
-			remoteInfo = PrebidDemoSwift;
-		};
-		C3781477292FE9FD00870845 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = FA12E453231E9C5900CAA05B /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 530D4AA2291A4BC600A2C796;
-			remoteInfo = PrebidDemoSwift;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		530E7212292F8DC30025B44D /* Embed Frameworks */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 10;
-			files = (
-				530E7211292F8DC30025B44D /* PrebidMobile.framework in Embed Frameworks */,
-			);
-			name = "Embed Frameworks";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		5399290E292668300078053C /* Embed Frameworks */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 10;
-			files = (
-				5399290D2926682F0078053C /* PrebidMobile.framework in Embed Frameworks */,
-			);
-			name = "Embed Frameworks";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXFileReference section */
-		383E9CE325712AC3006FA6F4 /* PrebidDemoTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "PrebidDemoTests-Bridging-Header.h"; sourceTree = "<group>"; };
+		26A05EA109C4D2BB26350274 /* InAppDisplayBannerExtendedIdProviderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppDisplayBannerExtendedIdProviderViewController.swift; sourceTree = "<group>"; };
+		3324AFA96D4D56B9A0C1649C /* SampleExtendedIdProvider.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SampleExtendedIdProvider.h; sourceTree = "<group>"; };
+		39321DFB354DF92105328754 /* InAppDisplayBannerExtendedIdProviderViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = InAppDisplayBannerExtendedIdProviderViewController.h; sourceTree = "<group>"; };
 		53072B552921021B00228462 /* GAMOriginalAPIDisplayInterstitialViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GAMOriginalAPIDisplayInterstitialViewController.swift; sourceTree = "<group>"; };
 		53072B572921023E00228462 /* InterstitialBaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterstitialBaseViewController.swift; sourceTree = "<group>"; };
 		53072B582921023E00228462 /* InterstitialBaseViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = InterstitialBaseViewController.xib; sourceTree = "<group>"; };
@@ -253,8 +196,6 @@
 		53072B802922753D00228462 /* InAppVideoInterstitialLandscapeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppVideoInterstitialLandscapeViewController.swift; sourceTree = "<group>"; };
 		53072B82292275EF00228462 /* InAppVideoRewardedViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppVideoRewardedViewController.swift; sourceTree = "<group>"; };
 		530923E929237E1F005C8B3C /* MAXNativeAdView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = MAXNativeAdView.xib; sourceTree = "<group>"; };
-		530D4A99291A4B1700A2C796 /* PrebidMobile.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobile.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		530D4A9C291A4B7400A2C796 /* PrebidMobile.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobile.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		530D4AA3291A4BC600A2C796 /* PrebidDemoSwift.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PrebidDemoSwift.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		530D4AA5291A4BC600A2C796 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		530D4AA7291A4BC600A2C796 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -265,8 +206,6 @@
 		533784C72AC2C883009A8650 /* GAMOriginalAPIMultiformatNativeStylesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GAMOriginalAPIMultiformatNativeStylesViewController.swift; sourceTree = "<group>"; };
 		533784CA2AC2CFF5009A8650 /* GAMOriginalAPIMultiformatNativeStylesViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GAMOriginalAPIMultiformatNativeStylesViewController.h; sourceTree = "<group>"; };
 		533784CB2AC2CFF5009A8650 /* GAMOriginalAPIMultiformatNativeStylesViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GAMOriginalAPIMultiformatNativeStylesViewController.m; sourceTree = "<group>"; };
-		533E0FBD29111B36000CC24F /* PrebidGMASDKTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrebidGMASDKTests.swift; sourceTree = "<group>"; };
-		533E0FC429111D7E000CC24F /* LoggerHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggerHelper.swift; sourceTree = "<group>"; };
 		5344E69E2922796000A1F582 /* InAppNativeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppNativeViewController.swift; sourceTree = "<group>"; };
 		5344E6A029227BFE00A1F582 /* GAMDisplayBannerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GAMDisplayBannerViewController.swift; sourceTree = "<group>"; };
 		5344E6A229227DE100A1F582 /* GAMVideoBannerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GAMVideoBannerViewController.swift; sourceTree = "<group>"; };
@@ -299,8 +238,6 @@
 		534C61622CB851C10026119A /* MAXDisplayRewardedViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MAXDisplayRewardedViewController.h; sourceTree = "<group>"; };
 		534C61632CB851C10026119A /* MAXDisplayRewardedViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MAXDisplayRewardedViewController.m; sourceTree = "<group>"; };
 		53514C952CFF97DB00A480C0 /* InAppDisplayBannerPluginRendererViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppDisplayBannerPluginRendererViewController.swift; sourceTree = "<group>"; };
-		EF065361C41EEE02770016CC /* SampleExtendedIdProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleExtendedIdProvider.swift; sourceTree = "<group>"; };
-		26A05EA109C4D2BB26350274 /* InAppDisplayBannerExtendedIdProviderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppDisplayBannerExtendedIdProviderViewController.swift; sourceTree = "<group>"; };
 		53514C982CFF988E00A480C0 /* SampleAdView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleAdView.swift; sourceTree = "<group>"; };
 		53514C992CFF988E00A480C0 /* SampleRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleRenderer.swift; sourceTree = "<group>"; };
 		53514C9B2CFF988E00A480C0 /* SampleInterstitialController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleInterstitialController.swift; sourceTree = "<group>"; };
@@ -310,19 +247,13 @@
 		53514CA82CFFA62700A480C0 /* SampleRenderer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SampleRenderer.h; sourceTree = "<group>"; };
 		53514CA92CFFA62700A480C0 /* SampleRenderer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SampleRenderer.m; sourceTree = "<group>"; };
 		53514CAB2CFFA99200A480C0 /* InAppDisplayBannerPluginRendererViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = InAppDisplayBannerPluginRendererViewController.h; sourceTree = "<group>"; };
-		3324AFA96D4D56B9A0C1649C /* SampleExtendedIdProvider.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SampleExtendedIdProvider.h; sourceTree = "<group>"; };
-		39321DFB354DF92105328754 /* InAppDisplayBannerExtendedIdProviderViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = InAppDisplayBannerExtendedIdProviderViewController.h; sourceTree = "<group>"; };
 		53514CAC2CFFA99200A480C0 /* InAppDisplayBannerPluginRendererViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = InAppDisplayBannerPluginRendererViewController.m; sourceTree = "<group>"; };
-		D3EDDB37E1E2243C4C9B3DB6 /* SampleExtendedIdProvider.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SampleExtendedIdProvider.m; sourceTree = "<group>"; };
-		9C507A4443FE81D4B7F1F387 /* InAppDisplayBannerExtendedIdProviderViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = InAppDisplayBannerExtendedIdProviderViewController.m; sourceTree = "<group>"; };
 		53514CAE2CFFAB6700A480C0 /* SampleInterstitialController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SampleInterstitialController.h; sourceTree = "<group>"; };
 		53514CAF2CFFAB6700A480C0 /* SampleInterstitialController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SampleInterstitialController.m; sourceTree = "<group>"; };
 		53514CB12CFFAD5E00A480C0 /* UIApplication+TopViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "UIApplication+TopViewController.h"; sourceTree = "<group>"; };
 		53514CB22CFFAD5E00A480C0 /* UIApplication+TopViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "UIApplication+TopViewController.m"; sourceTree = "<group>"; };
 		53514CB72CFFAECB00A480C0 /* InAppDisplayInterstitialPluginRendererViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = InAppDisplayInterstitialPluginRendererViewController.h; sourceTree = "<group>"; };
 		53514CB82CFFAECB00A480C0 /* InAppDisplayInterstitialPluginRendererViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = InAppDisplayInterstitialPluginRendererViewController.m; sourceTree = "<group>"; };
-		5354C0C62923E99800DB25EA /* TestUtils.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = TestUtils.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		536937672D537A8F00AA6D08 /* GMAApiAvailabilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GMAApiAvailabilityTests.swift; sourceTree = "<group>"; };
 		539928BD292534BB0078053C /* IntegrationCase.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IntegrationCase.h; sourceTree = "<group>"; };
 		539928BE292534EA0078053C /* IntegrationCase.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = IntegrationCase.m; sourceTree = "<group>"; };
 		539928C0292535100078053C /* AdFormat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AdFormat.h; sourceTree = "<group>"; };
@@ -361,10 +292,6 @@
 		539929062926580B0078053C /* GAMOriginalAPINativeBannerViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GAMOriginalAPINativeBannerViewController.m; sourceTree = "<group>"; };
 		53992908292665D80078053C /* GAMOriginalAPINativeViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GAMOriginalAPINativeViewController.h; sourceTree = "<group>"; };
 		53992909292665D80078053C /* GAMOriginalAPINativeViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GAMOriginalAPINativeViewController.m; sourceTree = "<group>"; };
-		5399290B2926682F0078053C /* PrebidMobile.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobile.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		5399290F292668520078053C /* PrebidMobileAdMobAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileAdMobAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53992910292668520078053C /* PrebidMobileGAMEventHandlers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileGAMEventHandlers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53992911292668520078053C /* PrebidMobileMAXAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileMAXAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		539F960029DEE1DA0061E7A5 /* GAMOriginalAPIMultiformatBannerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GAMOriginalAPIMultiformatBannerViewController.swift; sourceTree = "<group>"; };
 		539F960229DEE3D40061E7A5 /* GAMOriginalAPIMultiformatInterstitialViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GAMOriginalAPIMultiformatInterstitialViewController.swift; sourceTree = "<group>"; };
 		539F960429DEEA040061E7A5 /* GAMOriginalAPIMultiformatBannerViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GAMOriginalAPIMultiformatBannerViewController.h; sourceTree = "<group>"; };
@@ -379,11 +306,6 @@
 		53A368FC2AB8CBB300A03B3E /* MultiformatBaseViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = MultiformatBaseViewController.xib; sourceTree = "<group>"; };
 		53A368FF2AB8CDEB00A03B3E /* GAMOriginalAPIMultiformatInAppNativeViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GAMOriginalAPIMultiformatInAppNativeViewController.h; sourceTree = "<group>"; };
 		53A369002AB8CDEB00A03B3E /* GAMOriginalAPIMultiformatInAppNativeViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GAMOriginalAPIMultiformatInAppNativeViewController.m; sourceTree = "<group>"; };
-		53A369022AB9715500A03B3E /* MultiformatAdsTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiformatAdsTest.swift; sourceTree = "<group>"; };
-		53B03D7B291A5C83000117E1 /* PrebidMobileAdMobAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileAdMobAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53B03D7C291A5C83000117E1 /* PrebidMobileGAMEventHandlers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileGAMEventHandlers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53B03D7D291A5C83000117E1 /* PrebidMobileMAXAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileMAXAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53B03D85291A5C8B000117E1 /* PrebidMobile.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobile.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		53B03D8B291A6562000117E1 /* ExamplesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExamplesViewController.swift; sourceTree = "<group>"; };
 		53B03D8D291A66E7000117E1 /* SettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
 		53B03D8F291A7FD3000117E1 /* IntegrationKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegrationKind.swift; sourceTree = "<group>"; };
@@ -464,36 +386,10 @@
 		53F35F502926D702001C1183 /* MAXNativeAdView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = MAXNativeAdView.xib; sourceTree = "<group>"; };
 		53F35F55292792D6001C1183 /* SettingsViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SettingsViewController.h; sourceTree = "<group>"; };
 		53F35F56292792D6001C1183 /* SettingsViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SettingsViewController.m; sourceTree = "<group>"; };
-		53F3603F292EACEB001C1183 /* PrebidMobile.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobile.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53F36043292EACF0001C1183 /* PrebidMobileAdMobAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileAdMobAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53F36044292EACF0001C1183 /* PrebidMobileGAMEventHandlers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileGAMEventHandlers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53F36045292EACF0001C1183 /* PrebidMobileMAXAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileMAXAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53F3604C292EACF9001C1183 /* TestUtils.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = TestUtils.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53F3604F292EAD0D001C1183 /* PrebidMobile.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobile.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		53F36057292EAD1C001C1183 /* TestUtils.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = TestUtils.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		5BA4CF6C273AE27E00197C62 /* PrebidMobileGAMEventHandlers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileGAMEventHandlers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		5BD98F0B273EC0D00030ACC3 /* PrebidMobileGAMEventHandlers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileGAMEventHandlers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		9205E49027B561A9003DCCCC /* TestExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestExtensions.swift; sourceTree = "<group>"; };
-		9205E49327B5622B003DCCCC /* XCTestCase+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XCTestCase+Extensions.swift"; sourceTree = "<group>"; };
-		924F663127FECDD100C8DAF7 /* PrebidMobileMAXAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileMAXAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		924F663527FECDDA00C8DAF7 /* PrebidMobileMAXAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileMAXAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		929638EB27AC278600D30F3D /* PrebidMobileGAMEventHandlers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileGAMEventHandlers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		929638F127AC27AA00D30F3D /* PrebidMobileGAMEventHandlers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileGAMEventHandlers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		92F438C52768982700FDC950 /* PrebidMobileAdMobAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileAdMobAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		92F438C82768B23100FDC950 /* PrebidMobileAdMobAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileAdMobAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		C324CF5929350A1F008DAA20 /* BannerVideoAdsTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannerVideoAdsTest.swift; sourceTree = "<group>"; };
-		C324CF5B29350A23008DAA20 /* InterstitialVideoAdsTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterstitialVideoAdsTest.swift; sourceTree = "<group>"; };
-		C324CF5D29350A25008DAA20 /* RewardedVideoAdsTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardedVideoAdsTest.swift; sourceTree = "<group>"; };
-		C3781471292FE9FD00870845 /* PrebidDemoSwiftUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PrebidDemoSwiftUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		C38D69BF29362B7700E82B31 /* BaseAdsTest.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BaseAdsTest.swift; sourceTree = "<group>"; };
-		C38D69C029362B7700E82B31 /* NativeAdsTest.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NativeAdsTest.swift; sourceTree = "<group>"; };
-		C38D69C129362B7700E82B31 /* BannerAdsTest.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BannerAdsTest.swift; sourceTree = "<group>"; };
-		C38D69C229362B7700E82B31 /* InterstitialAdsTest.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InterstitialAdsTest.swift; sourceTree = "<group>"; };
-		C38D69C429362B7700E82B31 /* TestCases.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TestCases.swift; sourceTree = "<group>"; };
+		9C507A4443FE81D4B7F1F387 /* InAppDisplayBannerExtendedIdProviderViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = InAppDisplayBannerExtendedIdProviderViewController.m; sourceTree = "<group>"; };
 		C3ACBEAE2937A6DE00A9BAE2 /* UIApplication+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIApplication+Extensions.swift"; sourceTree = "<group>"; };
-		FA12E4E0231EB4BB00CAA05B /* Constants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
-		FA12E4E6231EB52D00CAA05B /* PrebidDemoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PrebidDemoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		FA12E4EA231EB52D00CAA05B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D3EDDB37E1E2243C4C9B3DB6 /* SampleExtendedIdProvider.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SampleExtendedIdProvider.m; sourceTree = "<group>"; };
+		EF065361C41EEE02770016CC /* SampleExtendedIdProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleExtendedIdProvider.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -501,13 +397,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				530E7210292F8DC30025B44D /* PrebidMobile.framework in Frameworks */,
-				530E7215292F8DC60025B44D /* PrebidMobileGAMEventHandlers.framework in Frameworks */,
-				530E7217292F8DC70025B44D /* PrebidMobileMAXAdapters.framework in Frameworks */,
-				530E7213292F8DC40025B44D /* PrebidMobileAdMobAdapters.framework in Frameworks */,
-				0B9C887BE298A3206ABA92F5 /* GoogleMobileAds in Frameworks */,
-				BE2456ABF48A8332F2CE37A1 /* GoogleInteractiveMediaAds in Frameworks */,
-				F442F3C11B90D158B34AA8ED /* AppLovinSDK in Frameworks */,
+				21DC5FFD186794102D587199 /* PrebidMobile in Frameworks */,
+				700CD2C5B69C16033B73807E /* PrebidMobileGAMEventHandlers in Frameworks */,
+				C37B64F809BC6521961FF17B /* PrebidMobileAdMobAdapters in Frameworks */,
+				BF575E65633BF3EDFA04DB7C /* PrebidMobileMAXAdapters in Frameworks */,
+				C7E57B3AEEE2ECFCB998BA22 /* GoogleMobileAds in Frameworks */,
+				0354DDB779411EAF8E7A3C1F /* AppLovinSDK in Frameworks */,
+				5C9909C681E32C919A7D0627 /* GoogleInteractiveMediaAds in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -515,27 +411,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				53992914292668520078053C /* PrebidMobileGAMEventHandlers.framework in Frameworks */,
-				5399290C2926682F0078053C /* PrebidMobile.framework in Frameworks */,
-				53992912292668520078053C /* PrebidMobileAdMobAdapters.framework in Frameworks */,
-				53992916292668520078053C /* PrebidMobileMAXAdapters.framework in Frameworks */,
-				D7339154D955541F64CF45D0 /* GoogleMobileAds in Frameworks */,
-				B49E78EB655B64A7AF43A929 /* GoogleInteractiveMediaAds in Frameworks */,
-				902B7FE1124C94CF090DABE2 /* AppLovinSDK in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		C378146E292FE9FD00870845 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		FA12E4E3231EB52D00CAA05B /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
+				35EDE314F5E78D5020546F49 /* PrebidMobile in Frameworks */,
+				B1AE57D33E27997D3C2B8CA1 /* PrebidMobileGAMEventHandlers in Frameworks */,
+				A7F6221D2355B80D20E1A698 /* PrebidMobileAdMobAdapters in Frameworks */,
+				64B45829CF2A21069E5FD5D8 /* PrebidMobileMAXAdapters in Frameworks */,
+				C04719738F114E593D53FD17 /* GoogleMobileAds in Frameworks */,
+				24FC5450DC9058EDCD3276BF /* AppLovinSDK in Frameworks */,
+				19A206172324DD4008286B61 /* GoogleInteractiveMediaAds in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -714,23 +596,6 @@
 				530D4AAB291A4BC600A2C796 /* Main.storyboard */,
 			);
 			path = Storyboards;
-			sourceTree = "<group>";
-		};
-		533E0FC029111B46000CC24F /* Extensions */ = {
-			isa = PBXGroup;
-			children = (
-				9205E49027B561A9003DCCCC /* TestExtensions.swift */,
-				9205E49327B5622B003DCCCC /* XCTestCase+Extensions.swift */,
-			);
-			path = Extensions;
-			sourceTree = "<group>";
-		};
-		533E0FC129111B64000CC24F /* Helpers */ = {
-			isa = PBXGroup;
-			children = (
-				533E0FC429111D7E000CC24F /* LoggerHelper.swift */,
-			);
-			path = Helpers;
 			sourceTree = "<group>";
 		};
 		53514C972CFF981100A480C0 /* SampleRenderers */ = {
@@ -1101,106 +966,22 @@
 			path = Utils;
 			sourceTree = "<group>";
 		};
-		99D7F73A394177471348CDD1 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				53F36057292EAD1C001C1183 /* TestUtils.framework */,
-				53F3604F292EAD0D001C1183 /* PrebidMobile.framework */,
-				53F3604C292EACF9001C1183 /* TestUtils.framework */,
-				53F36043292EACF0001C1183 /* PrebidMobileAdMobAdapters.framework */,
-				53F36044292EACF0001C1183 /* PrebidMobileGAMEventHandlers.framework */,
-				53F36045292EACF0001C1183 /* PrebidMobileMAXAdapters.framework */,
-				53F3603F292EACEB001C1183 /* PrebidMobile.framework */,
-				5354C0C62923E99800DB25EA /* TestUtils.framework */,
-				53B03D85291A5C8B000117E1 /* PrebidMobile.framework */,
-				53B03D7B291A5C83000117E1 /* PrebidMobileAdMobAdapters.framework */,
-				53B03D7C291A5C83000117E1 /* PrebidMobileGAMEventHandlers.framework */,
-				53B03D7D291A5C83000117E1 /* PrebidMobileMAXAdapters.framework */,
-				530D4A9C291A4B7400A2C796 /* PrebidMobile.framework */,
-				530D4A99291A4B1700A2C796 /* PrebidMobile.framework */,
-				924F663527FECDDA00C8DAF7 /* PrebidMobileMAXAdapters.framework */,
-				924F663127FECDD100C8DAF7 /* PrebidMobileMAXAdapters.framework */,
-				929638F127AC27AA00D30F3D /* PrebidMobileGAMEventHandlers.framework */,
-				929638EB27AC278600D30F3D /* PrebidMobileGAMEventHandlers.framework */,
-				92F438C82768B23100FDC950 /* PrebidMobileAdMobAdapters.framework */,
-				92F438C52768982700FDC950 /* PrebidMobileAdMobAdapters.framework */,
-				5BD98F0B273EC0D00030ACC3 /* PrebidMobileGAMEventHandlers.framework */,
-				5BA4CF6C273AE27E00197C62 /* PrebidMobileGAMEventHandlers.framework */,
-				53992910292668520078053C /* PrebidMobileGAMEventHandlers.framework */,
-				5399290B2926682F0078053C /* PrebidMobile.framework */,
-				5399290F292668520078053C /* PrebidMobileAdMobAdapters.framework */,
-				53992911292668520078053C /* PrebidMobileMAXAdapters.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		C324CF5F29350A36008DAA20 /* Video */ = {
-			isa = PBXGroup;
-			children = (
-				C324CF5D29350A25008DAA20 /* RewardedVideoAdsTest.swift */,
-				C324CF5B29350A23008DAA20 /* InterstitialVideoAdsTest.swift */,
-				C324CF5929350A1F008DAA20 /* BannerVideoAdsTest.swift */,
-			);
-			path = Video;
-			sourceTree = "<group>";
-		};
-		C3781472292FE9FD00870845 /* PrebidDemoSwiftUITests */ = {
-			isa = PBXGroup;
-			children = (
-				C38D69C129362B7700E82B31 /* BannerAdsTest.swift */,
-				C38D69BF29362B7700E82B31 /* BaseAdsTest.swift */,
-				C38D69C229362B7700E82B31 /* InterstitialAdsTest.swift */,
-				53A369022AB9715500A03B3E /* MultiformatAdsTest.swift */,
-				C38D69C029362B7700E82B31 /* NativeAdsTest.swift */,
-				C38D69C329362B7700E82B31 /* Utils */,
-				C324CF5F29350A36008DAA20 /* Video */,
-			);
-			path = PrebidDemoSwiftUITests;
-			sourceTree = "<group>";
-		};
-		C38D69C329362B7700E82B31 /* Utils */ = {
-			isa = PBXGroup;
-			children = (
-				C38D69C429362B7700E82B31 /* TestCases.swift */,
-			);
-			path = Utils;
-			sourceTree = "<group>";
-		};
 		FA12E452231E9C5900CAA05B = {
 			isa = PBXGroup;
 			children = (
-				FA12E4E7231EB52D00CAA05B /* PrebidDemoTests */,
 				530D4AA4291A4BC600A2C796 /* PrebidDemoSwift */,
 				53BA02B1292531D000BE6015 /* PrebidDemoObjectiveC */,
-				C3781472292FE9FD00870845 /* PrebidDemoSwiftUITests */,
 				FA12E45C231E9C5900CAA05B /* Products */,
-				99D7F73A394177471348CDD1 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
 		FA12E45C231E9C5900CAA05B /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				FA12E4E6231EB52D00CAA05B /* PrebidDemoTests.xctest */,
 				530D4AA3291A4BC600A2C796 /* PrebidDemoSwift.app */,
 				53BA02B0292531D000BE6015 /* PrebidDemoObjectiveC.app */,
-				C3781471292FE9FD00870845 /* PrebidDemoSwiftUITests.xctest */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		FA12E4E7231EB52D00CAA05B /* PrebidDemoTests */ = {
-			isa = PBXGroup;
-			children = (
-				383E9CE325712AC3006FA6F4 /* PrebidDemoTests-Bridging-Header.h */,
-				FA12E4EA231EB52D00CAA05B /* Info.plist */,
-				FA12E4E0231EB4BB00CAA05B /* Constants.swift */,
-				533E0FBD29111B36000CC24F /* PrebidGMASDKTests.swift */,
-				536937672D537A8F00AA6D08 /* GMAApiAvailabilityTests.swift */,
-				533E0FC129111B64000CC24F /* Helpers */,
-				533E0FC029111B46000CC24F /* Extensions */,
-			);
-			path = PrebidDemoTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1213,7 +994,6 @@
 				530D4A9F291A4BC600A2C796 /* Sources */,
 				530D4AA0291A4BC600A2C796 /* Frameworks */,
 				530D4AA1291A4BC600A2C796 /* Resources */,
-				530E7212292F8DC30025B44D /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -1221,9 +1001,13 @@
 			);
 			name = PrebidDemoSwift;
 			packageProductDependencies = (
-				0782A1B5E6CE3F5772D04929 /* GoogleMobileAds */,
-				B3FBF3A250FE146FCB65E211 /* GoogleInteractiveMediaAds */,
-				966E5373EFAF0071924A1AE8 /* AppLovinSDK */,
+				03C81753A8CFCE13EB4028A6 /* PrebidMobile */,
+				960D675AD9223A04ED0D3BF6 /* PrebidMobileGAMEventHandlers */,
+				4DEFF034395B8FCC1D0A9DA3 /* PrebidMobileAdMobAdapters */,
+				1B5401F74B23592617E87E98 /* PrebidMobileMAXAdapters */,
+				ADCE54068D98C972B5E6FF69 /* GoogleMobileAds */,
+				C45B8F6F6E5820EA6EEB1179 /* AppLovinSDK */,
+				2562D95561F16794EE4FA7ED /* GoogleInteractiveMediaAds */,
 			);
 			productName = PrebidDemoSwift;
 			productReference = 530D4AA3291A4BC600A2C796 /* PrebidDemoSwift.app */;
@@ -1236,7 +1020,6 @@
 				53BA02AC292531D000BE6015 /* Sources */,
 				53BA02AD292531D000BE6015 /* Frameworks */,
 				53BA02AE292531D000BE6015 /* Resources */,
-				5399290E292668300078053C /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -1244,51 +1027,17 @@
 			);
 			name = PrebidDemoObjectiveC;
 			packageProductDependencies = (
-				CD7F6FB7002B6E8E951D11B8 /* GoogleMobileAds */,
-				6AFDB6AE3F96F2429D34FEC4 /* GoogleInteractiveMediaAds */,
-				9B69620BA8C7CF2C0D19E5F2 /* AppLovinSDK */,
+				A9A4499035E1D393DAE3FCF1 /* PrebidMobile */,
+				20F2A6B354FC64714F652565 /* PrebidMobileGAMEventHandlers */,
+				863973716B4391CBA70B4274 /* PrebidMobileAdMobAdapters */,
+				4CF4F545E05BFD63C362D55F /* PrebidMobileMAXAdapters */,
+				7803D2D7B3D4C4342E9CCC2F /* GoogleMobileAds */,
+				93FB8BD874E7C460DAEE5F87 /* AppLovinSDK */,
+				C0397F3C03229D060C966DC5 /* GoogleInteractiveMediaAds */,
 			);
 			productName = PrebidDemoObjectiveC;
 			productReference = 53BA02B0292531D000BE6015 /* PrebidDemoObjectiveC.app */;
 			productType = "com.apple.product-type.application";
-		};
-		C3781470292FE9FD00870845 /* PrebidDemoSwiftUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = C3781479292FE9FD00870845 /* Build configuration list for PBXNativeTarget "PrebidDemoSwiftUITests" */;
-			buildPhases = (
-				C378146D292FE9FD00870845 /* Sources */,
-				C378146E292FE9FD00870845 /* Frameworks */,
-				C378146F292FE9FD00870845 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				C3781478292FE9FD00870845 /* PBXTargetDependency */,
-			);
-			name = PrebidDemoSwiftUITests;
-			productName = PrebidDemoSwiftUITests;
-			productReference = C3781471292FE9FD00870845 /* PrebidDemoSwiftUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
-		FA12E4E5231EB52D00CAA05B /* PrebidDemoTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = FA12E4ED231EB52D00CAA05B /* Build configuration list for PBXNativeTarget "PrebidDemoTests" */;
-			buildPhases = (
-				FA12E4E2231EB52D00CAA05B /* Sources */,
-				FA12E4E3231EB52D00CAA05B /* Frameworks */,
-				FA12E4E4231EB52D00CAA05B /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				53F36062292EB1C2001C1183 /* PBXTargetDependency */,
-			);
-			name = PrebidDemoTests;
-			packageProductDependencies = (
-			);
-			productName = PrebidDemoSwiftTests;
-			productReference = FA12E4E6231EB52D00CAA05B /* PrebidDemoTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -1306,15 +1055,6 @@
 					53BA02AF292531D000BE6015 = {
 						CreatedOnToolsVersion = 14.1;
 					};
-					C3781470292FE9FD00870845 = {
-						CreatedOnToolsVersion = 13.2.1;
-						LastSwiftMigration = 1320;
-						TestTargetID = 530D4AA2291A4BC600A2C796;
-					};
-					FA12E4E5231EB52D00CAA05B = {
-						CreatedOnToolsVersion = 10.2.1;
-						TestTargetID = 530D4AA2291A4BC600A2C796;
-					};
 				};
 			};
 			buildConfigurationList = FA12E456231E9C5900CAA05B /* Build configuration list for PBXProject "PrebidDemo" */;
@@ -1328,18 +1068,15 @@
 			mainGroup = FA12E452231E9C5900CAA05B;
 			packageReferences = (
 				0012D9242E2159C0007013F3 /* XCRemoteSwiftPackageReference "swift-package-manager-google-interactive-media-ads-ios" */,
-				5595F64EEC8A31F20B6953AF /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
-				09BDABA81E4F56AA926C522A /* XCRemoteSwiftPackageReference "AppLovin-MAX-Swift-Package" */,
-				7873DC72D3C255D7E0FA2D0A /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
+				45CB2B5A54ECC0781212925D /* XCRemoteSwiftPackageReference "prebid-mobile-ios-sdk" */,
+				206ADF6A595688D7120EE7DD /* XCRemoteSwiftPackageReference "prebid-mobile-ios-adapters" */,
 			);
 			productRefGroup = FA12E45C231E9C5900CAA05B /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				FA12E4E5231EB52D00CAA05B /* PrebidDemoTests */,
 				530D4AA2291A4BC600A2C796 /* PrebidDemoSwift */,
 				53BA02AF292531D000BE6015 /* PrebidDemoObjectiveC */,
-				C3781470292FE9FD00870845 /* PrebidDemoSwiftUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -1374,20 +1111,6 @@
 				539928E9292550C60078053C /* NativeBaseViewController.xib in Resources */,
 				539928E32925505B0078053C /* InterstitialBaseViewController.xib in Resources */,
 				539928F22925519D0078053C /* InstreamBaseViewController.xib in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		C378146F292FE9FD00870845 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		FA12E4E4231EB52D00CAA05B /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1538,49 +1261,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C378146D292FE9FD00870845 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				C38D69C829362B7700E82B31 /* InterstitialAdsTest.swift in Sources */,
-				C38D69C929362B7700E82B31 /* TestCases.swift in Sources */,
-				C324CF5E29350A25008DAA20 /* RewardedVideoAdsTest.swift in Sources */,
-				53A369032AB9715500A03B3E /* MultiformatAdsTest.swift in Sources */,
-				C324CF5A29350A1F008DAA20 /* BannerVideoAdsTest.swift in Sources */,
-				C38D69C729362B7700E82B31 /* BannerAdsTest.swift in Sources */,
-				C324CF5C29350A23008DAA20 /* InterstitialVideoAdsTest.swift in Sources */,
-				C38D69C629362B7700E82B31 /* NativeAdsTest.swift in Sources */,
-				C38D69C529362B7700E82B31 /* BaseAdsTest.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		FA12E4E2231EB52D00CAA05B /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				536937682D537A8F00AA6D08 /* GMAApiAvailabilityTests.swift in Sources */,
-				533E0FBE29111B36000CC24F /* PrebidGMASDKTests.swift in Sources */,
-				FA12E4F0231EB53A00CAA05B /* Constants.swift in Sources */,
-				9205E49127B561A9003DCCCC /* TestExtensions.swift in Sources */,
-				9205E49427B5622B003DCCCC /* XCTestCase+Extensions.swift in Sources */,
-				533E0FC529111D7E000CC24F /* LoggerHelper.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		53F36062292EB1C2001C1183 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 530D4AA2291A4BC600A2C796 /* PrebidDemoSwift */;
-			targetProxy = 53F36061292EB1C2001C1183 /* PBXContainerItemProxy */;
-		};
-		C3781478292FE9FD00870845 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 530D4AA2291A4BC600A2C796 /* PrebidDemoSwift */;
-			targetProxy = C3781477292FE9FD00870845 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		530D4AAB291A4BC600A2C796 /* Main.storyboard */ = {
@@ -1758,57 +1439,6 @@
 			};
 			name = Release;
 		};
-		C378147A292FE9FD00870845 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.oi.prebiddemoswift.PrebidDemoSwiftUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = PrebidDemoSwift;
-			};
-			name = Debug;
-		};
-		C378147B292FE9FD00870845 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.oi.prebiddemoswift.PrebidDemoSwiftUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = PrebidDemoSwift;
-			};
-			name = Release;
-		};
 		FA12E46B231E9C5A00CAA05B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1925,48 +1555,6 @@
 			};
 			name = Release;
 		};
-		FA12E4EE231EB52D00CAA05B /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				INFOPLIST_FILE = PrebidDemoTests/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.prebid.PrebidDemoSwiftTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/PrebidDemoTests/PrebidDemoTests-Bridging-Header.h";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PrebidDemoSwift.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PrebidDemoSwift";
-			};
-			name = Debug;
-		};
-		FA12E4EF231EB52D00CAA05B /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				INFOPLIST_FILE = PrebidDemoTests/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.prebid.PrebidDemoSwiftTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/PrebidDemoTests/PrebidDemoTests-Bridging-Header.h";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PrebidDemoSwift.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PrebidDemoSwift";
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1988,29 +1576,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		C3781479292FE9FD00870845 /* Build configuration list for PBXNativeTarget "PrebidDemoSwiftUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				C378147A292FE9FD00870845 /* Debug */,
-				C378147B292FE9FD00870845 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		FA12E456231E9C5900CAA05B /* Build configuration list for PBXProject "PrebidDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				FA12E46B231E9C5A00CAA05B /* Debug */,
 				FA12E46C231E9C5A00CAA05B /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		FA12E4ED231EB52D00CAA05B /* Build configuration list for PBXNativeTarget "PrebidDemoTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				FA12E4EE231EB52D00CAA05B /* Debug */,
-				FA12E4EF231EB52D00CAA05B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -2026,62 +1596,90 @@
 				version = 3.33.0;
 			};
 		};
-		09BDABA81E4F56AA926C522A /* XCRemoteSwiftPackageReference "AppLovin-MAX-Swift-Package" */ = {
+		206ADF6A595688D7120EE7DD /* XCRemoteSwiftPackageReference "prebid-mobile-ios-adapters" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git";
+			repositoryURL = "https://github.com/prebid/prebid-mobile-ios-adapters.git";
 			requirement = {
-				kind = exactVersion;
-				version = 13.6.4;
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.5.0;
 			};
 		};
-		5595F64EEC8A31F20B6953AF /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+		45CB2B5A54ECC0781212925D /* XCRemoteSwiftPackageReference "prebid-mobile-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
+			repositoryURL = "https://github.com/prebid/prebid-mobile-ios-sdk.git";
 			requirement = {
-				kind = exactVersion;
-				version = 13.12.0;
-			};
-		};
-		7873DC72D3C255D7E0FA2D0A /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
-			requirement = {
-				kind = exactVersion;
-				version = 3.1.0;
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.5.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		0782A1B5E6CE3F5772D04929 /* GoogleMobileAds */ = {
+		03C81753A8CFCE13EB4028A6 /* PrebidMobile */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 5595F64EEC8A31F20B6953AF /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
-			productName = GoogleMobileAds;
+			package = 45CB2B5A54ECC0781212925D /* XCRemoteSwiftPackageReference "prebid-mobile-ios-sdk" */;
+			productName = PrebidMobile;
 		};
-		6AFDB6AE3F96F2429D34FEC4 /* GoogleInteractiveMediaAds */ = {
+		1B5401F74B23592617E87E98 /* PrebidMobileMAXAdapters */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 206ADF6A595688D7120EE7DD /* XCRemoteSwiftPackageReference "prebid-mobile-ios-adapters" */;
+			productName = PrebidMobileMAXAdapters;
+		};
+		20F2A6B354FC64714F652565 /* PrebidMobileGAMEventHandlers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 206ADF6A595688D7120EE7DD /* XCRemoteSwiftPackageReference "prebid-mobile-ios-adapters" */;
+			productName = PrebidMobileGAMEventHandlers;
+		};
+		2562D95561F16794EE4FA7ED /* GoogleInteractiveMediaAds */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 0012D9242E2159C0007013F3 /* XCRemoteSwiftPackageReference "swift-package-manager-google-interactive-media-ads-ios" */;
 			productName = GoogleInteractiveMediaAds;
 		};
-		966E5373EFAF0071924A1AE8 /* AppLovinSDK */ = {
+		4CF4F545E05BFD63C362D55F /* PrebidMobileMAXAdapters */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 09BDABA81E4F56AA926C522A /* XCRemoteSwiftPackageReference "AppLovin-MAX-Swift-Package" */;
+			package = 206ADF6A595688D7120EE7DD /* XCRemoteSwiftPackageReference "prebid-mobile-ios-adapters" */;
+			productName = PrebidMobileMAXAdapters;
+		};
+		4DEFF034395B8FCC1D0A9DA3 /* PrebidMobileAdMobAdapters */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 206ADF6A595688D7120EE7DD /* XCRemoteSwiftPackageReference "prebid-mobile-ios-adapters" */;
+			productName = PrebidMobileAdMobAdapters;
+		};
+		7803D2D7B3D4C4342E9CCC2F /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = GoogleMobileAds;
+		};
+		863973716B4391CBA70B4274 /* PrebidMobileAdMobAdapters */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 206ADF6A595688D7120EE7DD /* XCRemoteSwiftPackageReference "prebid-mobile-ios-adapters" */;
+			productName = PrebidMobileAdMobAdapters;
+		};
+		93FB8BD874E7C460DAEE5F87 /* AppLovinSDK */ = {
+			isa = XCSwiftPackageProductDependency;
 			productName = AppLovinSDK;
 		};
-		9B69620BA8C7CF2C0D19E5F2 /* AppLovinSDK */ = {
+		960D675AD9223A04ED0D3BF6 /* PrebidMobileGAMEventHandlers */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 09BDABA81E4F56AA926C522A /* XCRemoteSwiftPackageReference "AppLovin-MAX-Swift-Package" */;
-			productName = AppLovinSDK;
+			package = 206ADF6A595688D7120EE7DD /* XCRemoteSwiftPackageReference "prebid-mobile-ios-adapters" */;
+			productName = PrebidMobileGAMEventHandlers;
 		};
-		B3FBF3A250FE146FCB65E211 /* GoogleInteractiveMediaAds */ = {
+		A9A4499035E1D393DAE3FCF1 /* PrebidMobile */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 45CB2B5A54ECC0781212925D /* XCRemoteSwiftPackageReference "prebid-mobile-ios-sdk" */;
+			productName = PrebidMobile;
+		};
+		ADCE54068D98C972B5E6FF69 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = GoogleMobileAds;
+		};
+		C0397F3C03229D060C966DC5 /* GoogleInteractiveMediaAds */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 0012D9242E2159C0007013F3 /* XCRemoteSwiftPackageReference "swift-package-manager-google-interactive-media-ads-ios" */;
 			productName = GoogleInteractiveMediaAds;
 		};
-		CD7F6FB7002B6E8E951D11B8 /* GoogleMobileAds */ = {
+		C45B8F6F6E5820EA6EEB1179 /* AppLovinSDK */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 5595F64EEC8A31F20B6953AF /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
-			productName = GoogleMobileAds;
+			productName = AppLovinSDK;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

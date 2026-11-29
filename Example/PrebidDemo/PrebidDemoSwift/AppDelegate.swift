@@ -31,11 +31,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         // ===== INIT: Prebid
-        if CommandLine.arguments.contains("-uiTesting") {
-            UIApplication.shared.getKeyWindow()?.layer.speed = 2
-            UIView.setAnimationsEnabled(false)
-        }
-        
         // Set account id and custom Prebid server URL
         Prebid.shared.prebidServerAccountId = "0689a263-318d-448b-a3d4-b02e8a709d9d"
         
