@@ -137,7 +137,7 @@ class MediationInterstitialAdUnitTest: XCTestCase, MediationBidInfoTestHelpers {
             
             asyncExpectation.fulfill()
         }
-        waitForExpectations(timeout: 0.1)
+        waitForExpectations(timeout: 1)
         
         //a bad response with the same ad object without bids
         
@@ -160,7 +160,7 @@ class MediationInterstitialAdUnitTest: XCTestCase, MediationBidInfoTestHelpers {
             
             asyncExpectation2.fulfill()
         }
-        waitForExpectations(timeout: 0.1)
+        waitForExpectations(timeout: 1)
     }
     
     // MARK: - fetchDemandBidInfo
@@ -254,6 +254,70 @@ class MediationInterstitialAdUnitTest: XCTestCase, MediationBidInfoTestHelpers {
         XCTAssertEqual(adObject?.keywords?.contains("hb_pb:0.10"), true)
     }
 
+    func testFetchStartedFromTheCompletionReachesTheRequest() {
+        let adUnit = MediationInterstitialAdUnit(configId: "prebidConfigId", mediationDelegate: mediationDelegate!)
+
+        let secondRequestSent = expectation(description: "second bid request sent")
+        let connection = MockServerConnection(onPost: [
+            { (url, data, timeout, callback) in
+                Self.answerFromABackgroundThread(callback)
+            },
+            { (url, data, timeout, callback) in
+                secondRequestSent.fulfill()
+                Self.answerFromABackgroundThread(callback)
+            }
+        ])
+
+        let firstFetch = FetchRecorder(expectedCalls: 1)
+        let secondFetch = FetchRecorder(expectedCalls: 1)
+        adUnit.fetchDemandBidInfo(connection: connection,
+                                  sdkConfiguration: sdkConfiguration,
+                                  targeting: targeting)
+        { [sdkConfiguration, targeting] bidInfo in
+            firstFetch.record(bidInfo)
+
+            // By the time its completion runs, the first fetch no longer counts as in progress
+            adUnit.fetchDemandBidInfo(connection: connection,
+                                      sdkConfiguration: sdkConfiguration,
+                                      targeting: targeting)
+            { bidInfo in
+                secondFetch.record(bidInfo)
+            }
+        }
+
+        wait(for: [firstFetch.completed, secondRequestSent, secondFetch.completed], timeout: 1)
+
+        XCTAssertEqual(firstFetch.results.map(\.resultCode), [.prebidDemandFetchSuccess])
+        XCTAssertEqual(secondFetch.results.map(\.resultCode), [.prebidDemandFetchSuccess])
+    }
+
+    func testBidResponseFromABackgroundThreadSetsUpTheAdObjectOnTheMainThread() {
+        let delegate = ThreadRecordingMediationDelegate()
+        let adUnit = MediationInterstitialAdUnit(configId: "prebidConfigId", mediationDelegate: delegate)
+        let connection = MockServerConnection(onPost: [{ (url, data, timeout, callback) in
+            Self.answerFromABackgroundThread(callback)
+        }])
+
+        let fetch = FetchRecorder(expectedCalls: 1)
+        adUnit.fetchDemandBidInfo(connection: connection,
+                                  sdkConfiguration: sdkConfiguration,
+                                  targeting: targeting)
+        { bidInfo in
+            fetch.record(bidInfo)
+        }
+        wait(for: [fetch.completed], timeout: 1)
+
+        XCTAssertEqual(fetch.results.map(\.resultCode), [.prebidDemandFetchSuccess])
+        XCTAssertEqual(delegate.setUpRanOnMainThread, [true])
+    }
+
+    /// Answers with a valid bid response from a global queue, as URLSession's delegate queue does.
+    private static func answerFromABackgroundThread(_ callback: @escaping PrebidServerResponseCallback) {
+        DispatchQueue.global().async {
+            callback(BidResponseTransformer.someValidResponse)
+        }
+    }
+
     private func fetchBidInfo(_ adUnit: MediationBaseInterstitialAdUnit, response: PrebidServerResponse) -> BidInfo? {
         fetchMediationBidInfo(response: response) { connection, completion in
             adUnit.fetchDemandBidInfo(connection: connection,
@@ -281,4 +345,18 @@ class MediationInterstitialAdUnitTest: XCTestCase, MediationBidInfoTestHelpers {
         XCTAssertEqual(adUnit.adPosition, adUnitConfig.adPosition)
         XCTAssertEqual(adUnitConfig.adPosition, .footer)
     }
+}
+
+/// A mediation delegate that records whether each ad object set-up ran on the main thread.
+private final class ThreadRecordingMediationDelegate: PrebidMediationDelegate {
+    private(set) var setUpRanOnMainThread: [Bool] = []
+
+    func setUpAdObject(with values: [String: Any]) -> Bool {
+        setUpRanOnMainThread.append(Thread.isMainThread)
+        return true
+    }
+
+    func cleanUpAdObject() {}
+
+    func getAdView() -> UIView? { nil }
 }

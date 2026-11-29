@@ -187,10 +187,15 @@ public class MediationBaseInterstitialAdUnit : NSObject {
                                                   adUnitConfiguration: adUnitConfig)
         
         bidRequester?.requestBids(completion: { [weak self] (bidResponse, error) in
-            if let response = bidResponse {
-                self?.handleBidResponse(response)
-            } else {
-                self?.handleBidRequestError(error)
+            // The requester calls back on a background thread. `fetchDemandBidInfo` reads the fetch
+            // state on the main thread, and the ad object belongs to the mediation SDK, so the
+            // result is handled on the main thread, as in `MediationBannerAdUnit`.
+            DispatchQueue.main.async {
+                if let response = bidResponse {
+                    self?.handleBidResponse(response)
+                } else {
+                    self?.handleBidRequestError(error)
+                }
             }
         })
     }
@@ -240,8 +245,12 @@ public class MediationBaseInterstitialAdUnit : NSObject {
     }
 
     private func completeWithResult(_ bidInfo: BidInfo) {
-        deliver(bidInfo, to: completion)
+        let completion = self.completion
+        
+        // Cleared first, so a fetch started from the completion is not taken for this one.
         markLoadingFinished()
+        
+        deliver(bidInfo, to: completion)
     }
     
     private func deliver(_ bidInfo: BidInfo, to completion: ((BidInfo) -> Void)?) {
