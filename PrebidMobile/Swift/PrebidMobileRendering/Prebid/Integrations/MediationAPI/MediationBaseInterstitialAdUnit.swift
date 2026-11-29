@@ -51,10 +51,15 @@ public class MediationBaseInterstitialAdUnit : NSObject {
         set { adUnitConfig.adConfiguration.videoControlsConfig.isSoundButtonVisible = newValue }
     }
 
-    /// Indicates whether the remaining-time indicator is visible for video ads.
+    /// Whether a video ad shows the remaining-time countdown. Defaults to `true` on `MediationRewardedAdUnit`
+    /// and `false` on `MediationInterstitialAdUnit`.
+    ///
+    /// Read when each ad is loaded, so a change after loading applies to the next ad. A server-side
+    /// `isvideoprogressindicatorvisible` in the bid response (`ext.prebid.passthrough[].adconfiguration`)
+    /// overrides this value for that ad only. Has no effect on HTML ads.
     public var isVideoProgressIndicatorVisible: Bool {
-        get { adUnitConfig.adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisible }
-        set { adUnitConfig.adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisible = newValue }
+        get { adUnitConfig.adConfiguration.isVideoProgressIndicatorVisible }
+        set { adUnitConfig.adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = newValue }
     }
 
     /// The area for the close button in the video ad.

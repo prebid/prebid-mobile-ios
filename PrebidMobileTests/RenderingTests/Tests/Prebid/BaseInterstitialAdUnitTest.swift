@@ -356,6 +356,76 @@ class BaseInterstitialAdUnitTest: XCTestCase {
                      "The cap stays on the copy")
     }
 
+    // The countdown setting follows the same rule. The server sends it under its wire name, so the
+    // passthrough here is parsed from JSON rather than built property by property.
+    func testServerSideProgressIndicatorVisibilityAppliesToItsBidOnly() {
+        let adUnit = InterstitialRenderingAdUnit(configID: "test")
+
+        let shown = InterstitialController(
+            bid: makeBid(type: "video", serverControls: ORTBAdConfiguration(jsonDictionary: ["isvideoprogressindicatorvisible": true])),
+            adConfiguration: adUnit.adUnitConfig
+        )
+        shown.loadAd()
+        XCTAssertEqual(shown.renderingConfiguration?.adConfiguration.isVideoProgressIndicatorVisible, true,
+                       "isvideoprogressindicatorvisible=1 shows the countdown on this interstitial")
+        XCTAssertFalse(adUnit.isVideoProgressIndicatorVisible, "The ad unit keeps the interstitial default")
+        XCTAssertNil(adUnit.adUnitConfig.adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisibleOverride,
+                     "Server values never land on the ad unit")
+
+        let noPassthrough = InterstitialController(bid: makeBid(type: "video"), adConfiguration: adUnit.adUnitConfig)
+        noPassthrough.loadAd()
+        XCTAssertEqual(noPassthrough.renderingConfiguration?.adConfiguration.isVideoProgressIndicatorVisible, false,
+                       "The previous ad's value does not carry over")
+    }
+
+    func testServerSideProgressIndicatorVisibilityLeavesTheRewardedAdUnitSettingAlone() {
+        let adUnit = RewardedAdUnit(configID: "test")
+        adUnit.isVideoProgressIndicatorVisible = true
+
+        let controller = InterstitialController(
+            bid: makeBid(type: "video", serverControls: ORTBAdConfiguration(jsonDictionary: ["isvideoprogressindicatorvisible": false])),
+            adConfiguration: adUnit.adUnitConfig
+        )
+        controller.loadAd()
+
+        XCTAssertEqual(controller.renderingConfiguration?.adConfiguration.isVideoProgressIndicatorVisible, false,
+                       "isvideoprogressindicatorvisible=0 hides the countdown on this rewarded ad")
+        XCTAssertTrue(adUnit.isVideoProgressIndicatorVisible, "The ad unit keeps the app's value")
+    }
+
+    // MARK: - Video progress indicator
+
+    // Each ad unit reports what its ads show: the countdown is on for rewarded ads and off for
+    // interstitials until the app sets it.
+    func testProgressIndicatorVisibilityDefaultsFollowTheAdType() {
+        let mediationDelegate = MockMediationUtils(adObject: MockAdObject())
+
+        XCTAssertFalse(InterstitialRenderingAdUnit(configID: "test").isVideoProgressIndicatorVisible)
+        XCTAssertTrue(RewardedAdUnit(configID: "test").isVideoProgressIndicatorVisible)
+        XCTAssertFalse(MediationInterstitialAdUnit(configId: "test", mediationDelegate: mediationDelegate).isVideoProgressIndicatorVisible)
+        XCTAssertTrue(MediationRewardedAdUnit(configId: "test", mediationDelegate: mediationDelegate).isVideoProgressIndicatorVisible)
+    }
+
+    func testProgressIndicatorVisibilityReportsTheAppsValue() {
+        let mediationDelegate = MockMediationUtils(adObject: MockAdObject())
+
+        let interstitial = InterstitialRenderingAdUnit(configID: "test")
+        interstitial.isVideoProgressIndicatorVisible = true
+        XCTAssertTrue(interstitial.isVideoProgressIndicatorVisible)
+
+        let rewarded = RewardedAdUnit(configID: "test")
+        rewarded.isVideoProgressIndicatorVisible = false
+        XCTAssertFalse(rewarded.isVideoProgressIndicatorVisible)
+
+        let mediationInterstitial = MediationInterstitialAdUnit(configId: "test", mediationDelegate: mediationDelegate)
+        mediationInterstitial.isVideoProgressIndicatorVisible = true
+        XCTAssertTrue(mediationInterstitial.isVideoProgressIndicatorVisible)
+
+        let mediationRewarded = MediationRewardedAdUnit(configId: "test", mediationDelegate: mediationDelegate)
+        mediationRewarded.isVideoProgressIndicatorVisible = false
+        XCTAssertFalse(mediationRewarded.isVideoProgressIndicatorVisible)
+    }
+
     // MARK: - Helpers
 
     private func makeBid(type: String, adm: String? = nil, serverControls: ORTBAdConfiguration? = nil) -> Bid {
