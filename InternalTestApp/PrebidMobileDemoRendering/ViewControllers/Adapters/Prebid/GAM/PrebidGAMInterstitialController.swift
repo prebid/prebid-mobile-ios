@@ -46,6 +46,7 @@ class PrebidGAMInterstitialController: NSObject, AdaptedController, PrebidConfig
     var skipButtonArea: Double?
     var skipButtonPosition: Position?
     var skipDelay: Double?
+    var isVideoProgressIndicatorVisible: Bool?
     
     // MARK: - AdaptedController
     required init(rootController: AdapterViewController) {
@@ -95,6 +96,10 @@ class PrebidGAMInterstitialController: NSObject, AdaptedController, PrebidConfig
         
         if let skipDelay = skipDelay {
             interstitialController?.skipDelay = skipDelay
+        }
+        
+        if let isVideoProgressIndicatorVisible {
+            interstitialController?.isVideoProgressIndicatorVisible = isVideoProgressIndicatorVisible
         }
         
         if let adFormats = adFormats {
