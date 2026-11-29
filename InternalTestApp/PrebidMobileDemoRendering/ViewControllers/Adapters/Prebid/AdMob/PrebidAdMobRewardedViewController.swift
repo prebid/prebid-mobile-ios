@@ -30,6 +30,9 @@ class PrebidAdMobRewardedViewController:
 
     var adMobAdUnitId = ""
     
+    // Custom video configuration
+    var isVideoProgressIndicatorVisible: Bool?
+    
     private weak var adapterViewController: AdapterViewController?
     
     private var rewardedAd: RewardedAd?
@@ -73,6 +76,10 @@ class PrebidAdMobRewardedViewController:
         
         mediationDelegate = AdMobMediationRewardedUtils(gadRequest: request)
         adUnit = MediationRewardedAdUnit(configId: prebidConfigId, mediationDelegate: mediationDelegate!)
+        
+        if let isVideoProgressIndicatorVisible {
+            adUnit?.isVideoProgressIndicatorVisible = isVideoProgressIndicatorVisible
+        }
         
         if let storedAuctionResponse = storedAuctionResponse {
             Prebid.shared.storedAuctionResponse = storedAuctionResponse

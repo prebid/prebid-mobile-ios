@@ -24,6 +24,9 @@ class PrebidRewardedController: NSObject, AdaptedController, RewardedAdUnitDeleg
     // SKAdNetwork
     var supportSKOverlay = false
     
+    // Custom video configuration
+    var isVideoProgressIndicatorVisible: Bool?
+    
     private var rewardedAdController : RewardedAdUnit?
     
     private weak var adapterViewController: AdapterViewController?
@@ -61,6 +64,10 @@ class PrebidRewardedController: NSObject, AdaptedController, RewardedAdUnitDeleg
         rewardedAdController?.delegate = self
         
         rewardedAdController?.supportSKOverlay = supportSKOverlay
+        
+        if let isVideoProgressIndicatorVisible {
+            rewardedAdController?.isVideoProgressIndicatorVisible = isVideoProgressIndicatorVisible
+        }
         
         rewardedAdController?.loadAd()
     }
