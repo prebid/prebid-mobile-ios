@@ -71,7 +71,7 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
     // flight at once, and `AdUnit.baseFetchDemand` arms its demand timeout in wall-clock
     // time from the call, so a request still waiting for a connection is already spending
     // that budget. 12 keeps a realistic number of simultaneous ad units in a single wave.
-    private static let maxConnectionsPerHost = 12
+    static let maxConnectionsPerHost = 12
     
     private let sessionLock = NSLock()
     
@@ -239,18 +239,12 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
         fullServerCallback(serverResponse)
     }
     
-    /// The session backing every request, exposed so tests can assert its identity is
-    /// stable across requests.
-    var currentSession: URLSession {
-        session
-    }
-    
     /// A single session shared by every request this connection makes.
     ///
     /// `URLSession` keeps its connection pool per session, so creating one per request
     /// forced a fresh DNS + TCP + TLS handshake every time. Reusing one session lets
     /// consecutive requests to the same host ride an already-open connection.
-    private var session: URLSession {
+    var session: URLSession {
         sessionLock.lock()
         defer { sessionLock.unlock() }
         
@@ -261,6 +255,10 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
         let config = URLSessionConfiguration.ephemeral
         config.httpCookieAcceptPolicy = .never
         config.httpCookieStorage = nil
+        // An ephemeral session still caches responses in memory. With a session per request
+        // that cache was always empty, but a shared one would answer a repeated tracker URL
+        // from memory, and the request would never reach the server.
+        config.urlCache = nil
         // Requests carry their own `timeoutInterval`, which takes precedence over this
         // value, so the session-level timeout only has to be permissive enough not to
         // pre-empt them.
@@ -268,7 +266,17 @@ public class PrebidServerConnection: NSObject, PrebidServerConnectionProtocol, U
         config.httpMaximumConnectionsPerHost = PrebidServerConnection.maxConnectionsPerHost
         config.protocolClasses = protocolClasses
         
-        let session = URLSession(configuration: config)
+        // Completion handlers run on the session's delegate queue, which is serial unless one
+        // is given. With a session per request every response had a queue of its own; a shared
+        // serial queue would make each response wait for the one before it, bid responses of
+        // other ad units included. The session has no delegate, and each task calls back once,
+        // so there is no per-task order to keep. The limit matches the requests one host can
+        // have loading at once.
+        let callbackQueue = OperationQueue()
+        callbackQueue.name = "PrebidServerConnection"
+        callbackQueue.maxConcurrentOperationCount = PrebidServerConnection.maxConnectionsPerHost
+        
+        let session = URLSession(configuration: config, delegate: nil, delegateQueue: callbackQueue)
         
         cachedSession = session
         return session
