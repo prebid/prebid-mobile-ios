@@ -586,21 +586,50 @@ class AdUnitTests: XCTestCase {
     }
     
     func testLateBidDoesNotCompleteTimedOutFetchAgain() {
-        guard let json = UtilitiesForTesting.loadFileAsDictFromBundle("sample_ortb_native_with_win_event.json") else {
-            return XCTFail("Couldn't load `sample_ortb_native_with_win_event.json` file.")
-        }
+        let bidRequester = MockDeferredBidRequester()
+        let adUnit = AdUnit(bidRequester: bidRequester, configId: "test-config-id", size: .zero, adFormats: [])
+        let adObject = NSMutableDictionary()
         
+        withExtendedLifetime(adUnit) {
+            let results = timeOutThenRetryAtOnce(adUnit, firstFetchAdObject: adObject)
+            
+            // In time, this response attaches its targeting to the ad object (see testFetchDemand)
+            let lateResponse = BidResponseTransformer.makeValidCachedResponse(bidPrice: 0.75).jsonDict
+            bidRequester.respond(with: BidResponse(jsonDictionary: lateResponse ?? [:]), error: nil)
+            drainMainQueue()
+            
+            XCTAssertEqual(results.first, [.prebidDemandTimedOut])
+            XCTAssertEqual(results.second, [.prebidInternalSDKError])
+            XCTAssertNil(adObject["hb_bidder"], "A late bid does not set up the timed-out fetch's ad object")
+        }
+    }
+    
+    func testFetchAfterLateResponseGetsItsOwnResult() {
         let bidRequester = MockDeferredBidRequester()
         let adUnit = AdUnit(bidRequester: bidRequester, configId: "test-config-id", size: .zero, adFormats: [])
         
         withExtendedLifetime(adUnit) {
             let results = timeOutThenRetryAtOnce(adUnit)
             
-            bidRequester.respond(with: BidResponse(jsonDictionary: json), error: nil)
+            // The first request ends late, as with the bid requester's own deadline
+            bidRequester.respond(with: nil, error: NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut))
+            drainMainQueue()
+            
+            // Once the first request has ended, a new fetch reaches the requester and gets its own result
+            let thirdCompleted = expectation(description: "third fetch completed")
+            var third: [ResultCode] = []
+            adUnit.fetchDemand(completionBidInfo: { bidInfo in
+                third.append(bidInfo.resultCode)
+                thirdCompleted.fulfill()
+            })
+            XCTAssertTrue(bidRequester.hasPendingRequest)
+            bidRequester.respond(with: nil, error: NSError(domain: NSURLErrorDomain, code: NSURLErrorNetworkConnectionLost))
+            wait(for: [thirdCompleted], timeout: 1)
             drainMainQueue()
             
             XCTAssertEqual(results.first, [.prebidDemandTimedOut])
             XCTAssertEqual(results.second, [.prebidInternalSDKError])
+            XCTAssertEqual(third, [.prebidNetworkError])
         }
     }
     
@@ -614,7 +643,7 @@ class AdUnitTests: XCTestCase {
     
     /// Lets the first fetch time out, then fetches again at once. The retry fails, as the first
     /// request is still out, and the test then decides how that request answers.
-    private func timeOutThenRetryAtOnce(_ adUnit: AdUnit) -> FetchResults {
+    private func timeOutThenRetryAtOnce(_ adUnit: AdUnit, firstFetchAdObject: NSMutableDictionary? = nil) -> FetchResults {
         let accountId = Prebid.shared.prebidServerAccountId
         addTeardownBlock {
             Prebid.shared.prebidServerAccountId = accountId
@@ -629,10 +658,15 @@ class AdUnitTests: XCTestCase {
         firstCompleted.assertForOverFulfill = false
         secondCompleted.assertForOverFulfill = false
         
-        adUnit.fetchDemand(completionBidInfo: { bidInfo in
+        let recordFirst = { (bidInfo: BidInfo) in
             results.first.append(bidInfo.resultCode)
             firstCompleted.fulfill()
-        })
+        }
+        if let firstFetchAdObject {
+            adUnit.fetchDemandBidInfo(adObject: firstFetchAdObject, completion: recordFirst)
+        } else {
+            adUnit.fetchDemand(completionBidInfo: recordFirst)
+        }
         wait(for: [firstCompleted], timeout: 2)
         
         adUnit.fetchDemand(completionBidInfo: { bidInfo in
