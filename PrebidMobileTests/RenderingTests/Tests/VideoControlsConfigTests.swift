@@ -35,16 +35,32 @@ class VideoControlsConfigTests: XCTestCase {
         XCTAssertFalse(adConfiguration.isAutoCloseOnCompletionEnabled)
     }
 
-    func testVideoProgressIndicatorVisibility() {
-        let adConfiguration = VideoControlsConfiguration()
-        XCTAssertTrue(adConfiguration.isVideoProgressIndicatorVisible)
-        XCTAssertNil(adConfiguration.isVideoProgressIndicatorVisibleOverride)
-        XCTAssertNil((adConfiguration.copy() as? VideoControlsConfiguration)?.isVideoProgressIndicatorVisibleOverride)
+    func testVideoProgressIndicatorVisibilityOverride() {
+        let videoControls = VideoControlsConfiguration()
+        XCTAssertNil(videoControls.isVideoProgressIndicatorVisibleOverride, "Unset leaves the ad type's default")
+        XCTAssertNil((videoControls.copy() as? VideoControlsConfiguration)?.isVideoProgressIndicatorVisibleOverride)
 
-        adConfiguration.isVideoProgressIndicatorVisible = false
-        XCTAssertFalse(adConfiguration.isVideoProgressIndicatorVisible)
-        XCTAssertEqual(adConfiguration.isVideoProgressIndicatorVisibleOverride, false)
-        XCTAssertEqual((adConfiguration.copy() as? VideoControlsConfiguration)?.isVideoProgressIndicatorVisibleOverride, false)
+        videoControls.isVideoProgressIndicatorVisibleOverride = false
+        XCTAssertEqual((videoControls.copy() as? VideoControlsConfiguration)?.isVideoProgressIndicatorVisibleOverride, false)
+
+        videoControls.initialize(with: ORTBAdConfiguration())
+        XCTAssertEqual(videoControls.isVideoProgressIndicatorVisibleOverride, false,
+                       "A bid without the field keeps the app's value")
+    }
+
+    func testVideoProgressIndicatorVisibilityFollowsTheAdTypeUntilSet() {
+        let interstitial = AdConfiguration()
+        interstitial.isInterstitialAd = true
+        XCTAssertFalse(interstitial.isVideoProgressIndicatorVisible)
+        interstitial.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = true
+        XCTAssertTrue(interstitial.isVideoProgressIndicatorVisible)
+
+        let rewarded = AdConfiguration()
+        rewarded.isInterstitialAd = true
+        rewarded.isRewarded = true
+        XCTAssertTrue(rewarded.isVideoProgressIndicatorVisible)
+        rewarded.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = false
+        XCTAssertFalse(rewarded.isVideoProgressIndicatorVisible)
     }
 
     func testCloseButtonArea() {
@@ -94,7 +110,6 @@ class VideoControlsConfigTests: XCTestCase {
         XCTAssertEqual(adConfiguration.closeButtonArea, 0.3)
         XCTAssertEqual(adConfiguration.closeButtonPosition, .topLeft)
         XCTAssertFalse(adConfiguration.isAutoCloseOnCompletionEnabled)
-        XCTAssertTrue(adConfiguration.isVideoProgressIndicatorVisible)
         XCTAssertEqual(adConfiguration.isVideoProgressIndicatorVisibleOverride, true)
 
     }

@@ -397,20 +397,12 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
     }
 
     private func shouldShowProgressBar() -> Bool {
-        guard let adConfiguration else { return false }
-        let visibilityOverride = adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisibleOverride
-
-        if adConfiguration.isRewarded {
-            // Preserve the SDK's existing behavior: shown by default, opt-out via an explicit override.
-            return visibilityOverride?.boolValue ?? true
+        // Outstream video never shows the countdown.
+        guard let adConfiguration, adConfiguration.isRewarded || adConfiguration.presentAsInterstitial else {
+            return false
         }
 
-        if adConfiguration.presentAsInterstitial {
-            // Preserve the SDK's existing behavior: hidden by default, opt-in via an explicit override.
-            return visibilityOverride?.boolValue ?? false
-        }
-
-        return false
+        return adConfiguration.isVideoProgressIndicatorVisible
     }
 
     private func updateWatchAgainButton() {
@@ -593,6 +585,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
         btnWatchAgain?.removeFromSuperview()
         btnWatchAgain = nil
+        progressBar?.isHidden = false
 
         trackStartPlaybackEvents()
         notifyVideoDidStart()
@@ -837,9 +830,8 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
         videoViewDelegate?.videoViewCompletedDisplay()
 
-        if adConfiguration?.isRewarded ?? false {
-            progressBar?.isHidden = true
-        }
+        // Playback usually stops with about 0 s left, which the countdown would keep showing.
+        progressBar?.isHidden = true
 
         let isBuiltInVideo = adConfiguration?.isBuiltInVideo ?? false
         let presentAsInterstitial = adConfiguration?.presentAsInterstitial ?? false

@@ -99,6 +99,12 @@ public class AdConfiguration: AutoRefreshCountConfig {
      */
     public lazy var videoControlsConfig = VideoControlsConfiguration()
     
+    /// Whether full-screen video shows the remaining-time countdown. A value set by the app or the bid response
+    /// wins; otherwise the countdown is shown on rewarded ads and hidden on interstitials.
+    var isVideoProgressIndicatorVisible: Bool {
+        videoControlsConfig.isVideoProgressIndicatorVisibleOverride ?? isRewarded
+    }
+    
     /// Server-side configuration for rewarded ads (bid.ext.rwdd)
     var rewardedConfig: RewardedConfig?
     

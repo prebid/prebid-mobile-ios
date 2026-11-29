@@ -97,10 +97,14 @@ public class RewardedAdUnit: NSObject, BaseInterstitialAdUnitProtocol {
         set { adUnitConfig.adConfiguration.videoControlsConfig.isSoundButtonVisible = newValue }
     }
 
-    /// A Boolean value indicating whether the remaining-time indicator is visible for video ads.
+    /// Whether a video ad shows the remaining-time countdown. Defaults to `true`.
+    ///
+    /// Read when each ad is loaded, so a change after loading applies to the next ad. A server-side
+    /// `isvideoprogressindicatorvisible` in the bid response (`ext.prebid.passthrough[].adconfiguration`)
+    /// overrides this value for that ad only. Has no effect on HTML ads.
     public var isVideoProgressIndicatorVisible: Bool {
-        get { adUnitConfig.adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisible }
-        set { adUnitConfig.adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisible = newValue }
+        get { adUnitConfig.adConfiguration.isVideoProgressIndicatorVisible }
+        set { adUnitConfig.adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = newValue }
     }
 
     // MARK: Internal Properties
