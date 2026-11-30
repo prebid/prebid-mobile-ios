@@ -91,26 +91,81 @@ final class GAMFullScreenEventHandlerTests: XCTestCase {
 
     func testRewardedRequestAfterAdServerWinStartsNewRequest() {
         let handler = GAMRewardedAdEventHandler(adUnitID: adUnitID)
-        handler.embeddedRewarded = GADRewardedAdWrapper(adUnitID: adUnitID)
+        let loadedAd = GADRewardedAdWrapper(adUnitID: adUnitID)
+        handler.embeddedRewarded = loadedAd
 
         handler.requestAd(with: nil)
 
         XCTAssertNotNil(handler.requestRewarded, "A loaded ad must not block the next request")
-        XCTAssertNil(handler.embeddedRewarded)
-        XCTAssertNil(handler.proxyRewarded)
+        XCTAssertTrue(handler.embeddedRewarded === loadedAd, "The loaded ad stays until the new result arrives")
         XCTAssertFalse(handler.isReady)
     }
 
     func testRewardedRequestAfterPrebidWinStartsNewRequest() {
         let handler = GAMRewardedAdEventHandler(adUnitID: adUnitID)
-        handler.proxyRewarded = GADRewardedAdWrapper(adUnitID: adUnitID)
+        let loadedAd = GADRewardedAdWrapper(adUnitID: adUnitID)
+        handler.proxyRewarded = loadedAd
 
         handler.requestAd(with: nil)
 
         XCTAssertNotNil(handler.requestRewarded, "A loaded ad must not block the next request")
+        XCTAssertTrue(handler.proxyRewarded === loadedAd, "The loaded ad stays until the new result arrives")
+        XCTAssertFalse(handler.isReady)
+    }
+
+    func testRewardedReloadResultReplacesLoadedAd() throws {
+        let handler = GAMRewardedAdEventHandler(adUnitID: adUnitID)
+        handler.embeddedRewarded = GADRewardedAdWrapper(adUnitID: adUnitID)
+        handler.requestAd(with: nil)
+        let newAd = try XCTUnwrap(handler.requestRewarded)
+
+        handler.rewardedAd(didReceive: newAd)
+
+        XCTAssertTrue(handler.embeddedRewarded === newAd)
+        XCTAssertNil(handler.requestRewarded)
+        XCTAssertTrue(handler.isReady)
+    }
+
+    func testRewardedReloadFailureClearsLoadedAd() throws {
+        let handler = GAMRewardedAdEventHandler(adUnitID: adUnitID)
+        handler.embeddedRewarded = GADRewardedAdWrapper(adUnitID: adUnitID)
+        handler.requestAd(with: nil)
+        let newAd = try XCTUnwrap(handler.requestRewarded)
+
+        handler.rewardedAdDidFail(newAd, error: NSError(domain: "test", code: 1))
+
         XCTAssertNil(handler.embeddedRewarded)
         XCTAssertNil(handler.proxyRewarded)
         XCTAssertFalse(handler.isReady)
+    }
+
+    // MARK: - Show during a reload
+
+    // The ad unit still holds the previous load's show block while a new load runs, so both
+    // handlers must present the ad they already have instead of reporting an empty dismiss.
+
+    func testInterstitialShowDuringReloadPresentsLoadedAd() {
+        let handler = GAMInterstitialEventHandler(adUnitID: adUnitID)
+        let interactionDelegate = MockInteractionDelegate()
+        handler.interactionDelegate = interactionDelegate
+        handler.embeddedInterstitial = GAMInterstitialAdWrapper(adUnitID: adUnitID)
+        handler.requestAd(with: nil)
+
+        handler.show(from: UIViewController())
+
+        XCTAssertEqual(interactionDelegate.didDismissAdCount, 0)
+    }
+
+    func testRewardedShowDuringReloadPresentsLoadedAd() {
+        let handler = GAMRewardedAdEventHandler(adUnitID: adUnitID)
+        let interactionDelegate = MockInteractionDelegate()
+        handler.interactionDelegate = interactionDelegate
+        handler.embeddedRewarded = GADRewardedAdWrapper(adUnitID: adUnitID)
+        handler.requestAd(with: nil)
+
+        handler.show(from: UIViewController())
+
+        XCTAssertEqual(interactionDelegate.didDismissAdCount, 0)
     }
 }
 

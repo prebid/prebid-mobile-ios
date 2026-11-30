@@ -72,7 +72,7 @@ public class GAMRewardedAdEventHandler :
         _ ad: GoogleMobileAds.FullScreenPresentingAd,
         didFailToPresentFullScreenContentWithError error: Error
     ) {
-        Log.error(error.localizedDescription)
+        Log.error("GAM rewarded ad failed to present, reporting it as dismissed: \(error.localizedDescription)")
         // The ad unit has already reported willPresentAd and waits for a dismiss
         // before it shows another ad.
         interactionDelegate?.didDismissAd()
@@ -127,9 +127,8 @@ public class GAMRewardedAdEventHandler :
             return;
         }
         
-        // A new request replaces the previously loaded ad.
-        forgetCurrentRewarded()
-        
+        // The loaded ad stays until this request's result replaces or clears it,
+        // so show(from:) during a reload still presents it.
         requestRewarded = currentRequestRewarded
         
         if let bidResponse = bidResponse {

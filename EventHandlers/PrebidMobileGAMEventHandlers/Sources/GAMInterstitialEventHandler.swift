@@ -161,7 +161,7 @@ public class GAMInterstitialEventHandler :
         _ ad: GoogleMobileAds.FullScreenPresentingAd,
         didFailToPresentFullScreenContentWithError error: Error
     ) {
-        Log.error(error.localizedDescription)
+        Log.error("GAM interstitial ad failed to present, reporting it as dismissed: \(error.localizedDescription)")
         // The ad unit has already reported willPresentAd and waits for a dismiss
         // before it shows another ad.
         interactionDelegate?.didDismissAd()
