@@ -97,11 +97,17 @@ class LocationManager: NSObject {
     
     private let queue = DispatchQueue(label: "PBMLocationManager", attributes: .concurrent)
     
-    override init() {
+    override convenience init() {
+        self.init(makeLocationManager: { CLLocationManager() })
+    }
+    
+    // Builds the location manager on the main queue, where `CLLocationManager` has to be built,
+    // and sets up with it there.
+    init(makeLocationManager: @escaping () -> LocationManagerProtocol) {
         super.init()
         
         DispatchQueue.main.async {
-            self.setup(with: CLLocationManager())
+            self.setup(with: makeLocationManager())
         }
     }
     
@@ -165,6 +171,15 @@ class LocationManager: NSObject {
         internalLocationManager?.delegate = self
         
         startLocationUpdates()
+        
+        // `location` may already hold a fix (for example when the app uses significant location
+        // updates), but reading it can block the main thread, so both flags gate the read.
+        if Prebid.shared.readsCachedLocationOnStart,
+           locationUpdatesEnabled,
+           let existingLocation = internalLocationManager?.location,
+           existingLocation.isValid {
+            location = existingLocation
+        }
         
         NotificationCenter.default.addObserver(
             forName: UIApplication.didEnterBackgroundNotification,

@@ -145,6 +145,14 @@ public class Prebid: NSObject {
         set { LocationManager.shared.locationUpdatesEnabled = newValue }
     }
 
+    /// If true, the SDK reads the location the system has already cached once while it starts
+    /// location updates, so a bid request made before the first update can still carry `device.geo`.
+    /// That read can block the main thread for seconds when the system holds no fix. Defaults to true.
+    ///
+    /// Set it to false at launch to skip the read and give up the early `device.geo` — before
+    /// `initializeSDK`, and before touching `locationUpdatesEnabled`, which starts the manager too.
+    public var readsCachedLocationOnStart = true
+
     /// If true, the sdk will add `includewinners` flag inside the targeting object described in [PBS Documentation](https://docs.prebid.org/prebid-server/endpoints/openrtb2/pbs-endpoint-auction.html#targeting)
     public var includeWinners = false
 
