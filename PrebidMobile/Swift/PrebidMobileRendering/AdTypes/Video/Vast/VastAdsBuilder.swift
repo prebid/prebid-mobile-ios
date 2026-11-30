@@ -61,11 +61,11 @@ class VastAdsBuilder: NSObject {
     }
 
     func checkHasNoAdsAndFireURIs(vastResponse: VastResponse) -> Bool {
-        var reportedWrappers: Set<ObjectIdentifier> = []
-        return checkHasNoAdsAndFireURIs(vastResponse: vastResponse, reportedWrappers: &reportedWrappers)
+        var reportedResponses: Set<ObjectIdentifier> = []
+        return checkHasNoAdsAndFireURIs(vastResponse: vastResponse, reportedResponses: &reportedResponses)
     }
 
-    private func checkHasNoAdsAndFireURIs(vastResponse: VastResponse, reportedWrappers: inout Set<ObjectIdentifier>) -> Bool {
+    private func checkHasNoAdsAndFireURIs(vastResponse: VastResponse, reportedResponses: inout Set<ObjectIdentifier>) -> Bool {
 
         var hasNoAds = false
 
@@ -75,9 +75,12 @@ class VastAdsBuilder: NSObject {
 
             // Walk the response chain, selecting only the wrapper that led to the current response.
             // Other wrappers in the parent response may belong to successful sibling branches.
+            // Another empty branch may already have reported a shared ancestor, and with it
+            // everything above that ancestor, so the walk stops there. Each response is reached
+            // through one wrapper, so reporting each response once also reports each wrapper once.
 
             var parent: VastResponse? = vastResponse
-            while let current = parent {
+            while let current = parent, reportedResponses.insert(ObjectIdentifier(current)).inserted {
 
                 if let noAdsResponseURI = current.noAdsResponseURI, !noAdsResponseURI.isEmpty {
                     serverConnection.fireAndForget(VastErrorCode.noAdAfterWrappers.replacingMacro(in: noAdsResponseURI))
@@ -90,8 +93,7 @@ class VastAdsBuilder: NSObject {
 
                 if let parentResponse = current.parentResponse,
                    let wrapper = parentResponse.vastAbstractAds.compactMap({ $0 as? VastWrapperAd })
-                    .first(where: { $0.vastResponse === current }),
-                   reportedWrappers.insert(ObjectIdentifier(wrapper)).inserted {
+                    .first(where: { $0.vastResponse === current }) {
                     for errorURI in wrapper.errorURIs where !errorURI.isEmpty {
                         serverConnection.fireAndForget(VastErrorCode.noAdAfterWrappers.replacingMacro(in: errorURI))
                     }
@@ -110,7 +112,7 @@ class VastAdsBuilder: NSObject {
                     // And it has a response
                     if let unwrappedVastResponse = unwrappedVASTWrapper.vastResponse {
                         let childHasNoAds = checkHasNoAdsAndFireURIs(vastResponse: unwrappedVastResponse,
-                                                                   reportedWrappers: &reportedWrappers)
+                                                                   reportedResponses: &reportedResponses)
                         hasNoAds = hasNoAds || childHasNoAds
                     } else {
                         Log.error("No vastResponse on Wrapper")

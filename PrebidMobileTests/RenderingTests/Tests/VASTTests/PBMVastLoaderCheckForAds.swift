@@ -308,33 +308,65 @@ class PBMVastLoaderCheckForAds : XCTestCase {
             + wrapperAdXML("http://wrapper/two", errors: ["http://error/two?code=[ERRORCODE]"])
             + "</VAST>"
         let empty = "<VAST version=\"4.3\"/>"
-        let responses = ["http://wrapper/shared": branches, "http://wrapper/one": empty, "http://wrapper/two": empty]
+        assertExactErrorRequests(rootXML: root,
+                                 responses: ["http://wrapper/shared": branches,
+                                             "http://wrapper/one": empty, "http://wrapper/two": empty],
+                                 expectedErrorURLs: ["http://error/one?code=303", "http://error/two?code=303",
+                                                     "http://error/shared-one?code=303",
+                                                     "http://error/shared-two?code=303"])
+    }
 
-        let expectedURLs = ["http://error/one?code=303", "http://error/two?code=303",
-                            "http://error/shared-one?code=303", "http://error/shared-two?code=303"]
-        var requestedURLs: [String] = []
-        let record: MockServerConnection.FireAndForgetHandler = { requestedURLs.append($0) }
+    // VAST 4.3 does not allow a response-level Error next to Ad elements, but the parser accepts it.
+    func testNoAdsReportsRootErrorOncePerLoad() {
+        let root = "<VAST version=\"4.3\"><Error><![CDATA[http://error/root?code=[ERRORCODE]]]></Error>"
+            + wrapperAdXML("http://wrapper/one", errors: ["http://error/one?code=[ERRORCODE]"])
+            + wrapperAdXML("http://wrapper/two", errors: ["http://error/two?code=[ERRORCODE]"])
+            + "</VAST>"
+        let empty = "<VAST version=\"4.3\"/>"
+        assertExactErrorRequests(rootXML: root,
+                                 responses: ["http://wrapper/one": empty, "http://wrapper/two": empty],
+                                 expectedErrorURLs: ["http://error/root?code=303", "http://error/one?code=303",
+                                                     "http://error/two?code=303"])
+    }
+
+    // One sibling fails while the other is still loading: the load completes once, with the failure.
+    func testFailedSiblingCompletesLoadOnceWithError() throws {
+        let inlineData = try XCTUnwrap(UtilitiesForTesting.loadFileAsDataFromBundle("document_with_one_inline_ad.xml"))
+        let root = "<VAST version=\"4.3\">"
+            + wrapperAdXML("http://wrapper/failed", errors: ["http://error/failed?code=[ERRORCODE]"])
+            + wrapperAdXML("http://wrapper/late", errors: ["http://error/late?code=[ERRORCODE]"])
+            + "</VAST>"
+        var lateCompletion: PrebidServerResponseCallback?
         let respond: MockServerConnection.GetHandler = { url, _, completion in
-            guard let xml = responses[url] else {
+            switch url {
+            case "http://wrapper/failed":
+                DispatchQueue.main.async { completion(Self.serverResponse(statusCode: 404)) }
+            case "http://wrapper/late":
+                lateCompletion = completion
+            default:
                 XCTFail("Unexpected wrapper request: \(url)")
-                return
             }
-            let response = PrebidServerResponse()
-            response.statusCode = 200
-            response.rawData = Data(xml.utf8)
-            DispatchQueue.main.async { completion(response) }
         }
-        let connection = MockServerConnection(onFireAndForget: Array(repeating: record, count: expectedURLs.count),
-                                              onGet: Array(repeating: respond, count: responses.count))
-        let completed = expectation(description: "VAST load completed")
+        // No fire-and-forget handlers: the connection fails the test if a failed load requests an Error URL.
+        let connection = MockServerConnection(onGet: [respond, respond])
+        var results: [(ads: [VastAbstractAd]?, error: Error?)] = []
+        let failed = expectation(description: "VAST load failed")
         vastAdsBuilder = VastAdsBuilder(connection: connection)
         vastAdsBuilder?.buildAds(Data(root.utf8)) { ads, error in
-            XCTAssertNil(ads)
-            XCTAssertEqual(error?.localizedDescription, "One or more responses had no ads")
-            completed.fulfill()
+            results.append((ads, error))
+            if results.count == 1 {
+                failed.fulfill()
+            }
         }
-        wait(for: [completed], timeout: 3)
-        XCTAssertEqual(requestedURLs.sorted(), expectedURLs.sorted())
+        wait(for: [failed], timeout: 3)
+
+        // The late sibling's response arrives after the load has already failed.
+        let respondLate = try XCTUnwrap(lateCompletion)
+        respondLate(Self.serverResponse(statusCode: 200, data: inlineData))
+
+        XCTAssertEqual(results.count, 1)
+        XCTAssertNil(results.first?.ads)
+        XCTAssertEqual((results.first?.error as NSError?)?.code, 404)
     }
 
     private func wrapperVast(_ url: String, errors: [String]) -> String {
@@ -380,6 +412,39 @@ class PBMVastLoaderCheckForAds : XCTestCase {
             completed.fulfill()
         }
         waitForExpectations(timeout: 3)
+    }
+
+    // Unlike MockServer rules, the connection fails the test on any request beyond `expectedErrorURLs`,
+    // so an Error URL requested twice is caught.
+    private func assertExactErrorRequests(rootXML: String, responses: [String: String],
+                                          expectedErrorURLs: [String]) {
+        var requestedURLs: [String] = []
+        let record: MockServerConnection.FireAndForgetHandler = { requestedURLs.append($0) }
+        let respond: MockServerConnection.GetHandler = { url, _, completion in
+            guard let xml = responses[url] else {
+                XCTFail("Unexpected wrapper request: \(url)")
+                return
+            }
+            DispatchQueue.main.async { completion(Self.serverResponse(statusCode: 200, data: Data(xml.utf8))) }
+        }
+        let connection = MockServerConnection(onFireAndForget: Array(repeating: record, count: expectedErrorURLs.count),
+                                              onGet: Array(repeating: respond, count: responses.count))
+        let completed = expectation(description: "VAST load completed")
+        vastAdsBuilder = VastAdsBuilder(connection: connection)
+        vastAdsBuilder?.buildAds(Data(rootXML.utf8)) { ads, error in
+            XCTAssertNil(ads)
+            XCTAssertEqual(error?.localizedDescription, "One or more responses had no ads")
+            completed.fulfill()
+        }
+        wait(for: [completed], timeout: 3)
+        XCTAssertEqual(requestedURLs.sorted(), expectedErrorURLs.sorted())
+    }
+
+    private static func serverResponse(statusCode: Int, data: Data? = nil) -> PrebidServerResponse {
+        let response = PrebidServerResponse()
+        response.statusCode = statusCode
+        response.rawData = data
+        return response
     }
 
 }
