@@ -314,6 +314,9 @@ public class BannerView:
     }
     
     /// Stops the auto-refresh of the ad.
+    ///
+    /// A load that is already under way still finishes and still reports to the delegate.
+    /// Call `loadAd()` to load again, which also turns auto-refresh back on.
     public func stopRefresh() {
         adLoadFlowController?.enqueueGatedBlock { [weak self] in
             self?.isRefreshStopped = true
@@ -534,6 +537,8 @@ extension BannerView : AdLoadFlowControllerDelegate, BannerAdLoaderDelegate {
         eventHandler?.interactionDelegate = self
     }
     
+    /// Gates an auto-refresh tick only. A load already under way advances regardless, so
+    /// stopping refresh mid-load cannot leave the banner blank and silent.
     func adLoadFlowControllerShouldContinue(_ adLoadFlowController: AdLoadFlowController) -> Bool {
         !isRefreshStopped
     }
