@@ -33,6 +33,22 @@ private class MockBannerViewWithCustomRenderer: BannerView {
     }
 }
 
+// Records the success and failure callbacks a banner delivers to the app.
+private class RecordingBannerDelegate: NSObject, BannerViewDelegate {
+    var onReceive: (() -> Void)?
+    var failCount = 0
+
+    func bannerViewPresentationController() -> UIViewController? { nil }
+
+    func bannerView(_ bannerView: BannerView, didReceiveAdWithAdSize adSize: CGSize) {
+        onReceive?()
+    }
+
+    func bannerView(_ bannerView: BannerView, didFailToReceiveAdWith error: Error) {
+        failCount += 1
+    }
+}
+
 // Returns a bid response whose winning bid is of the given format (banner or video).
 private class MockBannerViewWithBidFormat: BannerView {
     var mockBidFormat = "banner"
@@ -473,6 +489,39 @@ class BannerViewTest: XCTestCase {
         XCTAssertEqual(controller.flowState, .idle, "A stopped banner must not start a new load")
     }
     
+    // Stopping auto-refresh must not strand a load that is already in flight. The ad still
+    // deploys and the app still gets its callback: the stop only keeps the next cycle from
+    // starting. Otherwise the banner stays blank with no `didReceiveAd` and no
+    // `didFailToReceiveAd`, and the next `loadAd()` only shows the held ad.
+    func testStopRefreshDuringALoadStillDeploysTheAd() {
+        let bannerView = makeBannerView(bidFormat: "banner")
+        guard let controller = bannerView.adLoadFlowController else {
+            return XCTFail("BannerView must own an AdLoadFlowController")
+        }
+        let delegate = RecordingBannerDelegate()
+        bannerView.delegate = delegate
+        let adSize = CGSize(width: 320, height: 50)
+
+        // The app stops auto-refresh while the ad server request is in flight
+        bannerView.stopRefresh()
+        let stopped = expectation(description: "stopRefresh applied")
+        controller.enqueueGatedBlock { stopped.fulfill() }
+        wait(for: [stopped], timeout: 1)
+
+        // The ad server comes back with an ad
+        let adView = UIView(frame: CGRect(origin: .zero, size: adSize))
+        controller.adLoader(TestAdLoader(), loadedPrimaryAd: adView, adSize: NSValue(cgSize: adSize))
+
+        let received = expectation(description: "didReceiveAd")
+        delegate.onReceive = { received.fulfill() }
+        wait(for: [received], timeout: 2)
+        waitForDeploy(of: adView, in: bannerView)
+
+        XCTAssertEqual(delegate.failCount, 0, "A stopped banner must not report a failure for an ad it received")
+        XCTAssertTrue(bannerView.isRefreshStopped, "Finishing the load must not restart auto-refresh")
+        XCTAssertNil(bannerView.autoRefreshManager?.delayedBlock, "A stopped banner must not arm another refresh")
+    }
+
     // The gate is driven by the creative's own playback callbacks, evaluated on every tick,
     // so it self-recovers once playback ends and protects a replay ("watch again") too.
     func testRefreshIsSkippedWhileVideoIsPlaying() {
