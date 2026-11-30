@@ -925,8 +925,10 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
         eventManager?.trackEvent(.creativeView)
 
-        // The duration is passed as the raw `CMTime.value` (not seconds), as in the ObjC original.
-        eventManager?.trackStartVideo(duration: TimeInterval(avPlayer?.currentItem?.asset.duration.value ?? 0),
+        // OM SDK expects the duration in seconds. `CMTime.value` counts in units of the asset's timescale.
+        // A duration that is not a number, such as with no player item, is reported as 0.
+        let duration = avPlayer?.currentItem?.asset.duration ?? .invalid
+        eventManager?.trackStartVideo(duration: duration.isNumeric ? duration.seconds : 0,
                                       volume: trackedPlayerVolume)
         isPlaybackStartTracked = true
 
