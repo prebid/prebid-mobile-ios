@@ -29,11 +29,11 @@ final class ConsolidatedBannerUITest: BaseUITestCase {
         let listItem = tablesQuery.staticTexts["Banner 320x50 (In-App)"]
         waitForExists(element: listItem, waitSeconds: 5)
         listItem.tap()
-        
-        Thread.sleep(forTimeInterval: 1)
-        
+
+        // In configuration mode the example is pushed and then presents its configuration screen. On a freshly
+        // booted CI simulator the field has taken from about 6 to more than 16 seconds after the tap to appear.
         let autoRefreshDelayField = tablesQuery.textFields["refreshInterval_field"]
-        waitForExists(element: autoRefreshDelayField, waitSeconds: 5)
+        waitForExists(element: autoRefreshDelayField, waitSeconds: 30)
         
         let loadButton = tablesQuery.buttons["load_ad"]
         XCTAssert(loadButton.isEnabled)
