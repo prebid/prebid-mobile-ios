@@ -17,7 +17,7 @@ import XCTest
 
 @_spi(PBMInternal) @testable import PrebidMobile
 
-class MediationInterstitialAdUnitTest: XCTestCase {
+class MediationInterstitialAdUnitTest: XCTestCase, MediationBidInfoTestHelpers {
     private let sdkConfiguration: Prebid = {
         let config = Prebid.mock
         try! Host.shared.setHostURL(Prebid.devintServerURL, nonTrackingURLString: nil)
@@ -163,6 +163,106 @@ class MediationInterstitialAdUnitTest: XCTestCase {
         waitForExpectations(timeout: 0.1)
     }
     
+    // MARK: - fetchDemandBidInfo
+
+    func testFetchDemandBidInfoProvidesWinningBid() {
+        let configId = "b6260e2b-bc4c-4d10-bdb5-f7bdd62f5ed4"
+        let adUnit = MediationInterstitialAdUnit(configId: configId, mediationDelegate: mediationDelegate!)
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidDemandFetchSuccess)
+        assertWinningBidEconomics(bidInfo)
+        XCTAssertEqual(bidInfo?.targetingKeywords?["hb_pb"], "0.10")
+
+        XCTAssertTrue(adObject!.keywords!.contains("hb_pb:0.10"))
+        XCTAssertEqual(adObject!.localExtras?[MockMediationConfigIdKey] as? String, configId)
+        XCTAssertTrue(adObject!.localExtras?[MockMediationAdUnitBidKey] is Bid)
+    }
+
+    func testFetchDemandBidInfoOnServerError() {
+        let adUnit = MediationInterstitialAdUnit(configId: "prebidConfigId", mediationDelegate: mediationDelegate!)
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.serverErrorResponse)
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidServerError)
+        XCTAssertNil(bidInfo?.targetingKeywords)
+        XCTAssertNil(bidInfo?.price)
+        XCTAssertNil(bidInfo?.creativeId)
+    }
+
+    func testFetchDemandBidInfoWhenAdObjectSetUpFails() {
+        let adUnit = MediationInterstitialAdUnit(configId: "prebidConfigId", mediationDelegate: MockRejectingMediationDelegate())
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidWrongArguments)
+        // Nothing was attached to the ad object, so only the request id is reported
+        XCTAssertEqual(bidInfo?.requestId, "B4A2D3F4-41B6-4D37-B68B-EE8893E85C31")
+        assertNoBidAttached(bidInfo)
+    }
+
+    func testFetchDemandBidInfoReportsOnlyTheAttachedTargeting() {
+        let adUnit = MediationInterstitialAdUnit(configId: "prebidConfigId", mediationDelegate: mediationDelegate!)
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.twoBiddersResponse)
+
+        // The interstitial attaches the winning bid's targeting only, so the other bidder's keys are not reported
+        XCTAssertEqual(bidInfo?.targetingKeywords?["hb_pb"], "0.10")
+        XCTAssertNil(bidInfo?.targetingKeywords?["hb_pb_appnexus"])
+        XCTAssertTrue(adObject!.keywords!.contains("hb_pb:0.10"))
+        XCTAssertFalse(adObject!.keywords!.contains("hb_pb_appnexus"))
+    }
+
+    // Same response as the banner's no-bid test: both units must report it the same way.
+    func testFetchDemandBidInfoReportsNoTargetingWithoutAWinningBid() {
+        let adUnit = MediationInterstitialAdUnit(configId: "prebidConfigId", mediationDelegate: mediationDelegate!)
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.bidderKeysOnlyResponse)
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidDemandNoBids)
+        XCTAssertEqual(bidInfo?.requestId, "B4A2D3F4-41B6-4D37-B68B-EE8893E85C31")
+        assertNoBidAttached(bidInfo)
+        XCTAssertNil(adObject!.keywords)
+        XCTAssertNil(adObject!.localExtras)
+    }
+
+    func testFetchWhileRequestIsInFlightCompletesWithMisuse() {
+        let adUnit = MediationInterstitialAdUnit(configId: "prebidConfigId", mediationDelegate: mediationDelegate!)
+
+        // A first fetch whose request is held until the test answers it
+        let heldRequest = HeldRequest()
+        let runningFetch = FetchRecorder(expectedCalls: 1)
+        adUnit.fetchDemandBidInfo(connection: heldRequest.connection,
+                                  sdkConfiguration: sdkConfiguration,
+                                  targeting: targeting)
+        { bidInfo in
+            runningFetch.record(bidInfo)
+        }
+
+        let rejected = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+
+        XCTAssertEqual(rejected?.resultCode, .prebidSDKMisusePreviousFetchNotCompletedYet)
+        assertNoBidAttached(rejected)
+        XCTAssertTrue(runningFetch.results.isEmpty, "The running fetch has not been answered yet")
+
+        // The running fetch is left alone and still reports to its own completion
+        heldRequest.respond(with: BidResponseTransformer.someValidResponse, in: self)
+        wait(for: [runningFetch.completed], timeout: 1)
+
+        XCTAssertEqual(runningFetch.results.map(\.resultCode), [.prebidDemandFetchSuccess])
+        XCTAssertEqual(adObject?.keywords?.contains("hb_pb:0.10"), true)
+    }
+
+    private func fetchBidInfo(_ adUnit: MediationBaseInterstitialAdUnit, response: PrebidServerResponse) -> BidInfo? {
+        fetchMediationBidInfo(response: response) { connection, completion in
+            adUnit.fetchDemandBidInfo(connection: connection,
+                                      sdkConfiguration: sdkConfiguration,
+                                      targeting: targeting,
+                                      completion: completion)
+        }
+    }
+
     func testSetAdPosition() {
         let adUnit = MediationBaseInterstitialAdUnit(
             configId: "test",

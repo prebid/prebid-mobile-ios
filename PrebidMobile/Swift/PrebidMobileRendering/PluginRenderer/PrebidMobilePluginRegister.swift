@@ -15,14 +15,14 @@
 
 import Foundation
 
-/// Global singleton responsible to store plugin renderer instances
-@objcMembers
-public class PrebidMobilePluginRegister: NSObject {
+/// Global singleton for the SDK's access to plugin renderers. The renderers are stored in
+/// `Registries.renderer`, which `Prebid.register(_:as:)` writes to.
+class PrebidMobilePluginRegister: NSObject {
     
-    public static let shared = PrebidMobilePluginRegister()
+    static let shared = PrebidMobilePluginRegister()
     
     /// Default PrebidMobile SDK renderer
-    public var sdkRenderer: PrebidMobilePluginRenderer {
+    var sdkRenderer: PrebidMobilePluginRenderer {
         if let renderer = getPluginRenderer(for: PREBID_MOBILE_RENDERER_NAME) {
             return renderer
         }
@@ -31,81 +31,70 @@ public class PrebidMobilePluginRegister: NSObject {
         return PrebidRenderer()
     }
     
-    private let queue = DispatchQueue(
-        label: "PrebidMobilePluginRegisterQueue",
-        attributes: .concurrent
-    )
+    /// Calls the renderers' event delegate methods, in order, off the caller's thread.
+    private let eventDelegateQueue = DispatchQueue(label: "PrebidMobilePluginRegisterQueue")
     
-    private var plugins = [String: PrebidMobilePluginRenderer]()
+    private var registry: PluginRegistry<any PrebidMobilePluginRenderer> {
+        Registries.renderer.typed
+    }
     
     private override init() {
         super.init()
     }
     
-    /// Register plugin as renderer
-    public func registerPlugin(_ renderer: PrebidMobilePluginRenderer) {
-        let rendererName = renderer.name
-        
-        queue.async(flags: .barrier) { [weak self] in
-            if self?.plugins[rendererName] != nil {
-                Log.debug("Plugin with name \(rendererName) is already registered.")
-                return
-            }
-            self?.plugins[rendererName] = renderer
-        }
+    /// Register plugin as renderer. A renderer whose name is already registered is ignored.
+    func registerPlugin(_ renderer: PrebidMobilePluginRenderer) {
+        registry.add(renderer)
     }
     
-    public func unregisterPlugin(_ renderer: PrebidMobilePluginRenderer) {
-        queue.async(flags: .barrier) { [weak self] in
-            self?.plugins.removeValue(forKey: renderer.name)
-        }
+    /// Unregisters the renderer with the same name as `renderer`.
+    func unregisterPlugin(_ renderer: PrebidMobilePluginRenderer) {
+        registry.remove(renderer)
     }
     
-    /// Contains plugin
-    public func containsPlugin(_ renderer: PrebidMobilePluginRenderer) -> Bool {
-        queue.sync {
-            plugins.contains { $0.value === renderer }
-        }
+    /// Returns whether this renderer instance is registered.
+    func containsPlugin(_ renderer: PrebidMobilePluginRenderer) -> Bool {
+        registry.active.contains { $0 === renderer }
     }
     
     /// Register event delegate
-    public func registerEventDelegate(
+    func registerEventDelegate(
         _ pluginEventDelegate: PluginEventDelegate,
         adUnitConfigFingerprint: String
     ) {
-        queue.async(flags: .barrier) { [plugins] in
-            plugins
-                .values
-                .forEach {
-                    $0.registerEventDelegate?(
-                        pluginEventDelegate: pluginEventDelegate,
-                        adUnitConfigFingerprint: adUnitConfigFingerprint
-                    )
-                }
+        let renderers = registry.active
+        
+        eventDelegateQueue.async {
+            renderers.forEach {
+                $0.registerEventDelegate?(
+                    pluginEventDelegate: pluginEventDelegate,
+                    adUnitConfigFingerprint: adUnitConfigFingerprint
+                )
+            }
         }
     }
     
     /// Unregister event delegate
-    public func unregisterEventDelegate(
+    func unregisterEventDelegate(
         _ pluginEventDelegate: PluginEventDelegate,
         adUnitConfigFingerprint: String
     ) {
-        queue.async(flags: .barrier) { [plugins] in
-            plugins
-                .values
-                .forEach {
-                    $0.unregisterEventDelegate?(
-                        pluginEventDelegate: pluginEventDelegate,
-                        adUnitConfigFingerprint: adUnitConfigFingerprint
-                    )
-                }
+        let renderers = registry.active
+        
+        eventDelegateQueue.async {
+            renderers.forEach {
+                $0.unregisterEventDelegate?(
+                    pluginEventDelegate: pluginEventDelegate,
+                    adUnitConfigFingerprint: adUnitConfigFingerprint
+                )
+            }
         }
     }
     
     /// Returns the registered renderer according to the preferred renderer name in the bid response.
     /// If no preferred renderer is found, it returns PrebidRenderer to perform default behavior.
     /// Once bid is win we want to resolve the best PluginRenderer candidate to render the ad.
-    public func getPluginForPreferredRenderer(bid: Bid) -> PrebidMobilePluginRenderer {
+    func getPluginForPreferredRenderer(bid: Bid) -> PrebidMobilePluginRenderer {
         guard let preferredRendererName = bid.pluginRendererName,
               let preferredPlugin = getPluginRenderer(for: preferredRendererName),
               preferredPlugin.version == bid.pluginRendererVersion
@@ -116,13 +105,12 @@ public class PrebidMobilePluginRegister: NSObject {
         return preferredPlugin
     }
     
-    public func getAllPlugins() -> [PrebidMobilePluginRenderer] {
-        queue.sync {
-            return plugins.isEmpty ? [] : Array(plugins.values)
-        }
+    /// The registered renderers in registration order.
+    func getAllPlugins() -> [PrebidMobilePluginRenderer] {
+        registry.active
     }
     
-    public func getAllPluginsJSONRepresentation() -> [[String: Any]] {
+    func getAllPluginsJSONRepresentation() -> [[String: Any]] {
         return PrebidMobilePluginRegister
             .shared
             .getAllPlugins()
@@ -131,6 +119,6 @@ public class PrebidMobilePluginRegister: NSObject {
     }
     
     private func getPluginRenderer(for key: String) -> PrebidMobilePluginRenderer? {
-        queue.sync { plugins[key] }
+        registry.active.first { $0.name == key }
     }
 }

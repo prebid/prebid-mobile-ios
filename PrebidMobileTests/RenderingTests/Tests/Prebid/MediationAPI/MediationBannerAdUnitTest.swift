@@ -16,7 +16,7 @@
 import XCTest
 @_spi(PBMInternal) @testable import PrebidMobile
 
-class MediationBannerAdUnitTest: XCTestCase {
+class MediationBannerAdUnitTest: XCTestCase, MediationBidInfoTestHelpers {
     
     var adObject: MockAdObject?
     var mediationDelegate: PrebidMediationDelegate?
@@ -156,6 +156,67 @@ class MediationBannerAdUnitTest: XCTestCase {
         XCTAssertEqual(bannerAdUnit.adUnitConfig.adFormats, [.video])
     }
     
+    func testIsMutedIsBackedByVideoControlsConfig() {
+        let bannerAdUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        let videoControlsConfig = bannerAdUnit.adUnitConfig.adConfiguration.videoControlsConfig
+        
+        XCTAssertFalse(bannerAdUnit.isMuted, "Outstream video plays with sound unless the publisher asks otherwise")
+        
+        bannerAdUnit.isMuted = true
+        XCTAssertTrue(bannerAdUnit.isMuted)
+        XCTAssertTrue(videoControlsConfig.isMuted)
+        
+        bannerAdUnit.isMuted = false
+        XCTAssertFalse(videoControlsConfig.isMuted)
+    }
+    
+    func testIsSoundButtonVisibleIsBackedByVideoControlsConfig() {
+        let bannerAdUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        let videoControlsConfig = bannerAdUnit.adUnitConfig.adConfiguration.videoControlsConfig
+        
+        XCTAssertFalse(bannerAdUnit.isSoundButtonVisible, "No mute button unless the publisher asks for one")
+        
+        bannerAdUnit.isSoundButtonVisible = true
+        XCTAssertTrue(bannerAdUnit.isSoundButtonVisible)
+        XCTAssertTrue(videoControlsConfig.isSoundButtonVisible)
+        
+        bannerAdUnit.isSoundButtonVisible = false
+        XCTAssertFalse(videoControlsConfig.isSoundButtonVisible)
+    }
+    
+    // The adapters build a fresh rendering config for every creative, so the video controls
+    // must be handed over with each winning video bid for `isMuted` to hold across refreshes.
+    func testVideoBidHandsVideoControlsConfigToTheAdapter() {
+        let connection = MockServerConnection(onPost: [{ (url, data, timeout, callback) in
+            callback(BidResponseTransformer.someValidVideoResponse)
+        }])
+        
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        adUnit.adFormats = [.banner, .video]
+        adUnit.isMuted = true
+        
+        let asyncExpectation = expectation(description: "fetchDemand executed")
+        
+        adUnit.fetchDemand(connection: connection,
+                           sdkConfiguration: getSDKConfiguration(),
+                           targeting: targeting)
+        { [weak self] result in
+            XCTAssertEqual(result, .prebidDemandFetchSuccess)
+            
+            let resultExtras: [AnyHashable : Any] = self!.adObject!.localExtras!
+            XCTAssertEqual(resultExtras.count, 4)
+            
+            let videoControlsConfig = resultExtras[PBMMediationVideoAdConfiguration] as? VideoControlsConfiguration
+            XCTAssertNotNil(videoControlsConfig, "A video bid must carry the video controls to the adapter")
+            XCTAssertTrue(videoControlsConfig === adUnit.adUnitConfig.adConfiguration.videoControlsConfig,
+                          "The ad unit hands over its own config; the renderer copies it for each load")
+            XCTAssertEqual(videoControlsConfig?.isMuted, true)
+            
+            asyncExpectation.fulfill()
+        }
+        waitForExpectations(timeout: 0.1)
+    }
+    
     func testAdObjectSetUpCleanUp() {
        
         //a good response with a bid
@@ -214,6 +275,370 @@ class MediationBannerAdUnitTest: XCTestCase {
         waitForExpectations(timeout: 0.1)
     }
     
+    // MARK: - fetchDemandBidInfo
+
+    func testFetchDemandBidInfoProvidesWinningBid() {
+        let configId = "b6260e2b-bc4c-4d10-bdb5-f7bdd62f5ed4"
+        let adUnit = MediationBannerAdUnit(configID: configId, size: primarySize, mediationDelegate: mediationDelegate!)
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidDemandFetchSuccess)
+        assertWinningBidEconomics(bidInfo)
+        XCTAssertEqual(bidInfo?.targetingKeywords?["hb_pb"], "0.10")
+
+        XCTAssertTrue(adObject!.keywords!.contains("hb_pb:0.10"))
+        XCTAssertEqual(adObject!.localExtras?[MockMediationConfigIdKey] as? String, configId)
+        XCTAssertTrue(adObject!.localExtras?[MockMediationAdUnitBidKey] is Bid)
+    }
+
+    func testFetchDemandBidInfoOnServerError() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.serverErrorResponse)
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidServerError)
+        XCTAssertNil(bidInfo?.targetingKeywords)
+        XCTAssertNil(bidInfo?.price)
+        XCTAssertNil(bidInfo?.creativeId)
+    }
+
+    func testFetchDemandBidInfoWhenAdObjectSetUpFails() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: MockRejectingMediationDelegate())
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidWrongArguments)
+        // Nothing was attached to the ad object, so only the request id is reported
+        XCTAssertEqual(bidInfo?.requestId, "B4A2D3F4-41B6-4D37-B68B-EE8893E85C31")
+        assertNoBidAttached(bidInfo)
+    }
+
+    func testFetchDemandBidInfoReportsTheAttachedTargeting() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.twoBiddersResponse)
+
+        // The banner attaches the merged targeting of the response, other bidders' keys included
+        XCTAssertEqual(bidInfo?.targetingKeywords?["hb_pb"], "0.10")
+        XCTAssertEqual(bidInfo?.targetingKeywords?["hb_pb_appnexus"], "0.05")
+        XCTAssertTrue(adObject!.keywords!.contains("hb_pb_appnexus:0.05"))
+    }
+
+    func testFetchDemandBidInfoKeepsCompletionForAutoRefresh() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+
+        _ = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+
+        XCTAssertNotNil(adUnit.lastCompletion, "The refresh timer re-runs the request with the stored completion")
+        XCTAssertTrue(adUnit.lastAdView === adObject)
+    }
+
+    func testFetchDemandWithoutCompletionStillSkipsAutoRefresh() {
+        let connection = MockServerConnection(onPost: [{ (url, data, timeout, callback) in
+            callback(BidResponseTransformer.someValidResponse)
+        }])
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+
+        adUnit.fetchDemand(connection: connection,
+                           sdkConfiguration: getSDKConfiguration(),
+                           targeting: targeting,
+                           completion: nil)
+
+        // The request has been handled once the requester is released.
+        // The predicate is polled roughly once a second.
+        let requestFinished = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in adUnit.bidRequester == nil },
+            object: nil
+        )
+        wait(for: [requestFinished], timeout: 5)
+
+        XCTAssertNil(adUnit.lastCompletion)
+        XCTAssertNil(adUnit.lastAdView)
+    }
+
+    // A bid with only bidder-suffixed keys is not a winning bid, so nothing is attached to the ad
+    // object. The response's merged targeting still holds that bid's keys, and must not be reported.
+    func testFetchDemandBidInfoReportsNoTargetingWithoutAWinningBid() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.bidderKeysOnlyResponse)
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidDemandNoBids)
+        XCTAssertEqual(bidInfo?.requestId, "B4A2D3F4-41B6-4D37-B68B-EE8893E85C31")
+        assertNoBidAttached(bidInfo)
+        XCTAssertNil(adObject!.keywords)
+        XCTAssertNil(adObject!.localExtras)
+    }
+
+    // Creating an original-API ad unit, which a native mediation unit does, makes a winning bid
+    // require `hb_cache_id`. A bid without it then becomes a no-bid, and its `hb_pb` and
+    // `hb_bidder`, which never reach the ad object, must not be reported either.
+    func testFetchDemandBidInfoReportsNoTargetingForAnUncachedBidOnceCacheIsRequired() {
+        let useCacheForReporting = Prebid.shared.useCacheForReportingWithRenderingAPI
+        addTeardownBlock {
+            Prebid.shared.useCacheForReportingWithRenderingAPI = useCacheForReporting
+        }
+
+        let sdkConfiguration = getSDKConfiguration()
+        _ = MediationNativeAdUnit(configId: testID, mediationDelegate: mediationDelegate!)
+        XCTAssertTrue(Prebid.shared.useCacheForReportingWithRenderingAPI,
+                      "Precondition: creating the native unit turns on the cache requirement")
+
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse, sdkConfiguration: sdkConfiguration)
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidDemandNoBids)
+        XCTAssertEqual(bidInfo?.requestId, "B4A2D3F4-41B6-4D37-B68B-EE8893E85C31")
+        assertNoBidAttached(bidInfo)
+        XCTAssertNil(adObject!.keywords)
+        XCTAssertNil(adObject!.localExtras)
+    }
+
+    // MARK: - Every call gets a completion
+
+    func testFetchWhileRequestIsInFlightCompletesWithMisuse() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        let heldRequest = HeldRequest()
+        let runningFetch = startFetch(adUnit, connection: heldRequest.connection)
+
+        let rejected = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+
+        XCTAssertEqual(rejected?.resultCode, .prebidSDKMisusePreviousFetchNotCompletedYet)
+        assertNoBidAttached(rejected)
+        XCTAssertTrue(runningFetch.results.isEmpty, "The running fetch has not been answered yet")
+
+        // The running fetch is left alone and still reports to its own completion
+        heldRequest.respond(with: BidResponseTransformer.someValidResponse, in: self)
+        wait(for: [runningFetch.completed], timeout: 1)
+
+        XCTAssertEqual(runningFetch.results.map(\.resultCode), [.prebidDemandFetchSuccess])
+        XCTAssertEqual(adObject?.keywords?.contains("hb_pb:0.10"), true)
+    }
+
+    func testFetchWhoseRequestIsNeverAnsweredCompletesAsTimedOut() {
+        let sdkConfiguration = getSDKConfiguration()
+        sdkConfiguration.timeoutMillis = 100
+        defer { Prebid.reset() }
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        // Never answered, and the network layer never reports a timeout
+        let heldRequest = HeldRequest()
+
+        let fetch = FetchRecorder(expectedCalls: 1)
+        adUnit.fetchDemandBidInfo(connection: heldRequest.connection,
+                                  sdkConfiguration: sdkConfiguration,
+                                  targeting: targeting)
+        { bidInfo in
+            fetch.record(bidInfo)
+        }
+        wait(for: [fetch.completed], timeout: BidRequesterImpl.requestDeadline(forTimeout: 0.1) + 5)
+
+        XCTAssertEqual(fetch.results.map(\.resultCode), [.prebidDemandTimedOut])
+        assertNoBidAttached(fetch.results.first)
+
+        // The ad unit is no longer busy with the timed-out fetch
+        let next = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+        XCTAssertEqual(next?.resultCode, .prebidDemandFetchSuccess)
+    }
+
+    func testRefreshTickDuringRefreshDoesNotReachTheStoredCompletion() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        // The first request is the app's fetch, the held one is the auto-refresh
+        let heldRequest = HeldRequest(after: [BidResponseTransformer.someValidResponse])
+        let fetch = startFetch(adUnit, connection: heldRequest.connection, expectedCalls: 2)
+
+        wait(for: [fetch.firstCall], timeout: 1)
+        adUnit.autoRefreshManager?.refreshBlock()
+        heldRequest.waitUntilSent(in: self)
+
+        // A second tick while the refresh is running: no request, and nothing for the app
+        adUnit.autoRefreshManager?.refreshBlock()
+        drainMainQueue()
+        XCTAssertEqual(fetch.results.map(\.resultCode), [.prebidDemandFetchSuccess])
+
+        heldRequest.respond(with: BidResponseTransformer.someValidResponse, in: self)
+        wait(for: [fetch.completed], timeout: 1)
+        XCTAssertEqual(fetch.results.map(\.resultCode), [.prebidDemandFetchSuccess, .prebidDemandFetchSuccess])
+    }
+
+    func testAutoRefreshDeliversAnotherBidInfoToTheStoredCompletion() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        let connection = MockServerConnection(onPost: [
+            { (url, data, timeout, callback) in callback(BidResponseTransformer.someValidResponse) },
+            { (url, data, timeout, callback) in callback(BidResponseTransformer.serverErrorResponse) },
+        ])
+        let fetch = startFetch(adUnit, connection: connection, expectedCalls: 2)
+
+        wait(for: [fetch.firstCall], timeout: 1)
+        adUnit.autoRefreshManager?.refreshBlock()
+        wait(for: [fetch.completed], timeout: 1)
+
+        // The refresh repeats the request of the app's fetch and reports the new result
+        XCTAssertEqual(fetch.results.map(\.resultCode), [.prebidDemandFetchSuccess, .prebidServerError])
+    }
+
+    func testStopRefreshCancelsThePendingRefresh() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        _ = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+        XCTAssertNotNil(adUnit.autoRefreshManager?.delayedBlock, "Sanity: a completed fetch schedules the next refresh")
+
+        adUnit.stopRefresh()
+
+        XCTAssertNil(adUnit.autoRefreshManager?.delayedBlock)
+
+        // A tick that was already on its way sends no request
+        adUnit.autoRefreshManager?.refreshBlock()
+        XCTAssertNil(adUnit.bidRequester)
+    }
+
+    func testFetchAfterStopRefreshCompletesAndTurnsRefreshBackOn() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        _ = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+        adUnit.stopRefresh()
+
+        let bidInfo = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidDemandFetchSuccess)
+        XCTAssertFalse(adUnit.isRefreshStopped)
+        XCTAssertNotNil(adUnit.autoRefreshManager?.delayedBlock, "The fetch schedules the next refresh again")
+    }
+
+    func testResponseInFlightAtStopRefreshIsDeliveredWithoutSchedulingRefresh() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        let heldRequest = HeldRequest()
+        let fetch = startFetch(adUnit, connection: heldRequest.connection)
+
+        adUnit.stopRefresh()
+        heldRequest.respond(with: BidResponseTransformer.someValidResponse, in: self)
+        wait(for: [fetch.completed], timeout: 1)
+
+        XCTAssertEqual(fetch.results.map(\.resultCode), [.prebidDemandFetchSuccess])
+        XCTAssertEqual(adObject?.keywords?.contains("hb_pb:0.10"), true)
+        XCTAssertNil(adUnit.autoRefreshManager?.delayedBlock, "The stop still holds")
+    }
+
+    func testResumeRefreshSchedulesTheNextRefresh() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        _ = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+        adUnit.stopRefresh()
+
+        adUnit.resumeRefresh()
+
+        XCTAssertFalse(adUnit.isRefreshStopped)
+        XCTAssertNotNil(adUnit.autoRefreshManager?.delayedBlock)
+    }
+
+    func testResumeRefreshDuringFetchLeavesSchedulingToTheFetch() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        let heldRequest = HeldRequest()
+        let fetch = startFetch(adUnit, connection: heldRequest.connection)
+        adUnit.stopRefresh()
+
+        adUnit.resumeRefresh()
+        XCTAssertNil(adUnit.autoRefreshManager?.delayedBlock, "No refresh while the fetch is running")
+
+        heldRequest.respond(with: BidResponseTransformer.someValidResponse, in: self)
+        wait(for: [fetch.completed], timeout: 1)
+        XCTAssertNotNil(adUnit.autoRefreshManager?.delayedBlock)
+    }
+
+    func testResumeRefreshBeforeAnyFetchSchedulesNothing() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        adUnit.stopRefresh()
+
+        adUnit.resumeRefresh()
+
+        XCTAssertFalse(adUnit.isRefreshStopped)
+        XCTAssertNil(adUnit.autoRefreshManager?.delayedBlock)
+    }
+
+    func testFetchWithoutAdViewCompletesWithWrongArguments() {
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize,
+                                           mediationDelegate: ReplaceableAdViewMediationDelegate(adView: nil))
+
+        // No request is expected: the connection fails the test on any post
+        let bidInfo = fetchBidInfo(adUnit, connection: MockServerConnection(onPost: [MockServerConnection.PostHandler]()))
+
+        XCTAssertEqual(bidInfo?.resultCode, .prebidWrongArguments)
+        XCTAssertNil(bidInfo?.requestId)
+        XCTAssertNil(adUnit.bidRequester)
+    }
+
+    func testAdViewReleasedBeforeResponseCompletesWithWrongArguments() {
+        let delegate = ReplaceableAdViewMediationDelegate(adView: UIView(frame: .zero))
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: delegate)
+        let heldRequest = HeldRequest()
+        weak var releasedAdView: UIView?
+
+        var fetch: FetchRecorder!
+        autoreleasepool {
+            releasedAdView = delegate.adView
+            fetch = startFetch(adUnit, connection: heldRequest.connection)
+            delegate.adView = nil
+        }
+        XCTAssertNil(releasedAdView, "Sanity: the ad unit holds the ad view weakly")
+
+        heldRequest.respond(with: BidResponseTransformer.someValidResponse, in: self)
+        wait(for: [fetch.completed], timeout: 1)
+
+        let bidInfo = fetch.results.first
+        XCTAssertEqual(bidInfo?.resultCode, .prebidWrongArguments)
+        XCTAssertEqual(bidInfo?.requestId, "B4A2D3F4-41B6-4D37-B68B-EE8893E85C31")
+        assertNoBidAttached(bidInfo)
+        XCTAssertNil(adUnit.lastCompletion, "Without the ad view there is nothing to refresh")
+    }
+
+    private func fetchBidInfo(_ adUnit: MediationBannerAdUnit, connection: PrebidServerConnectionProtocol) -> BidInfo? {
+        let fetch = startFetch(adUnit, connection: connection)
+        wait(for: [fetch.completed], timeout: 1)
+
+        return fetch.results.first
+    }
+
+    /// Starts a fetch whose completion records every call. `completed` is fulfilled after
+    /// `expectedCalls` calls; more calls fail the test.
+    private func startFetch(
+        _ adUnit: MediationBannerAdUnit,
+        connection: PrebidServerConnectionProtocol,
+        expectedCalls: Int = 1
+    ) -> FetchRecorder {
+        let fetch = FetchRecorder(expectedCalls: expectedCalls)
+
+        adUnit.fetchDemandBidInfo(connection: connection,
+                                  sdkConfiguration: getSDKConfiguration(),
+                                  targeting: targeting)
+        { bidInfo in
+            XCTAssertTrue(Thread.isMainThread)
+            fetch.record(bidInfo)
+        }
+
+        return fetch
+    }
+
+    /// Runs the main queue up to this point, so completions already dispatched to it have run.
+    private func drainMainQueue() {
+        let drained = XCTestExpectation(description: "main queue drained")
+        DispatchQueue.main.async { drained.fulfill() }
+        wait(for: [drained], timeout: 1)
+    }
+
+    /// - Parameter sdkConfiguration: Defaults to a freshly reset `Prebid.shared`.
+    private func fetchBidInfo(
+        _ adUnit: MediationBannerAdUnit,
+        response: PrebidServerResponse,
+        sdkConfiguration: Prebid? = nil
+    ) -> BidInfo? {
+        let sdkConfiguration = sdkConfiguration ?? getSDKConfiguration()
+
+        return fetchMediationBidInfo(response: response) { connection, completion in
+            adUnit.fetchDemandBidInfo(connection: connection,
+                                      sdkConfiguration: sdkConfiguration,
+                                      targeting: targeting,
+                                      completion: completion)
+        }
+    }
+
     // MARK: - Auto-refresh vs. video creatives
     
     // The adapters hand the rendered `DisplayView` to AdMob / MAX, which embed it somewhere
@@ -267,4 +692,17 @@ class MediationBannerAdUnitTest: XCTestCase {
         adUnit.lastAdView = nil
         XCTAssertFalse(adUnit.isVideoPlaying)
     }
+}
+
+/// A mediation delegate whose ad view the test can replace or release.
+private final class ReplaceableAdViewMediationDelegate: PrebidMediationDelegate {
+    var adView: UIView?
+
+    init(adView: UIView?) {
+        self.adView = adView
+    }
+
+    func setUpAdObject(with values: [String: Any]) -> Bool { true }
+    func cleanUpAdObject() {}
+    func getAdView() -> UIView? { adView }
 }

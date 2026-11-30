@@ -15,37 +15,16 @@
 
 import UIKit
 
-@objcMembers
-public class InterstitialController:
+class InterstitialController:
     NSObject,
     PrebidMobileInterstitialControllerProtocol {
     
-    public var adFormats: Set<AdFormat> {
-        get { adConfiguration.adFormats }
-        set { adConfiguration.adFormats = newValue }
-    }
-    
-    /// Sets an ad unit as a rewarded
-    @objc public var isRewarded: Bool {
-        get { adConfiguration.adConfiguration.isRewarded }
-        set { adConfiguration.adConfiguration.isRewarded = newValue }
-    }
-    
-    public var videoControlsConfig: VideoControlsConfiguration {
-        get { adConfiguration.adConfiguration.videoControlsConfig }
-        set { adConfiguration.adConfiguration.videoControlsConfig = newValue }
-    }
-    
-    public var videoParameters: VideoParameters {
-        get { adConfiguration.adConfiguration.videoParameters }
-        set { adConfiguration.adConfiguration.videoParameters = newValue }
-    }
-    
-    public weak var loadingDelegate: InterstitialControllerLoadingDelegate?
-    public weak var interactionDelegate: InterstitialControllerInteractionDelegate?
+    weak var loadingDelegate: InterstitialControllerLoadingDelegate?
+    weak var interactionDelegate: InterstitialControllerInteractionDelegate?
     
     var bid: Bid
     var adConfiguration: AdUnitConfig
+    private(set) var renderingConfiguration: AdUnitConfig?
     var displayProperties: InterstitialDisplayProperties
     
     var transactionFactory: TransactionFactory?
@@ -57,13 +36,13 @@ public class InterstitialController:
     
     // MARK: - Life cycle
     
-    public init(bid: Bid, adConfiguration: AdUnitConfig) {
+    init(bid: Bid, adConfiguration: AdUnitConfig) {
         self.bid = bid
         self.adConfiguration = adConfiguration
         displayProperties = InterstitialDisplayProperties()
     }
     
-    public convenience init(bid: Bid, configId: String) {
+    convenience init(bid: Bid, configId: String) {
         let adConfig = AdUnitConfig(configId: configId)
         adConfig.adConfiguration.isInterstitialAd = true
         adConfig.adConfiguration.isRewarded = bid.rewardedConfig != nil
@@ -74,29 +53,26 @@ public class InterstitialController:
         expirationWorkItem?.cancel()
     }
     
-    public func loadAd() {
+    func loadAd() {
         guard transactionFactory == nil, !isExpired else {
             return
         }
         
-        adConfiguration.adConfiguration.winningBidAdFormat = bid.adFormat
-        adConfiguration.adConfiguration.rewardedConfig = RewardedConfig(ortbRewarded: bid.rewardedConfig)
-        videoControlsConfig.initialize(with: bid.videoAdConfiguration)
-        
-        // This part is dedicating to test server-side ad configurations.
-        // Need to be removed when ext.prebid.passthrough will be available.
-        #if DEBUG
-        adConfiguration.adConfiguration.videoControlsConfig.initialize(with: bid.testVideoAdConfiguration)
-        #endif
+        // The bid's values go into a copy, so the ad unit's config keeps the app's settings.
+        let renderingConfiguration = adConfiguration.copy() as! AdUnitConfig
+        renderingConfiguration.adConfiguration.winningBidAdFormat = bid.adFormat
+        renderingConfiguration.adConfiguration.rewardedConfig = RewardedConfig(ortbRewarded: bid.rewardedConfig)
+        renderingConfiguration.adConfiguration.videoControlsConfig.initialize(with: bid.videoAdConfiguration)
+        self.renderingConfiguration = renderingConfiguration
         
         transactionFactory = Factory.createTransactionFactory(
             bid: bid,
-            adConfiguration: adConfiguration,
+            adConfiguration: renderingConfiguration,
             connection: PrebidServerConnection.shared,
             callback: { [weak self] transaction, error in
                 
                 if let transaction = transaction {
-                    self?.display(transaction: transaction)
+                    self?.display(transaction: transaction, configuration: renderingConfiguration)
                 } else {
                     self?.reportFailureWithError(error)
                 }
@@ -114,7 +90,7 @@ public class InterstitialController:
             })
     }
     
-    public func show() {
+    func show() {
         if let adViewManager = adViewManager {
             adViewManager.show()
         }
@@ -127,7 +103,7 @@ public class InterstitialController:
         fatalError("Init is unavailable.")
     }
     
-    public func reportFailureWithError(_ error: Error?) {
+    func reportFailureWithError(_ error: Error?) {
         if let error = error,
            let loadingDelegate = loadingDelegate {
             loadingDelegate.interstitialController(self, didFailWithError: error)
@@ -141,7 +117,7 @@ public class InterstitialController:
         }
     }
     
-    private func display(transaction: Transaction) {
+    private func display(transaction: Transaction, configuration: AdUnitConfig) {
         guard !isExpired else { return }
         
         expirationInterval = transaction.creativeModels.first?.expirationInterval ?? bid.exp
@@ -152,7 +128,7 @@ public class InterstitialController:
         )
         adViewManager?.adViewManagerDelegate = self
         adViewManager?.adConfiguration.isInterstitialAd = true
-        adViewManager?.adConfiguration.isRewarded = adConfiguration.adConfiguration.isRewarded
+        adViewManager?.adConfiguration.isRewarded = configuration.adConfiguration.isRewarded
         adViewManager?.handleExternalTransaction(transaction)
     }
     
@@ -183,29 +159,28 @@ public class InterstitialController:
     }
 }
 
-@_spi(PBMInternal)
 extension InterstitialController: AdViewManagerDelegate {
     // MARK: - AdViewManagerDelegate protocol
     
-    public func viewControllerForModalPresentation() -> UIViewController? {
+    func viewControllerForModalPresentation() -> UIViewController? {
         interactionDelegate?.viewControllerForModalPresentation(fromInterstitialController: self)
     }
     
-    public func adLoaded(_ pbmAdDetails: AdDetails) {
+    func adLoaded(_ pbmAdDetails: AdDetails) {
         reportSuccess()
     }
     
-    public func failedToLoad(_ error: Error) {
+    func failedToLoad(_ error: Error) {
         reportFailureWithError(error)
     }
     
-    public func adDidComplete() {
+    func adDidComplete() {
         if let delegate = interactionDelegate {
             delegate.interstitialControllerDidComplete(self)
         }
     }
     
-    public func adDidDisplay() {
+    func adDidDisplay() {
         isDisplayed = true
         cancelExpiration()
         if let delegate = interactionDelegate {
@@ -213,42 +188,42 @@ extension InterstitialController: AdViewManagerDelegate {
         }
     }
     
-    public func adWasClicked() {
+    func adWasClicked() {
         if let delegate = interactionDelegate {
             delegate.interstitialControllerDidClickAd(self)
         }
     }
     
-    public func adViewWasClicked() {
+    func adViewWasClicked() {
         if let delegate = interactionDelegate {
             delegate.interstitialControllerDidClickAd(self)
         }
     }
     
-    public func adDidLeaveApp() {
+    func adDidLeaveApp() {
         if let delegate = interactionDelegate {
             delegate.interstitialControllerDidLeaveApp(self)
         }
     }
     
-    public func adDidClose() {
+    func adDidClose() {
         adViewManager = nil
         if let delegate = interactionDelegate {
             delegate.interstitialControllerDidCloseAd(self)
         }
     }
     
-    @objc public func adDidSendRewardedEvent() {
+    func adDidSendRewardedEvent() {
         if let delegate = interactionDelegate {
             delegate.trackUserReward?(self, PrebidReward(with: bid.rewardedConfig?.reward))
         }
     }
     
-    @objc public var interstitialDisplayProperties: InterstitialDisplayProperties {
+    var interstitialDisplayProperties: InterstitialDisplayProperties {
         displayProperties
     }
     
-    public func adClickthroughDidClose() {}
-    public func adDidExpand() {}
-    public func adDidCollapse() {}
+    func adClickthroughDidClose() {}
+    func adDidExpand() {}
+    func adDidCollapse() {}
 }

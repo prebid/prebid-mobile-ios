@@ -16,7 +16,7 @@
 
 import Foundation
 
-@objc(PBMAdViewManager) @_spi(PBMInternal) public
+@objc(PBMAdViewManager)
 protocol AdViewManager: CreativeViewDelegate {
         
     var adConfiguration: AdConfiguration { get set }
@@ -44,13 +44,4 @@ protocol AdViewManager: CreativeViewDelegate {
     func unmute()
     
     func handleExternalTransaction(_ transaction: Transaction)
-    
-    // Exposed for tests
-#if DEBUG
-    weak var currentCreative: AbstractCreative? { get set }
-    var externalTransaction: Transaction? { get set }
-    
-    func setupCreative(_ creative: AbstractCreative)
-    func setupCreative(_ creative: AbstractCreative, withThread thread: ThreadProtocol)
-#endif
 }

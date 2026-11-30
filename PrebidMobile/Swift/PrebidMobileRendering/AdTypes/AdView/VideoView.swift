@@ -28,18 +28,17 @@ private let enableOutstreamTapToExpand = false
 private let muteButtonSize = CGSize(width: 24, height: 24)
 
 // Not final: `MockVideoView` in the test target overrides `requiredVideoDuration()`.
-@objc(PBMVideoView) @_spi(PBMInternal) public
 class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDelegate {
 
     // MARK: - Public properties
 
-    public weak var videoViewDelegate: VideoViewDelegate?
-    public var progressBar: CircularProgressBarView?
+    weak var videoViewDelegate: VideoViewDelegate?
+    var progressBar: CircularProgressBarView?
 
-    public var showLearnMore = false
-    public var isSoundButtonVisible = false
+    var showLearnMore = false
+    var isSoundButtonVisible = false
 
-    public private(set) var playbackState = VideoViewPlaybackState.unstarted
+    private(set) var playbackState = VideoViewPlaybackState.unstarted
 
     // `nil` while no player has been attached (the ObjC property was declared nonnull but returned nil).
     var avPlayer: AVPlayer! {
@@ -47,11 +46,19 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         set { (layer as? AVPlayerLayer)?.player = newValue }
     }
 
-    public var isMuted: Bool {
+    var isMuted: Bool {
         get { avPlayer?.isMuted ?? false }
         set {
+            let wasMuted = isMuted
             avPlayer?.isMuted = newValue
             updateMuteControls()
+
+            // Muting leaves `AVPlayer.volume` unchanged, so the volume observer never sees it.
+            // Before the start event there is nothing to report: the start event carries the state.
+            if isMuted != wasMuted && isPlaybackStartTracked {
+                eventManager?.trackVolumeChanged(playerVolume: trackedPlayerVolume,
+                                                 deviceVolume: Double(AVAudioSession.sharedInstance().outputVolume))
+            }
         }
     }
 
@@ -80,6 +87,16 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
     private var previousCompletionPercentage: CGFloat = 0
 
     private var isInitialVolumeTracked: Float?
+    private var isPlaybackStartTracked = false
+
+    // The volume reported to the trackers. A muted player keeps its `volume`, but it plays no sound.
+    private var trackedPlayerVolume: Double {
+        guard let avPlayer else {
+            return 0
+        }
+
+        return avPlayer.isMuted ? 0 : Double(avPlayer.volume)
+    }
 
     // Optimization: since we show only preloaded data we can free the buffer when data is sent to the player.
     // This property holds the amount of data that was sent to the player.
@@ -91,27 +108,27 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
     // MARK: - Layer
 
-    public override class var layerClass: AnyClass {
+    override class var layerClass: AnyClass {
         AVPlayerLayer.self
     }
 
     // MARK: - Initialization
 
-    public override init(frame: CGRect) {
+    override init(frame: CGRect) {
         super.init(frame: frame)
     }
 
-    public required init?(coder: NSCoder) {
+    required init?(coder: NSCoder) {
         super.init(coder: coder)
     }
 
-    public init(eventManager: EventManager) {
+    init(eventManager: EventManager) {
         super.init(frame: .zero)
         setup(eventManager: eventManager)
         progressBarDuration = calculateProgressBarDuration()
     }
 
-    public init(creative: AbstractCreative) {
+    init(creative: AbstractCreative) {
         let frame = CGRect(x: 0.0,
                            y: 0.0,
                            width: CGFloat(creative.creativeModel.width),
@@ -160,7 +177,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
     // MARK: - Public
 
     // The parameters stay optional: the ObjC original logged and returned on `nil`, and `VideoCreative` passes what it has (a missing URL or data).
-    public func showMediaFileURL(_ mediaFileURL: URL?, preloadedData: Data?) {
+    func showMediaFileURL(_ mediaFileURL: URL?, preloadedData: Data?) {
         Log.whereAmI()
 
         if mediaFileURL == nil || preloadedData == nil {
@@ -263,7 +280,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
     // MARK: - AVAssetResourceLoaderDelegate
 
-    public func resourceLoader(_ resourceLoader: AVAssetResourceLoader,
+    func resourceLoader(_ resourceLoader: AVAssetResourceLoader,
                                shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest) -> Bool {
         guard let preloadedData else {
             loadingRequest.finishLoading(with: PBMError.error(description: "data was not pre-fetched"))
@@ -323,7 +340,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
     // MARK: - Modal manager delegate
 
-    public func modalManagerDidFinishPop(_ state: ModalState) {
+    func modalManagerDidFinishPop(_ state: ModalState) {
         if let creative {
             creative.resume()
         } else {
@@ -331,13 +348,13 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         }
     }
 
-    public func modalManagerDidLeaveApp(_ state: ModalState) {
+    func modalManagerDidLeaveApp(_ state: ModalState) {
         creative?.modalManagerDidLeaveApp(state)
     }
 
     // MARK: - View buttons
 
-    public func updateLearnMoreButton() {
+    func updateLearnMoreButton() {
         btnLearnMore?.removeFromSuperview()
 
         if !showLearnMore {
@@ -547,7 +564,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
     // MARK: - Button Events
 
-    @objc public func btnLearnMoreClick() {
+    @objc func btnLearnMoreClick() {
         videoViewDelegate?.learnMoreWasClicked()
     }
 
@@ -563,17 +580,29 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         notifyVideoDidStart()
     }
 
+    // VAST `mute` and `unmute` track user actions on the sound button.
+    // `startPlayback()` applies the ad's configured mute state without firing either VAST event.
     @objc private func btnMuteClick(_ button: UIButton) {
+        let wasMuted = isMuted
         mute()
+
+        if isMuted != wasMuted {
+            eventManager?.trackEvent(.mute)
+        }
     }
 
     @objc private func btnUnmuteClick(_ button: UIButton) {
+        let wasMuted = isMuted
         unmute()
+
+        if isMuted != wasMuted {
+            eventManager?.trackEvent(.unmute)
+        }
     }
 
     // MARK: - Interface
 
-    public func startPlayback() {
+    func startPlayback() {
         Log.whereAmI()
 
         guard let player = avPlayer else {
@@ -590,6 +619,12 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
                                                selector: #selector(applicationDidBecomeActive(_:)),
                                                name: UIApplication.didBecomeActiveNotification,
                                                object: Functions.sharedApplication)
+
+        let startsMuted = adConfiguration?.videoControlsConfig.isMuted ?? false
+        isMuted = startsMuted
+        if startsMuted, let creative {
+            creative.creativeViewDelegate?.videoWasMuted?(creative)
+        }
 
         updateControls()
         initTimeObserver()
@@ -623,7 +658,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         }
     }
 
-    public func pause() {
+    func pause() {
         guard let player = avPlayer else {
             Log.error("Attempted to pause a VideoView with no avPlayer")
             return
@@ -641,7 +676,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         }
     }
 
-    public func resume() {
+    func resume() {
         guard let player = avPlayer else {
             Log.error("Attempted to pause a VideoView with no avPlayer")
             return
@@ -662,7 +697,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
     /// Pauses playback because the ad view left the viewport.
     /// Does nothing unless the video is currently playing, so that a pause
     /// made for another reason (clickthrough, background) is not overwritten.
-    public func pauseForVisibilityChange() {
+    func pauseForVisibilityChange() {
         if playbackState != .playing {
             return
         }
@@ -673,7 +708,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
     /// Resumes playback that was paused by `pauseForVisibilityChange`.
     /// Does nothing if the video was paused for any other reason.
-    public func resumeAfterVisibilityChange() {
+    func resumeAfterVisibilityChange() {
         if playbackState != .pausedByVisibility {
             return
         }
@@ -685,7 +720,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         stop(with: .skip)
     }
 
-    public func stop(with trackingEvent: TrackingEvent) {
+    func stop(with trackingEvent: TrackingEvent) {
         guard let player = avPlayer else {
             Log.error("No AVPlayer to stop")
             return
@@ -697,7 +732,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         videoViewDelegate?.videoViewCompletedDisplay()
     }
 
-    public func mute() {
+    func mute() {
         isMuted = true
 
         if let creative {
@@ -705,7 +740,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         }
     }
 
-    public func unmute() {
+    func unmute() {
         isMuted = false
 
         if let creative {
@@ -716,7 +751,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
     // handles scenario when the user presses the close button before the video has ended.
     // Triggers the tracking event but purposely does not call videoViewCompletedDisplay method
     // since the video hasn't finished displaying.
-    public func stop(onCloseButton trackingEvent: TrackingEvent) {
+    func stop(onCloseButton trackingEvent: TrackingEvent) {
         guard let player = avPlayer else {
             Log.error("No AVPlayer to stop")
             return
@@ -729,7 +764,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
     // The ObjC call passed `nil` obstructions through to the OM session (which logged an error for each);
     // the Swift protocol takes non-optional views, so absent ones are skipped.
-    public func addFriendlyObstructions(to session: OMSession) {
+    func addFriendlyObstructions(to session: OMSession) {
         if let btnLearnMore {
             session.addFriendlyObstruction(btnLearnMore, purpose: .videoViewLearnMoreButton)
         }
@@ -740,12 +775,12 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
     // MARK: - Observers
 
-    public override func observeValue(forKeyPath keyPath: String?,
+    override func observeValue(forKeyPath keyPath: String?,
                                       of object: Any?,
                                       change: [NSKeyValueChangeKey: Any]?,
                                       context: UnsafeMutableRawPointer?) {
-        if keyPath == playerObserverKeyStatus {
-            onPlayerStatusChanged()
+        if keyPath == playerObserverKeyStatus, let item = object as? AVPlayerItem {
+            onPlayerStatusChanged(item)
         } else if keyPath == playerObserverKeyVolume && (object as? AVPlayer) === avPlayer {
             onPlayerVolumeChanged()
         } else if keyPath == audioSessionObserverKeyVolume {
@@ -892,7 +927,8 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
         // The duration is passed as the raw `CMTime.value` (not seconds), as in the ObjC original.
         eventManager?.trackStartVideo(duration: TimeInterval(avPlayer?.currentItem?.asset.duration.value ?? 0),
-                                      volume: Double(avPlayer?.volume ?? 0))
+                                      volume: trackedPlayerVolume)
+        isPlaybackStartTracked = true
 
         Log.info("Video Playback Progress: PBMTrackingEventCreativeView/PBMTrackingEventStart")
     }
@@ -932,26 +968,30 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
     // MARK: - Helper Methods
 
-    private func onPlayerStatusChanged() {
+    private func onPlayerStatusChanged(_ item: AVPlayerItem) {
+        // Snapshot the observed item before dispatching. Its initial unknown status can become
+        // ready before the main queue runs, otherwise delivering the ready callback twice.
+        let status = item.status
+        let itemError = item.error
         DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+            guard let self, item === self.avPlayer?.currentItem else { return }
 
-            if let player = self.avPlayer, player.currentItem != nil {
-                switch player.status {
-                case .readyToPlay:
-                    Log.info("readyToPlay")
-                    self.videoViewDelegate?.videoViewReadyToDisplay()
+            // Use the status of the observed item: `AVPlayer.status` doesn't follow it and can
+            // report `readyToPlay` after the item failed to decode its media.
+            switch status {
+            case .readyToPlay:
+                Log.info("readyToPlay")
+                self.videoViewDelegate?.videoViewReadyToDisplay()
 
-                case .unknown:
-                    Log.info("unknown (This is normal at launch)")
+            case .unknown:
+                Log.info("unknown (This is normal at launch)")
 
-                case .failed:
-                    let error: Error = player.currentItem?.error ?? PBMError.error(description: "Unknown Error")
-                    self.videoViewDelegate?.videoViewFailedWithError(error)
+            case .failed:
+                let error: Error = itemError ?? PBMError.error(description: "Unknown Error")
+                self.videoViewDelegate?.videoViewFailedWithError(error)
 
-                @unknown default:
-                    break
-                }
+            @unknown default:
+                break
             }
         }
     }
@@ -963,7 +1003,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
             let newVolume = self.avPlayer?.volume ?? 0
             if let initialVolume = self.isInitialVolumeTracked {
                 if newVolume != initialVolume {
-                    self.eventManager?.trackVolumeChanged(playerVolume: Double(newVolume),
+                    self.eventManager?.trackVolumeChanged(playerVolume: self.trackedPlayerVolume,
                                                           deviceVolume: Double(AVAudioSession.sharedInstance().outputVolume))
                 }
             } else {
@@ -976,19 +1016,19 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
 
-            self.eventManager?.trackVolumeChanged(playerVolume: Double(self.avPlayer?.volume ?? 0),
+            self.eventManager?.trackVolumeChanged(playerVolume: self.trackedPlayerVolume,
                                                   deviceVolume: Double(AVAudioSession.sharedInstance().outputVolume))
         }
     }
 
     // MARK: - UIGestureRecognizerDelegate
 
-    public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
                                   shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
         true
     }
 
-    public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         if gestureRecognizer !== tapGestureRecognizer {
             return true
         }

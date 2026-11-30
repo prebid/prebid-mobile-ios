@@ -57,7 +57,7 @@ class PrebidMAXRewardedController: NSObject, AdaptedController, PrebidConfigurab
     
     deinit {
         if let sampleCustomRenderer = sampleCustomRenderer {
-            Prebid.unregisterPluginRenderer(sampleCustomRenderer)
+            Prebid.unregister(sampleCustomRenderer, as: .renderer)
         }
     }
 
@@ -81,14 +81,14 @@ class PrebidMAXRewardedController: NSObject, AdaptedController, PrebidConfigurab
             Prebid.shared.storedAuctionResponse = storedAuctionResponse
         }
         
-        adUnit?.fetchDemand { [weak self] result in
+        adUnit?.fetchDemandBidInfo { [weak self] bidInfo in
             if self?.storedAuctionResponse != nil {
                 Prebid.shared.storedAuctionResponse = nil
             }
 
             guard let self = self else { return }
             
-            if result != .prebidDemandFetchSuccess {
+            if bidInfo.resultCode != .prebidDemandFetchSuccess {
                 self.fetchDemandFailedButton.isEnabled = true
             }
             
@@ -146,7 +146,7 @@ class PrebidMAXRewardedController: NSObject, AdaptedController, PrebidConfigurab
         guard useSampleCustomRenderer, sampleCustomRenderer == nil else { return }
 
         let renderer = SampleRenderer()
-        Prebid.registerPluginRenderer(renderer)
+        Prebid.register(renderer, as: .renderer)
         sampleCustomRenderer = renderer
     }
 }

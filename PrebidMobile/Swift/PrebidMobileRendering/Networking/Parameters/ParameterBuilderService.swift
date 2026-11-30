@@ -17,16 +17,13 @@ import CoreTelephony
 import Foundation
 import MapKit
 
-@objc(PBMParameterBuilderService)
-public class ParameterBuilderService: NSObject {
 
-    @objc(buildParamsDictWithAdConfiguration:)
-    public static func buildParamsDict(with adConfiguration: AdConfiguration) -> [String: String] {
+class ParameterBuilderService: NSObject {
+    static func buildParamsDict(with adConfiguration: AdConfiguration) -> [String: String] {
         buildParamsDict(with: adConfiguration, extraParameterBuilders: nil)
     }
 
-    @objc(buildParamsDictWithAdConfiguration:extraParameterBuilders:)
-    public static func buildParamsDict(
+    static func buildParamsDict(
         with adConfiguration: AdConfiguration,
         extraParameterBuilders: [ParameterBuilder]?
     ) -> [String: String] {
@@ -157,12 +154,9 @@ public class ParameterBuilderService: NSObject {
             bidRequest.user.ext = existingUserExt
         }
 
-        if let externalUserIds = targeting.getExternalUserIds() {
-            bidRequest.user.appendEids(externalUserIds)
-        }
-
-        if targeting.sendSharedId {
-            bidRequest.user.appendEids([targeting.sharedId.toJSONDictionary()])
+        let eids = targeting.getExtendedIdJSONs()
+        if !eids.isEmpty {
+            bidRequest.user.appendEids(eids)
         }
 
         let userKeywords = targeting.getUserKeywords()

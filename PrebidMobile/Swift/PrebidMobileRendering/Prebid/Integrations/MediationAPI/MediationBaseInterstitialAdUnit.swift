@@ -34,7 +34,12 @@ public class MediationBaseInterstitialAdUnit : NSObject {
         set { adUnitConfig.adPosition = newValue }
     }
     
-    /// Indicates whether the video ad is muted.
+    /// Whether a video ad starts muted. Defaults to `false`.
+    ///
+    /// Read when each ad is loaded, so a change after loading applies to the next ad. Unmuting
+    /// with the sound button on screen does not change this setting. A server-side `ismuted` in
+    /// the bid response (`ext.prebid.passthrough[].adconfiguration`) overrides this value for that
+    /// ad only. Has no effect on HTML ads.
     public var isMuted: Bool {
         get { adUnitConfig.adConfiguration.videoControlsConfig.isMuted }
         set { adUnitConfig.adConfiguration.videoControlsConfig.isMuted = newValue }
@@ -67,7 +72,7 @@ public class MediationBaseInterstitialAdUnit : NSObject {
     
     var bidRequester: BidRequester?
     
-    var completion: ((ResultCode) -> Void)?
+    var completion: ((BidInfo) -> Void)?
     
     let mediationDelegate: PrebidMediationDelegate
     
@@ -85,6 +90,9 @@ public class MediationBaseInterstitialAdUnit : NSObject {
     }
     
     /// Makes bid request and setups mediation parameters.
+    ///
+    /// If another fetch for this ad unit is still in progress, `completion` is called at once with
+    /// `.prebidSDKMisusePreviousFetchNotCompletedYet` and that fetch continues.
     /// - Parameters:
     ///   - completion: A closure called with the result code indicating the outcome of the demand fetch.
     public func fetchDemand(completion: ((ResultCode)->Void)?) {
@@ -93,7 +101,25 @@ public class MediationBaseInterstitialAdUnit : NSObject {
                     targeting: Targeting.shared,
                     completion: completion)
     }
-    
+
+    // See `AdUnit.fetchDemandBidInfo(adObject:completion:)` for why this is not a `fetchDemand` overload.
+
+    /// Makes bid request and setups mediation parameters. Like `fetchDemand(completion:)`, but provides
+    /// the full `BidInfo` (including the winning-bid economics) instead of only the result code.
+    ///
+    /// If another fetch for this ad unit is still in progress, `completion` is called at once with
+    /// `.prebidSDKMisusePreviousFetchNotCompletedYet` and that fetch continues.
+    /// - Parameters:
+    ///   - completion: A closure called with a `BidInfo` object representing the fetched demand.
+    public func fetchDemandBidInfo(completion: @escaping (_ bidInfo: BidInfo) -> Void) {
+        fetchDemandBidInfo(
+            connection: PrebidServerConnection.shared,
+            sdkConfiguration: Prebid.shared,
+            targeting: Targeting.shared,
+            completion: completion
+        )
+    }
+
     // MARK: Arbitrary ORTB Configuration
     
     /// Sets the impression-level OpenRTB configuration string for the ad unit.
@@ -123,12 +149,31 @@ public class MediationBaseInterstitialAdUnit : NSObject {
     // MARK: - Internal Methods
     
     // NOTE: do not use `private` to expose this method to unit tests
-    func fetchDemand(connection: PrebidServerConnectionProtocol,
-                     sdkConfiguration: Prebid,
-                     targeting: Targeting,
-                     completion: ((ResultCode)->Void)?) {
+    func fetchDemand(
+        connection: PrebidServerConnectionProtocol,
+        sdkConfiguration: Prebid,
+        targeting: Targeting,
+        completion: ((ResultCode)->Void)?) {
+        fetchDemandBidInfo(
+            connection: connection,
+            sdkConfiguration: sdkConfiguration,
+            targeting: targeting,
+            completion: completion.map {
+                completion in { completion($0.resultCode) }
+            })
+    }
+
+    // NOTE: do not use `private` to expose this method to unit tests
+    func fetchDemandBidInfo(
+        connection: PrebidServerConnectionProtocol,
+        sdkConfiguration: Prebid,
+        targeting: Targeting,
+        completion: ((BidInfo) -> Void)?
+    ) {
         guard bidRequester == nil else {
-            // Request in progress
+            // The running fetch keeps its own completion and is left alone.
+            Log.warn("The previous fetch for this ad unit has not completed yet. This call completes with prebidSDKMisusePreviousFetchNotCompletedYet.")
+            deliver(BidInfo(resultCode: .prebidSDKMisusePreviousFetchNotCompletedYet), to: completion)
             return
         }
         
@@ -154,8 +199,9 @@ public class MediationBaseInterstitialAdUnit : NSObject {
     
     private func handleBidResponse(_ bidResponse: BidResponse) {
         var demandResult = ResultCode.prebidDemandNoBids
+        let targetingInfo = bidResponse.winningBid?.targetingInfo
         
-        if let winningBid = bidResponse.winningBid, let targetingInfo = winningBid.targetingInfo {
+        if let winningBid = bidResponse.winningBid, let targetingInfo {
             var adObjectSetupDictionary: [String: Any] = [
                 PBMMediationConfigIdKey: configId,
                 PBMMediationTargetingInfoKey: targetingInfo,
@@ -179,24 +225,33 @@ public class MediationBaseInterstitialAdUnit : NSObject {
         } else {
             Log.error("The winning bid is absent in response!")
         }
-        
-        completeWithResult(demandResult)
+
+        // The interstitial attaches the winning bid's targeting only
+        let bidInfo = BidInfo.create(
+            resultCode: demandResult,
+            bidResponse: bidResponse,
+            attachedTargeting: targetingInfo
+        )
+        completeWithResult(bidInfo)
     }
-    
+
     private func handleBidRequestError(_ error: Error?) {
-        completeWithResult(PBMError.demandResult(from: error))
+        completeWithResult(BidInfo(resultCode: PBMError.demandResult(from: error)))
+    }
+
+    private func completeWithResult(_ bidInfo: BidInfo) {
+        deliver(bidInfo, to: completion)
+        markLoadingFinished()
     }
     
-    private func completeWithResult(_ demandResult: ResultCode) {
-        if let completion = self.completion {
-            DispatchQueue.main.async {
-                completion(demandResult)
-            }
+    private func deliver(_ bidInfo: BidInfo, to completion: ((BidInfo) -> Void)?) {
+        guard let completion else {
+            return
         }
         
-        self.completion = nil
-        
-        markLoadingFinished()
+        DispatchQueue.main.async {
+            completion(bidInfo)
+        }
     }
     
     private func markLoadingFinished() {

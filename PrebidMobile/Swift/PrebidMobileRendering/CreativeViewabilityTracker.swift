@@ -17,11 +17,9 @@
 import Foundation
 import UIKit
 
-@_spi(PBMInternal) public
 typealias ViewExposureChangeHandler = (_ tracker: CreativeViewabilityTracker, _ viewExposure: ViewExposure) -> Void
 
 @objc(PBMCreativeViewabilityTracker)
-@_spi(PBMInternal) public
 protocol CreativeViewabilityTracker: NSObjectProtocol {
     
     init(view: UIView, pollingTimeInterval: TimeInterval, onExposureChange: @escaping ViewExposureChangeHandler)
@@ -35,10 +33,4 @@ protocol CreativeViewabilityTracker: NSObjectProtocol {
      The onExposureChange will be called either exposure changed or isForce is true
      */
     func checkExposure(force: Bool)
-    
-#if DEBUG
-    // Expose for tests
-    func checkViewability()
-#endif
-    
 }

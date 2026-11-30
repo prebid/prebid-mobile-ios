@@ -40,7 +40,7 @@ public class BidInfo: NSObject {
     
     /// Events related to the bid
     public private(set) var events: [String: String]
-    
+
     /// True when `Prebid.shared.filterOutUncachedBids` removed the bid Prebid Server
     /// designated as the winner because it had no successful Prebid Cache entry, and a
     /// lower-priced cached bid was promoted in its place.
@@ -49,6 +49,43 @@ public class BidInfo: NSObject {
     /// `resultCode` remains `.prebidDemandFetchSuccess`. This flag exists purely so
     /// publishers can track the yield impact of the filtering.
     public private(set) var topBidFiltered: Bool
+
+    // MARK: - Winning-bid economics
+    // Exact economics of the bid whose targeting Prebid attached to the ad object, surfaced on the
+    // original (GAM) and Mediation APIs (Prebid normally exposes only the bucketed `hb_pb` keyword).
+    // These read the bid's real values off the (module-internal) ORTB response inside `create(...)`.
+    //
+    // `price`, `currency`, `creativeId` and `adId` describe that bid and are `nil` unless a bid was
+    // designated — a top bid without `hb_pb`/`hb_bidder`/`hb_cache_id` targeting is not one. When
+    // `topBidFiltered` is true they describe the promoted cached runner-up (the bid actually
+    // attached), not the server's original top bid. Do NOT read a nil `price` as a zero-price win.
+    // `requestId` is response-level: present whenever the parsed response reaches the ad unit, even
+    // with no designated bid, and `nil` otherwise (see `requestId`).
+
+    /// Net price (ORTB `Bid.price`, exact CPM) of the bid whose targeting was attached, or `nil` when
+    /// none was designated.
+    ///
+    /// Typed `NSNumber?` (not `Double?`) so it is visible from Objective-C and carries the price
+    /// exactly as Prebid Server sent it — reading it as a `Float` first (as `Bid.price` does) would
+    /// round most decimal prices (e.g. `3.14` → `3.1400001…`).
+    public private(set) var price: NSNumber?
+
+    /// Currency (ISO-4217) for `price`: the response's ORTB `cur`, forwarded as sent. `nil` when the
+    /// response omits it (the SDK does not substitute the ORTB default) or no bid was designated.
+    public private(set) var currency: String?
+
+    /// Creative id (`crid`) of the attached bid, or `nil` when none was designated.
+    public private(set) var creativeId: String?
+
+    /// The Prebid request id — the ORTB `BidResponse.id`, a per-request UUID the SDK generates for
+    /// each bid request. It identifies this request, not an auction. `nil` when no response reached
+    /// the ad unit: the request failed or timed out, the response did not parse, or
+    /// `Prebid.shared.filterOutUncachedBids` removed every bid, which is reported as
+    /// `.prebidDemandNoBids` or `.prebidDemandNoCachedBids` without the response.
+    public private(set) var requestId: String?
+
+    /// Ad id (`adid`) of the attached bid, or `nil` when none was designated.
+    public private(set) var adId: String?
 
     /// Initializes a new `BidInfo` instance with the specified parameters.
     /// - Parameters:
@@ -59,16 +96,36 @@ public class BidInfo: NSObject {
     ///   - events: Optional dictionary of events related to the bid.
     ///   - topBidFiltered: Whether the PBS-designated winning bid was filtered out for
     ///   lacking a cache entry and a lower-priced cached bid was promoted in its place.
-    public init(resultCode: ResultCode, targetingKeywords: [String : String]? = nil, exp: Double? = nil,
-                nativeAdCacheId: String? = nil, events: [String: String] = [:],
-                topBidFiltered: Bool = false) {
+    ///   - price: Optional net price (ORTB `Bid.price`) of the attached bid.
+    ///   - currency: Optional currency (ISO-4217) for `price`.
+    ///   - creativeId: Optional creative id (`crid`) of the attached bid.
+    ///   - adId: Optional ad id (`adid`) of the attached bid.
+    ///   - requestId: Optional Prebid request id (ORTB `BidResponse.id`).
+    public init(
+        resultCode: ResultCode,
+        targetingKeywords: [String : String]? = nil,
+        exp: Double? = nil,
+        nativeAdCacheId: String? = nil,
+        events: [String: String] = [:],
+        topBidFiltered: Bool = false,
+        price: NSNumber? = nil,
+        currency: String? = nil,
+        creativeId: String? = nil,
+        adId: String? = nil,
+        requestId: String? = nil
+    ) {
         self.resultCode = resultCode
         self.targetingKeywords = targetingKeywords
         self.exp = exp
         self.nativeAdCacheId = nativeAdCacheId
         self.events = events
         self.topBidFiltered = topBidFiltered
-        
+        self.price = price
+        self.currency = currency
+        self.creativeId = creativeId
+        self.adId = adId
+        self.requestId = requestId
+
         super.init()
     }
     
@@ -84,12 +141,56 @@ public class BidInfo: NSObject {
     
     // MARK: - Internal Zone
     
-    static func create(resultCode: ResultCode, bidResponse: BidResponse) -> BidInfo {
+    /// The `BidInfo` an original-API ad unit reports: the response's targeting, with the economics,
+    /// `exp` and events of the winning bid when there is one.
+    static func create(
+        resultCode: ResultCode,
+        bidResponse: BidResponse
+    ) -> BidInfo {
+        build(
+            resultCode: resultCode,
+            bidResponse: bidResponse,
+            targetingInfo: bidResponse.targetingInfo
+        )
+    }
+    
+    /// The `BidInfo` a Mediation API banner or interstitial reports.
+    /// - Parameters:
+    ///   - resultCode: The unit's result.
+    ///   - bidResponse: The response the unit handled.
+    ///   - attachedTargeting: The targeting the unit passes to `setUpAdObject` for this response.
+    ///   Reported only for `.prebidDemandFetchSuccess`.
+    static func create(
+        resultCode: ResultCode,
+        bidResponse: BidResponse,
+        attachedTargeting: [String: String]?
+    ) -> BidInfo {
+        guard resultCode == .prebidDemandFetchSuccess else {
+            return withoutAttachedBid(resultCode: resultCode, requestId: bidResponse.rawResponse?.requestID)
+        }
+
+        return build(
+            resultCode: resultCode,
+            bidResponse: bidResponse,
+            targetingInfo: attachedTargeting
+        )
+    }
+
+    /// Reports only the result code and request ID when a Mediation API ad unit attaches no bid.
+    static func withoutAttachedBid(resultCode: ResultCode, requestId: String?) -> BidInfo {
+        BidInfo(resultCode: resultCode, requestId: requestId)
+    }
+
+    private static func build(
+        resultCode: ResultCode,
+        bidResponse: BidResponse,
+        targetingInfo: [String: String]?
+    ) -> BidInfo {
         let bidInfo = BidInfo(
             resultCode: resultCode,
-            targetingKeywords: bidResponse.targetingInfo,
+            targetingKeywords: targetingInfo,
             exp: bidResponse.winningBid?.bid.exp?.doubleValue,
-            nativeAdCacheId: bidResponse.targetingInfo?[PrebidLocalCacheIdKey],
+            nativeAdCacheId: targetingInfo?[PrebidLocalCacheIdKey],
             topBidFiltered: bidResponse.topBidWasFiltered
         )
         
@@ -100,7 +201,24 @@ public class BidInfo: NSObject {
         if let impURL = bidResponse.winningBid?.events?.imp {
             bidInfo.addEvent(key: BidInfo.EVENT_IMP, value: impURL)
         }
-        
+
+        // Surface exact economics of the attached bid (original and Mediation API analytics). These
+        // read the module-internal ORTB objects, only reachable here inside PrebidMobile, and stay nil
+        // unless a bid was designated (when `topBidFiltered` is true this is the promoted cached
+        // runner-up).
+        if let winningBid = bidResponse.winningBid {
+            // Read the raw ORTB price (NSNumber) rather than the computed `Bid.price` Float, so the
+            // value round-trips exactly and a missing price stays nil instead of becoming 0.0.
+            bidInfo.price = winningBid.bid.price
+            bidInfo.creativeId = winningBid.bid.crid
+            bidInfo.adId = winningBid.bid.adid
+            // Forwarded as sent: the SDK is not an ORTB consumer, so it does not apply the default.
+            bidInfo.currency = bidResponse.rawResponse?.cur
+        }
+
+        // Response-level: the id of THIS bid request (ORTB `BidResponse.id`, an SDK-generated UUID).
+        bidInfo.requestId = bidResponse.rawResponse?.requestID
+
         return bidInfo
     }
     
