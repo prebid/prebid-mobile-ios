@@ -591,13 +591,6 @@ class MediationBannerAdUnitTest: XCTestCase, MediationBidInfoTestHelpers {
         return fetch
     }
 
-    /// Runs the main queue up to this point, so completions already dispatched to it have run.
-    private func drainMainQueue() {
-        let drained = XCTestExpectation(description: "main queue drained")
-        DispatchQueue.main.async { drained.fulfill() }
-        wait(for: [drained], timeout: 1)
-    }
-
     /// - Parameter sdkConfiguration: Defaults to a freshly reset `Prebid.shared`.
     private func fetchBidInfo(
         _ adUnit: MediationBannerAdUnit,

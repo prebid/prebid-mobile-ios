@@ -217,7 +217,7 @@ public class MediationNativeAdUnit : NSObject {
         guard let targeting = bidInfo.targetingKeywords,
               let cacheId = targeting[PrebidLocalCacheIdKey],
               CacheManager.shared.isValid(cacheId: cacheId) else {
-            Log.error("\(String(describing: self)): no cache in kvResultDict.")
+            Log.error("\(String(describing: self)): no local cache id in the targeting keywords.")
             return noBidInfo
         }
 
