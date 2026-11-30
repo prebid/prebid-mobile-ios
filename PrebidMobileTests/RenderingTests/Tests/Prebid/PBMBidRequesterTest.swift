@@ -30,6 +30,8 @@ class PBMBidRequesterTest: XCTestCase {
     
     override func tearDown() {
         sdkConfiguration.filterOutUncachedBids = false
+        // `Prebid.mock` is `Prebid.shared`: restore the default timeout for the tests that follow
+        sdkConfiguration.timeoutMillis = 2000
         sdkConfiguration = nil
         super.tearDown()
     }
@@ -393,6 +395,133 @@ class PBMBidRequesterTest: XCTestCase {
         wait(for: [expWithHost], timeout: 5)
     }
 
+    // MARK: - Request deadline
+
+    func testRequestDeadline_IsTwiceTheTimeoutPlusAMargin() {
+        XCTAssertEqual(BidRequesterImpl.requestDeadline(forTimeout: 2), 5, accuracy: 0.0001)
+        XCTAssertEqual(BidRequesterImpl.requestDeadline(forTimeout: 0.5), 2, accuracy: 0.0001)
+    }
+
+    func testRequestNotAnswered_CompletesAsTimedOutAtTheDeadline() {
+        sdkConfiguration.timeoutMillis = 100
+        let deadline = BidRequesterImpl.requestDeadline(forTimeout: 0.1)
+        // The server never answers, and the network layer never reports a timeout
+        let connection = MockServerConnection(onPost: [{ (url, data, timeout, callback) in }])
+        let requester = makeRequester(connection: connection)
+
+        let completed = expectation(description: "completed")
+        completed.assertForOverFulfill = false
+        let completions = CallCounter()
+        let start = Date()
+        var elapsed: TimeInterval = 0
+        var receivedError: Error?
+        requester.requestBids { (bidResponse, error) in
+            elapsed = Date().timeIntervalSince(start)
+            XCTAssertNil(bidResponse)
+            receivedError = error
+            completions.increment()
+            completed.fulfill()
+        }
+
+        wait(for: [completed], timeout: deadline + 5)
+
+        XCTAssertEqual(completions.value, 1)
+        XCTAssertEqual(PBMError.demandResult(from: receivedError), .prebidDemandTimedOut)
+        XCTAssertEqual((receivedError as NSError?)?.domain, NSURLErrorDomain)
+        XCTAssertEqual((receivedError as NSError?)?.code, NSURLErrorTimedOut)
+        XCTAssertGreaterThanOrEqual(elapsed, deadline - 0.05)
+    }
+
+    func testResponseAfterTheDeadline_IsIgnoredAndDoesNotCompleteTheNextRequest() {
+        sdkConfiguration.timeoutMillis = 100
+        let deadline = BidRequesterImpl.requestDeadline(forTimeout: 0.1)
+        var lateCallback: PrebidServerResponseCallback?
+        var secondCallback: PrebidServerResponseCallback?
+        let secondSent = expectation(description: "second request sent")
+        let connection = MockServerConnection(onPost: [
+            { (url, data, timeout, callback) in
+                lateCallback = callback
+            },
+            { (url, data, timeout, callback) in
+                secondCallback = callback
+                secondSent.fulfill()
+            }
+        ])
+        let requester = makeRequester(connection: connection)
+
+        let firstCompleted = expectation(description: "first request completed")
+        firstCompleted.assertForOverFulfill = false
+        let firstCompletions = CallCounter()
+        requester.requestBids { (bidResponse, error) in
+            XCTAssertNil(bidResponse)
+            XCTAssertEqual(PBMError.demandResult(from: error), .prebidDemandTimedOut)
+            firstCompletions.increment()
+            firstCompleted.fulfill()
+        }
+        wait(for: [firstCompleted], timeout: deadline + 5)
+
+        // The timed-out request no longer counts as in progress, so the next one is sent
+        let secondCompleted = expectation(description: "second request completed")
+        secondCompleted.assertForOverFulfill = false
+        let secondCompletions = CallCounter()
+        var secondPrice: Float?
+        requester.requestBids { (bidResponse, error) in
+            XCTAssertNil(error)
+            secondPrice = bidResponse?.winningBid?.price
+            secondCompletions.increment()
+            secondCompleted.fulfill()
+        }
+        wait(for: [secondSent], timeout: 5)
+
+        // The first request's response arrives while the second request is in flight
+        lateCallback?(BidResponseTransformer.makeValidResponse(bidPrice: 0.1))
+        secondCallback?(BidResponseTransformer.makeValidResponse(bidPrice: 0.2))
+        wait(for: [secondCompleted], timeout: 5)
+
+        XCTAssertEqual(firstCompletions.value, 1)
+        XCTAssertEqual(secondCompletions.value, 1)
+        XCTAssertEqual(secondPrice, 0.2)
+    }
+
+    func testResponseBeforeTheDeadline_CompletesOnce() {
+        sdkConfiguration.timeoutMillis = 100
+        let deadline = BidRequesterImpl.requestDeadline(forTimeout: 0.1)
+        let connection = MockServerConnection(onPost: [{ (url, data, timeout, callback) in
+            callback(BidResponseTransformer.someValidResponse)
+        }])
+        let requester = makeRequester(connection: connection)
+
+        let completed = expectation(description: "completed")
+        completed.assertForOverFulfill = false
+        let completions = CallCounter()
+        requester.requestBids { (bidResponse, error) in
+            XCTAssertNotNil(bidResponse)
+            XCTAssertNil(error)
+            completions.increment()
+            completed.fulfill()
+        }
+        wait(for: [completed], timeout: 5)
+
+        // Keep the requester alive past the deadline
+        let pastDeadline = expectation(description: "past the deadline")
+        DispatchQueue.main.asyncAfter(deadline: .now() + deadline + 0.3) {
+            pastDeadline.fulfill()
+        }
+        wait(for: [pastDeadline], timeout: deadline + 5)
+
+        XCTAssertEqual(completions.value, 1)
+        withExtendedLifetime(requester) {}
+    }
+
+    private func makeRequester(connection: PrebidServerConnectionProtocol) -> BidRequester {
+        let adUnitConfig = AdUnitConfig(configId: "b6260e2b-bc4c-4d10-bdb5-f7bdd62f5ed4",
+                                        size: CGSize(width: 300, height: 250))
+        return Factory.createBidRequester(connection: connection,
+                                          sdkConfiguration: sdkConfiguration,
+                                          targeting: targeting,
+                                          adUnitConfiguration: adUnitConfig)
+    }
+
     // MARK: - Regression Tests for Issue #1323
 
     /// Regression test for GitHub issue #1323: `timeoutMillisDynamic` is a millisecond value
@@ -582,5 +711,23 @@ class PBMBidRequesterTest: XCTestCase {
         callbackLock.unlock()
 
         XCTAssertEqual(finalCount, 1, "Completion should be called exactly once even with concurrent callbacks, but was called \(finalCount) times")
+    }
+}
+
+/// Counts completion calls, which can arrive on any thread.
+private final class CallCounter {
+    private let lock = NSLock()
+    private var count = 0
+
+    var value: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return count
+    }
+
+    func increment() {
+        lock.lock()
+        defer { lock.unlock() }
+        count += 1
     }
 }

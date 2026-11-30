@@ -417,6 +417,31 @@ class MediationBannerAdUnitTest: XCTestCase, MediationBidInfoTestHelpers {
         XCTAssertEqual(adObject?.keywords?.contains("hb_pb:0.10"), true)
     }
 
+    func testFetchWhoseRequestIsNeverAnsweredCompletesAsTimedOut() {
+        let sdkConfiguration = getSDKConfiguration()
+        sdkConfiguration.timeoutMillis = 100
+        defer { Prebid.reset() }
+        let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
+        // Never answered, and the network layer never reports a timeout
+        let heldRequest = HeldRequest()
+
+        let fetch = FetchRecorder(expectedCalls: 1)
+        adUnit.fetchDemandBidInfo(connection: heldRequest.connection,
+                                  sdkConfiguration: sdkConfiguration,
+                                  targeting: targeting)
+        { bidInfo in
+            fetch.record(bidInfo)
+        }
+        wait(for: [fetch.completed], timeout: BidRequesterImpl.requestDeadline(forTimeout: 0.1) + 5)
+
+        XCTAssertEqual(fetch.results.map(\.resultCode), [.prebidDemandTimedOut])
+        assertNoBidAttached(fetch.results.first)
+
+        // The ad unit is no longer busy with the timed-out fetch
+        let next = fetchBidInfo(adUnit, response: BidResponseTransformer.someValidResponse)
+        XCTAssertEqual(next?.resultCode, .prebidDemandFetchSuccess)
+    }
+
     func testRefreshTickDuringRefreshDoesNotReachTheStoredCompletion() {
         let adUnit = MediationBannerAdUnit(configID: testID, size: primarySize, mediationDelegate: mediationDelegate!)
         // The first request is the app's fetch, the held one is the auto-refresh

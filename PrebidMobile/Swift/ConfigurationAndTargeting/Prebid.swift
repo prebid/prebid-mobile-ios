@@ -102,6 +102,10 @@ public class Prebid: NSObject {
     }
     
     /// Timeout for Prebid requests in milliseconds.
+    ///
+    /// The network timeout restarts whenever data arrives. A bid request that has not finished after
+    /// twice the request timeout plus one second (5 seconds with the default timeout) is reported
+    /// as timed out, even if its response is still arriving.
     public var timeoutMillis: Int {
         didSet {
             timeoutMillisDynamic = NSNumber(value: timeoutMillis)
