@@ -368,6 +368,32 @@ class PBMVastParserTests: XCTestCase {
         XCTAssertEqual(parsedVendors(ad), [["first"]])
     }
 
+    // An AdVerifications with no Verification is not a source: it must not hide one that has scripts.
+    func testEmptyAdVerificationsNodeDoesNotHideTheExtension() {
+        let ad = inlineAd("<AdVerifications></AdVerifications><Extensions>\(verificationsExtension(vendor: "extension"))</Extensions>")
+
+        XCTAssertEqual(parsedVendors(ad), [["extension"]])
+    }
+
+    func testEmptyAdVerificationsNodeDoesNotReplaceAnEarlierExtension() {
+        let ad = inlineAd("<Extensions>\(verificationsExtension(vendor: "extension"))</Extensions><AdVerifications/>")
+
+        XCTAssertEqual(parsedVendors(ad), [["extension"]])
+    }
+
+    func testEmptyAdVerificationsExtensionDoesNotHideALaterOne() {
+        let empty = "<Extension type=\"AdVerifications\"><AdVerifications/></Extension>"
+        let ad = inlineAd("<Extensions>\(empty)\(verificationsExtension(vendor: "second"))</Extensions>")
+
+        XCTAssertEqual(parsedVendors(ad), [["second"]])
+    }
+
+    func testEmptyAdVerificationsNodeDoesNotHideTheExtensionInAWrapper() {
+        let ad = wrapperAd("<AdVerifications/><Extensions>\(verificationsExtension(vendor: "extension"))</Extensions>")
+
+        XCTAssertEqual(parsedVendors(ad), [["extension"]])
+    }
+
     func testAdVerificationsNodeWinsOverTheExtensionInAWrapper() {
         let ad = wrapperAd(verifications(vendor: "node") + "<Extensions>\(verificationsExtension(vendor: "extension"))</Extensions>")
 

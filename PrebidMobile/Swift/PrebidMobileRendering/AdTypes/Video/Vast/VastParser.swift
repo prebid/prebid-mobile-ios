@@ -425,7 +425,7 @@ class VastParser: NSObject, XMLParserDelegate {
             vastTrackingEvents.addTrackingURL(currentElementContent, event: event, attributes: currentElementAttributes)
 
         case "AdVerifications":
-            if let verificationParameter {
+            if let verificationParameter, !verificationParameter.verificationResources.isEmpty {
                 // An ad has one AdVerifications node (VAST 4.2, 3.16). Before VAST 4.1 an Extension carried it,
                 // and a tag may repeat it there for older players: the node wins, then the first Extension.
                 let isInExtension = elementPath.contains("Extension")
