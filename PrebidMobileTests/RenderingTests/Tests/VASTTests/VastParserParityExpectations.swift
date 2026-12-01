@@ -21,8 +21,11 @@ import Foundation
 /// so they pin the Swift `VastParser` to the behavior of the original, not to itself. Do not regenerate them from the
 /// Swift parser. A change here means the parser's observable behavior changed.
 ///
-/// One intended difference: a `<VAST>`-level `<Error>` now sets `response.noAdsResponseURI`. The Objective-C parser
-/// compared the element path against `[VAST, Ad]` instead of `[VAST, Error]` and never set it.
+/// Two intended differences:
+/// - A `<VAST>`-level `<Error>` now sets `response.noAdsResponseURI`. The Objective-C parser compared the element path
+///   against `[VAST, Ad]` instead of `[VAST, Error]` and never set it.
+/// - `AdVerifications` inside a `<Wrapper>` are kept on the wrapper ad (`document_with_one_wrapper_ad.xml`,
+///   `synthetic_verifications`). The Objective-C parser dropped them, so its wrapper ads had no verification lines.
 enum VastParserParityExpectations {
 
     static let expected: [String: String] = [
@@ -374,6 +377,13 @@ ad[0].depth=0
 ad[0].followAdditionalWrappers=true
 ad[0].allowMultipleAds=false
 ad[0].fallbackOnNoAd=false
+ad[0].verification.autoPlay=false
+ad[0].verification.count=1
+ad[0].verification[0].vendorKey="openx"
+ad[0].verification[0].url="http://127.0.0.1:66/omid-validation-verification-script.js"
+ad[0].verification[0].params="parameter1=value1&parameter2=value2&parameter3=value3"
+ad[0].verification[0].apiFramework="omid"
+ad[0].verification[0].trackingEvents=nil
 ad[0].creatives.count=2
 ad[0].creative[0].kind=Linear
 ad[0].creative[0].id=nil
@@ -970,6 +980,13 @@ ad[1].depth=0
 ad[1].followAdditionalWrappers=true
 ad[1].allowMultipleAds=false
 ad[1].fallbackOnNoAd=false
+ad[1].verification.autoPlay=false
+ad[1].verification.count=1
+ad[1].verification[0].vendorKey="in-wrapper"
+ad[1].verification[0].url="http://verif/w.js"
+ad[1].verification[0].params=nil
+ad[1].verification[0].apiFramework=nil
+ad[1].verification[0].trackingEvents=nil
 ad[1].creatives.count=0
 
 """#,

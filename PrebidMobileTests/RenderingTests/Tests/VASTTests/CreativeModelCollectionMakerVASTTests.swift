@@ -270,6 +270,54 @@ class CreativeModelCollectionMakerVASTTests: XCTestCase {
         XCTAssertNil(models.last?.trackingURLs[errorKey])
     }
 
+    // MARK: - Verifications
+
+    // Both creative models carry the verifications of the InLine ad followed by those the Wrapper adds,
+    // which `VideoCreative` starts the Open Measurement session with. A script the Wrapper repeats is not added twice.
+    func testMakeModels_verificationsOfInlineAdAndWrapper() throws {
+        MockServer.shared.reset()
+        defer { MockServer.shared.reset() }
+
+        let inlineXML = Self.vast(ads: [
+            Self.inlineAd(id: "1",
+                          verifications: Self.verifications(vendors: ["inline"]),
+                          creatives: [
+                            Self.linear(mimeType: "video/mp4", mediaURL: "https://example.com/video.mp4"),
+                            Self.companion(imageURL: "https://example.com/companion.png"),
+                          ])
+        ])
+        MockServer.shared.resetRules([
+            MockServerRule(urlNeedle: "example.com/inline.xml",
+                           mimeType: MockServerMimeType.XML.rawValue,
+                           connectionID: connection.internalID,
+                           strResponse: inlineXML)
+        ])
+
+        let wrapperXML = """
+        <VAST version="4.2">
+          <Ad id="wrapper">
+            <Wrapper>
+              <AdSystem>test</AdSystem>
+              <VASTAdTagURI><![CDATA[https://example.com/inline.xml]]></VASTAdTagURI>
+              <Impression><![CDATA[https://example.com/imp/wrapper]]></Impression>
+              \(Self.verifications(vendors: ["inline", "wrapper"]))
+            </Wrapper>
+          </Ad>
+        </VAST>
+        """
+
+        let models = try makeModels(fromVAST: wrapperXML).get()
+
+        XCTAssertEqual(models.count, 2)
+        for model in models {
+            let resources = model.verificationParameters?.verificationResources ?? []
+
+            XCTAssertEqual(resources.map(\.vendorKey), ["inline", "wrapper"], "isCompanionAd: \(model.isCompanionAd)")
+            XCTAssertEqual(resources.map(\.url), ["https://inline.example.com/omid.js", "https://wrapper.example.com/omid.js"])
+            XCTAssertEqual(resources.map(\.params), ["vendor=inline", "vendor=wrapper"])
+        }
+    }
+
     // MARK: - Helpers
 
     /// Parses and validates VAST with `AdRequesterVAST`, the first step of `AdLoadManagerVAST`.
@@ -331,7 +379,7 @@ class CreativeModelCollectionMakerVASTTests: XCTestCase {
         "<VAST version=\"3.0\">\(ads.joined())</VAST>"
     }
 
-    private static func inlineAd(id: String, errorURIs: [String] = [], creatives: [String]) -> String {
+    private static func inlineAd(id: String, errorURIs: [String] = [], verifications: String = "", creatives: [String]) -> String {
         """
         <Ad id="\(id)">
           <InLine>
@@ -339,10 +387,24 @@ class CreativeModelCollectionMakerVASTTests: XCTestCase {
             <AdTitle>t</AdTitle>
             <Impression><![CDATA[https://example.com/imp/\(id)]]></Impression>
             \(errorURIs.map { "<Error><![CDATA[\($0)]]></Error>" }.joined())
+            \(verifications)
             <Creatives>\(creatives.joined())</Creatives>
           </InLine>
         </Ad>
         """
+    }
+
+    private static func verifications(vendors: [String]) -> String {
+        let verifications = vendors.map { vendor in
+            """
+            <Verification vendor="\(vendor)">
+              <JavaScriptResource apiFramework="omid"><![CDATA[https://\(vendor).example.com/omid.js]]></JavaScriptResource>
+              <VerificationParameters><![CDATA[vendor=\(vendor)]]></VerificationParameters>
+            </Verification>
+            """
+        }
+
+        return "<AdVerifications>\(verifications.joined())</AdVerifications>"
     }
 
     private static func linear(mimeType: String, mediaURL: String, duration: String = "00:00:15") -> String {
