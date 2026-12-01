@@ -114,13 +114,21 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
         return session
     }
 
-    func initializeNativeVideoSession(_ videoView: UIView,
-                                      verificationParameters: VideoVerificationParameters?) -> OMSession? {
-
+    func initializeNativeVideoSession(
+        _ videoView: UIView,
+        verificationParameters: VideoVerificationParameters?
+    ) -> OMSession? {
         // An ad without verification scripts is not measured: this is not an error.
+        // An ad whose scripts were all rejected is not measured either, but its tag is broken.
         let resources = scriptResources(from: verificationParameters)
+        
         if resources.isEmpty {
-            Log.debug("The video ad has no verification scripts, so no Open Measurement session is created.")
+            if verificationParameters?.verificationResources.isEmpty ?? true {
+                Log.debug("The video ad has no verification scripts, so no Open Measurement session is created.")
+            } else {
+                Log.warn("None of the video ad's verification scripts can be loaded, so no Open Measurement session is created.")
+            }
+            
             return nil
         }
 
