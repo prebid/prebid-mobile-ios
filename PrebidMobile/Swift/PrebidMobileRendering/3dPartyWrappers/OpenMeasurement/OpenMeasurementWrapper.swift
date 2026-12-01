@@ -250,6 +250,10 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
             if let vendorKey = vastResource.vendorKey, !vendorKey.isEmpty, let params = vastResource.params, !params.isEmpty {
                 resource = OMIDPrebidorgVerificationScriptResource(url: url, vendorKey: vendorKey, parameters: params)
             } else {
+                if let params = vastResource.params, !params.isEmpty {
+                    Log.warn("OM verification parameters are not passed because the Verification has no vendor. Url: \(urlString)")
+                }
+
                 resource = OMIDPrebidorgVerificationScriptResource(url: url)
             }
 
