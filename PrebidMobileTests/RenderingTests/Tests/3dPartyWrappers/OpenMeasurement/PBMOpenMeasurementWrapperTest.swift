@@ -126,6 +126,50 @@ class PBMOpenMeasurementWrapperTest: XCTestCase {
         XCTAssertNotNil(measurement.initializeNativeVideoSession(UIView(), verificationParameters: verificationParams))
     }
 
+    private let droppedParametersWarning = "OM verification parameters are not passed because the Verification has no vendor"
+
+    // Creates a video session for one verification resource and returns what was logged meanwhile.
+    private func logOfVideoSession(vendorKey: String?, params: String?, file: StaticString = #filePath, line: UInt = #line) -> String {
+        let measurement = OpenMeasurementWrapper()
+
+        let mockLibraryManager = MockPrebidJSLibraryManager()
+        mockLibraryManager.omsdkScript = "{}"
+        measurement.libraryManager = mockLibraryManager
+
+        let resource = VideoVerificationResource()
+        resource.url = "https://example.com/omid.js"
+        resource.vendorKey = vendorKey
+        resource.params = params
+
+        let verificationParams = VideoVerificationParameters()
+        verificationParams.verificationResources.append(resource)
+
+        return withExtendedLifetime(LogToFileLock()) {
+            let session = measurement.initializeNativeVideoSession(UIView(), verificationParameters: verificationParams)
+            XCTAssertNotNil(session, file: file, line: line)
+
+            return Log.getLogFileAsString() ?? ""
+        }
+    }
+
+    // OM SDK takes parameters only together with a vendor, so the script is loaded without them. The tag is broken: say so.
+    func testResourceWithParametersButNoVendorIsLoadedWithAWarning() {
+        for vendorKey in [nil, ""] as [String?] {
+            let log = logOfVideoSession(vendorKey: vendorKey, params: "p=1")
+
+            XCTAssertTrue(log.contains(droppedParametersWarning), "vendorKey: \(String(describing: vendorKey)), log: \(log)")
+            XCTAssertTrue(log.contains("https://example.com/omid.js"), "The warning names the script. Log: \(log)")
+        }
+    }
+
+    func testResourceWithoutParametersIsLoadedWithoutAWarning() {
+        for params in [nil, ""] as [String?] {
+            let log = logOfVideoSession(vendorKey: "vendor", params: params)
+
+            XCTAssertFalse(log.contains(droppedParametersWarning), "params: \(String(describing: params)), log: \(log)")
+        }
+    }
+
     func testInitNativeVideoSessionHappyPath() {
         let measurement = OpenMeasurementWrapper()
         
