@@ -398,7 +398,7 @@ class PBMVideoViewPlaybackStateTest: XCTestCase, CreativeResolutionDelegate {
     func testStartEventReportsDurationInSeconds() {
         let eventTrackerSpy = EventTrackerSpy()
 
-        runWithStartedPlayback(eventTracker: eventTrackerSpy) { videoView in
+        runWithStartedPlayback(eventTracker: eventTrackerSpy) { _ in
             // small.mp4 lasts 5.534 s: a `CMTime` of 5534 at timescale 1000.
             XCTAssertEqual(eventTrackerSpy.startDurations.count, 1)
             XCTAssertEqual(eventTrackerSpy.startDurations.first ?? 0, 5.534, accuracy: 0.001,
