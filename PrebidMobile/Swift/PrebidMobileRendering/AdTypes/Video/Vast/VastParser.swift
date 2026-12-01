@@ -45,6 +45,10 @@ class VastParser: NSObject, XMLParserDelegate {
     var creative: VastCreativeAbstract?
     var creativeAttributes: [String: String]?
 
+    // The `skipoffset` of the Linear being parsed. A percentage needs the creative's `<Duration>`,
+    // a child element, so the offset is converted to seconds when the `<Linear>` element ends.
+    private var linearSkipOffset: VastTimeOffset?
+
     private var parseSuccessful = false
 
     // MARK: - Initialization
@@ -123,6 +127,10 @@ class VastParser: NSObject, XMLParserDelegate {
             return 0
         }
 
+        return Self.timeInterval(from: string)
+    }
+
+    static func timeInterval(from string: String) -> TimeInterval {
         let components = Array(string.components(separatedBy: ":").reversed())
         var totalSeconds: TimeInterval = 0
         var componentIndex = 0
@@ -150,15 +158,6 @@ class VastParser: NSObject, XMLParserDelegate {
             return ""
         }
         return string
-    }
-
-    private func parseSkipOffset(_ string: String?) -> NSNumber? {
-        guard let string else {
-            return nil
-        }
-
-        let interval = parseTimeInterval(string)
-        return NSNumber(value: interval)
     }
 
     // MARK: - NSXMLParserDelegate
@@ -220,9 +219,8 @@ class VastParser: NSObject, XMLParserDelegate {
             creativeAttributes = attributeDict
 
         case "Linear":
-            let linearCreative = VastCreativeLinear()
-            linearCreative.skipOffset = parseSkipOffset(attributeDict["skipoffset"])
-            creative = linearCreative
+            linearSkipOffset = VastTimeOffset(attributeDict["skipoffset"])
+            creative = VastCreativeLinear()
 
         case "CompanionAds":
             let companionAdsCreative = VastCreativeCompanionAds()
@@ -395,6 +393,12 @@ class VastParser: NSObject, XMLParserDelegate {
 
             creative = nil
             creativeAttributes = nil
+
+        case "Linear":
+            if let linearCreative = creative as? VastCreativeLinear, let linearSkipOffset {
+                linearCreative.skipOffset = NSNumber(value: linearSkipOffset.seconds(inDuration: linearCreative.duration))
+            }
+            linearSkipOffset = nil
 
         case "Tracking":
             guard let event = currentElementAttributes?["event"] else {

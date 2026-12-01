@@ -44,6 +44,9 @@ class CreativeModel: NSObject {
     var verificationParameters: VideoVerificationParameters?
     var trackingURLs = [String : [String]]()
 
+    // The VAST `progress` URLs of a video creative with their offsets in seconds, ordered by offset.
+    var progressTrackingURLs = [(offset: TimeInterval, url: String)]()
+
     var adTrackingTemplateURL: String?
     var adDetails: AdDetails?
     var clickThroughURL: String?
