@@ -22,6 +22,11 @@ public class VastTrackingEvents: NSObject {
     public internal(set) var trackingEvents = [String : [String]]()
     public internal(set) var progressOffsets = [NSNumber]()
     
+    // The `progress` URLs that have an `offset`, in document order, followed by those that
+    // `addTrackingEvents(_:)` copied. Unlike `progressOffsets`, which reads a time such as
+    // `00:00:05` as 0, each offset keeps its VAST meaning, a time or a percentage.
+    private(set) var progressTrackingURLs = [VastProgressTrackingURL]()
+    
     func addTrackingURL(_ url: String?,
                              event: String?,
                              attributes: [String : String]?) {
@@ -34,9 +39,12 @@ public class VastTrackingEvents: NSObject {
         trackingEvents[event] = urlsForEvent
         
         // if it is a progress event add the offset attribute to progressOffsets
-        // TODO: the progress events need to be sorted by offset it is not required for them to be listed in chronological order
         if event == "progress", let attributes {
             progressOffsets.append((attributes["offset"].flatMap { Double($0) } ?? 0) as NSNumber)
+
+            if let offset = VastTimeOffset(attributes["offset"]) {
+                progressTrackingURLs.append(VastProgressTrackingURL(offset: offset, url: url))
+            }
         }
     }
     
@@ -55,5 +63,8 @@ public class VastTrackingEvents: NSObject {
                 addTrackingURL(url, event: event, attributes: nil)
             }
         }
+
+        // `addTrackingURL` gets no attributes here, so the offsets are copied separately.
+        progressTrackingURLs.append(contentsOf: events.progressTrackingURLs)
     }
 }

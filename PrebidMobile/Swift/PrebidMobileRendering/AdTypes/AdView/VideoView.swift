@@ -814,6 +814,14 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
     private func completeVideoViewDisplay(with trackingEvent: TrackingEvent) {
         if playbackState != .finished {
             playbackState = .finished
+
+            // The whole creative played, so every `progress` offset within its duration was reached,
+            // also one that the last periodic time event came too early for.
+            if trackingEvent == .complete, let creativeModel = creative?.creativeModel {
+                creativeModel.eventTracker?.trackVastProgress(
+                    playedTime: creativeModel.displayDurationInSeconds?.doubleValue ?? 0)
+            }
+
             eventManager?.trackEvent(trackingEvent)
         }
 
@@ -888,6 +896,8 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         }
 
         let playingTime = CGFloat(CMTimeGetSeconds(currentTime))
+        creative?.creativeModel.eventTracker?.trackVastProgress(playedTime: TimeInterval(playingTime))
+
         let remainingTime = CGFloat(progressBarDuration.doubleValue) - playingTime
 
         if adConfiguration?.isRewarded ?? false {

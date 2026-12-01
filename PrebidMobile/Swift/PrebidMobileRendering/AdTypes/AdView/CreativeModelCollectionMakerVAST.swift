@@ -124,7 +124,23 @@ class CreativeModelCollectionMakerVAST: NSObject {
         creativeModel.width = mediaFile.width
         creativeModel.height = mediaFile.height
 
-        var trackingURLs = creative.vastTrackingEvents.trackingEvents
+        let vastTrackingURLs = creative.vastTrackingEvents.trackingEvents
+        var trackingURLs = vastTrackingURLs
+
+        // The player reports a skip under a `TrackingEvent` key that is not the VAST event name.
+        trackingURLs[TrackingEventDescription.getDescription(.skip)] = vastTrackingURLs["skip"]
+        // VAST 3.0 and later report the close of a Linear creative as `closeLinear`. VAST 2.0 had only
+        // `close`, which is the key of `.closeLinear`, so it is kept for an ad without `closeLinear`.
+        if let closeLinearURLs = vastTrackingURLs["closeLinear"], !closeLinearURLs.isEmpty {
+            trackingURLs[TrackingEventDescription.getDescription(.closeLinear)] = closeLinearURLs
+        }
+
+        // Ordered by offset; URLs with the same offset keep the order of the VAST document.
+        creativeModel.progressTrackingURLs = creative.vastTrackingEvents.progressTrackingURLs
+            .map { (offset: $0.offset.seconds(inDuration: creative.duration), url: $0.url) }
+            .enumerated()
+            .sorted { ($0.element.offset, $0.offset) < ($1.element.offset, $1.offset) }
+            .map(\.element)
 
         // Store the impression URIs so that can be fired at the appropriate time.
         let impressionKey = TrackingEventDescription.getDescription(.impression)
