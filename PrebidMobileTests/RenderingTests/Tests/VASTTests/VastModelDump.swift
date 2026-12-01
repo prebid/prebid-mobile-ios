@@ -49,20 +49,7 @@ enum VastModelDump {
             if let inlineAd = ad as? VastInlineAd {
                 lines.append("\(prefix).title=\(quoted(inlineAd.title))")
                 lines.append("\(prefix).advertiser=\(quoted(inlineAd.advertiser))")
-                lines.append("\(prefix).verification.autoPlay=\(inlineAd.verificationParameters.autoPlay)")
-                lines.append("\(prefix).verification.count=\(inlineAd.verificationParameters.verificationResources.count)")
-                for (resourceIndex, resource) in inlineAd.verificationParameters.verificationResources.enumerated() {
-                    let resourcePrefix = "\(prefix).verification[\(resourceIndex)]"
-                    lines.append("\(resourcePrefix).vendorKey=\(quoted(resource.vendorKey))")
-                    lines.append("\(resourcePrefix).url=\(quoted(resource.url))")
-                    lines.append("\(resourcePrefix).params=\(quoted(resource.params))")
-                    lines.append("\(resourcePrefix).apiFramework=\(quoted(resource.apiFramework))")
-                    if let trackingEvents = resource.trackingEvents {
-                        lines.append(contentsOf: trackingLines(trackingEvents, prefix: "\(resourcePrefix).trackingEvents"))
-                    } else {
-                        lines.append("\(resourcePrefix).trackingEvents=nil")
-                    }
-                }
+                lines.append(contentsOf: verificationLines(inlineAd.verificationParameters, prefix: prefix))
             }
 
             if let wrapperAd = ad as? VastWrapperAd {
@@ -72,6 +59,13 @@ enum VastModelDump {
                 lines.append("\(prefix).followAdditionalWrappers=\(wrapperAd.followAdditionalWrappers)")
                 lines.append("\(prefix).allowMultipleAds=\(wrapperAd.allowMultipleAds)")
                 lines.append("\(prefix).fallbackOnNoAd=\(wrapperAd.fallbackOnNoAd)")
+
+                // The Objective-C wrapper ad had no verifications, and the expectations were captured from it.
+                // Writing them only when there are any keeps those expectations as captured, and still fails
+                // on a wrapper that has verifications its expectation does not list.
+                if !wrapperAd.verificationParameters.verificationResources.isEmpty {
+                    lines.append(contentsOf: verificationLines(wrapperAd.verificationParameters, prefix: prefix))
+                }
             }
 
             lines.append("\(prefix).creatives.count=\(ad.creatives.count)")
@@ -81,6 +75,27 @@ enum VastModelDump {
         }
 
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    // MARK: - Verifications
+
+    private static func verificationLines(_ parameters: VideoVerificationParameters, prefix: String) -> [String] {
+        var lines = [String]()
+        lines.append("\(prefix).verification.autoPlay=\(parameters.autoPlay)")
+        lines.append("\(prefix).verification.count=\(parameters.verificationResources.count)")
+        for (resourceIndex, resource) in parameters.verificationResources.enumerated() {
+            let resourcePrefix = "\(prefix).verification[\(resourceIndex)]"
+            lines.append("\(resourcePrefix).vendorKey=\(quoted(resource.vendorKey))")
+            lines.append("\(resourcePrefix).url=\(quoted(resource.url))")
+            lines.append("\(resourcePrefix).params=\(quoted(resource.params))")
+            lines.append("\(resourcePrefix).apiFramework=\(quoted(resource.apiFramework))")
+            if let trackingEvents = resource.trackingEvents {
+                lines.append(contentsOf: trackingLines(trackingEvents, prefix: "\(resourcePrefix).trackingEvents"))
+            } else {
+                lines.append("\(resourcePrefix).trackingEvents=nil")
+            }
+        }
+        return lines
     }
 
     // MARK: - Creatives
