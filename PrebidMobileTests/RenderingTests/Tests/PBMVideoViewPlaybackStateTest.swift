@@ -18,6 +18,7 @@ import XCTest
 
 private class EventTrackerSpy: NSObject, EventTrackerProtocol {
     var events: [TrackingEvent] = []
+    var startDurations: [TimeInterval] = []
 
     var pauseAndResumeEvents: [TrackingEvent] {
         events.filter { $0 == .pause || $0 == .resume }
@@ -28,7 +29,11 @@ private class EventTrackerSpy: NSObject, EventTrackerProtocol {
     }
 
     func trackVideoAdLoaded(_ parameters: VideoVerificationParameters) {}
-    func trackStartVideo(duration: TimeInterval, volume: Double) {}
+
+    func trackStartVideo(duration: TimeInterval, volume: Double) {
+        startDurations.append(duration)
+    }
+
     func trackVolumeChanged(playerVolume: Double, deviceVolume: Double) {}
 }
 
@@ -390,6 +395,29 @@ class PBMVideoViewPlaybackStateTest: XCTestCase, CreativeResolutionDelegate {
         }
     }
 
+    func testStartEventReportsDurationInSeconds() {
+        let eventTrackerSpy = EventTrackerSpy()
+
+        runWithStartedPlayback(eventTracker: eventTrackerSpy) { _ in
+            // small.mp4 lasts 5.534 s: a `CMTime` of 5534 at timescale 1000.
+            XCTAssertEqual(eventTrackerSpy.startDurations.count, 1)
+            XCTAssertEqual(eventTrackerSpy.startDurations.first ?? 0, 5.534, accuracy: 0.001,
+                           "The start event must carry the duration in seconds, not in timescale units")
+        }
+    }
+
+    func testStartEventWithoutPlayerReportsZeroDuration() {
+        let eventManager = EventManager()
+        let eventTrackerSpy = EventTrackerSpy()
+        eventManager.registerTracker(eventTrackerSpy)
+
+        // Replaying tracks the start event even with no player, whose duration is not a number.
+        let videoView = VideoView(eventManager: eventManager)
+        videoView.btnWatchAgainClick()
+
+        XCTAssertEqual(eventTrackerSpy.startDurations, [0])
+    }
+
     // MARK: - CreativeResolutionDelegate
 
     func creativeReady(_ creative: AbstractCreative) {
@@ -402,10 +430,12 @@ class PBMVideoViewPlaybackStateTest: XCTestCase, CreativeResolutionDelegate {
 
     // Loads the video creative, puts it on screen, starts playback and runs
     // assertions one second later, when the player is actually playing.
+    // `eventTracker` is registered before playback starts, so it also gets the start events.
     private func runWithStartedPlayback(isInterstitial: Bool = false,
                                         isRewarded: Bool = false,
                                         autoCloseOnCompletion: Bool = true,
                                         hasCompanionAd: Bool = true,
+                                        eventTracker: EventTrackerProtocol? = nil,
                                         beforeAssertions: ((VideoView) -> Void)? = nil,
                                         delayBeforeAssertions: TimeInterval = 0,
                                         file: StaticString = #file,
@@ -434,6 +464,10 @@ class PBMVideoViewPlaybackStateTest: XCTestCase, CreativeResolutionDelegate {
         // The ad has to be on screen, otherwise the viewability tracker
         // pauses playback as soon as it starts.
         showOnScreen(videoView)
+
+        if let eventTracker {
+            self.videoCreative.eventManager.registerTracker(eventTracker)
+        }
 
         self.videoCreative?.display(rootViewController: UIViewController())
 
