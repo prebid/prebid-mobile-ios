@@ -92,7 +92,8 @@ class VastResponse: NSObject {
         return error
     }
 
-    // Adds the verifications of the wrapper to its inline ads, after the ad's own.
+    // Puts the verifications of the wrapper before those of its inline ads, so the list runs
+    // from the root wrapper down to the inline ad, as on Android.
     // The same script is often repeated along the chain; running it twice would double count.
     private func copyVerifications(fromWrapper wrapper: VastWrapperAd, toInlineAds inlineAds: [VastAbstractAd]) {
         let wrapperResources = wrapper.verificationParameters.verificationResources
@@ -101,16 +102,29 @@ class VastResponse: NSObject {
         }
 
         for case let inlineAd as VastInlineAd in inlineAds {
-            for wrapperResource in wrapperResources {
-                let isDuplicate = inlineAd.verificationParameters.verificationResources.contains {
-                    $0.url == wrapperResource.url
-                        && $0.vendorKey == wrapperResource.vendorKey
-                        && $0.params == wrapperResource.params
-                }
+            var seen = Set<VerificationKey>()
+            let chain = wrapperResources + inlineAd.verificationParameters.verificationResources
+            inlineAd.verificationParameters.verificationResources = chain.filter {
+                seen.insert(VerificationKey($0)).inserted
+            }
+        }
+    }
 
-                if !isDuplicate {
-                    inlineAd.verificationParameters.verificationResources.append(wrapperResource)
-                }
+    // Matches what OM SDK gets: without a vendor or parameters, the script is loaded by its URL only.
+    private struct VerificationKey: Hashable {
+        let url: String?
+        let vendorKey: String?
+        let params: String?
+
+        init(_ resource: VideoVerificationResource) {
+            url = resource.url
+
+            if let vendorKey = resource.vendorKey, !vendorKey.isEmpty, let params = resource.params, !params.isEmpty {
+                self.vendorKey = vendorKey
+                self.params = params
+            } else {
+                vendorKey = nil
+                params = nil
             }
         }
     }

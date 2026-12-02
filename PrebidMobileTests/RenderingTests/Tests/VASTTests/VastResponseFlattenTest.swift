@@ -89,14 +89,17 @@ class VastResponseFlattenTest: XCTestCase {
 
     // MARK: - Wrapper verifications
 
-    private func makeResource(vendor: String, url: String = "https://example.com/omid.js") -> VideoVerificationResource {
+    private func makeResource(vendor: String?,
+                              url: String = "https://example.com/omid.js",
+                              params: String? = "p=1") -> VideoVerificationResource {
         let resource = VideoVerificationResource()
         resource.vendorKey = vendor
         resource.url = url
-        resource.params = "p=1"
+        resource.params = params
         return resource
     }
 
+    // Root wrapper first, inline ad last: the order Android uses.
     func testWrapperVerificationsAreAddedToTheInlineAd() throws {
         let inlineAd = VastInlineAd()
         inlineAd.verificationParameters.verificationResources = [makeResource(vendor: "inline")]
@@ -109,7 +112,7 @@ class VastResponseFlattenTest: XCTestCase {
 
         _ = try makeResponse(ads: [outerWrapper]).flattenResponse()
 
-        XCTAssertEqual(inlineAd.verificationParameters.verificationResources.map(\.vendorKey), ["inline", "inner", "outer"])
+        XCTAssertEqual(inlineAd.verificationParameters.verificationResources.map(\.vendorKey), ["outer", "inner", "inline"])
     }
 
     func testWrapperVerificationsAreAddedToAnInlineAdWithoutItsOwn() throws {
@@ -132,5 +135,33 @@ class VastResponseFlattenTest: XCTestCase {
         _ = try makeResponse(ads: [wrapper]).flattenResponse()
 
         XCTAssertEqual(inlineAd.verificationParameters.verificationResources.count, 1)
+    }
+
+    // OM SDK gets the URL alone when the vendor or the parameters are empty, so these are one script.
+    func testVerificationsThatDifferOnlyInUnusedFieldsAreOneScript() throws {
+        let inlineAd = VastInlineAd()
+        inlineAd.verificationParameters.verificationResources = [makeResource(vendor: "vendor", params: nil)]
+
+        let innerWrapper = makeWrapper(resolvingTo: makeResponse(ads: [inlineAd]))
+        innerWrapper.verificationParameters.verificationResources = [makeResource(vendor: "vendor", params: "")]
+
+        let outerWrapper = makeWrapper(resolvingTo: makeResponse(ads: [innerWrapper]))
+        outerWrapper.verificationParameters.verificationResources = [makeResource(vendor: nil), makeResource(vendor: "")]
+
+        _ = try makeResponse(ads: [outerWrapper]).flattenResponse()
+
+        XCTAssertEqual(inlineAd.verificationParameters.verificationResources.count, 1)
+    }
+
+    func testVerificationsWithDifferentParametersAreKept() throws {
+        let inlineAd = VastInlineAd()
+        inlineAd.verificationParameters.verificationResources = [makeResource(vendor: "vendor", params: "p=1")]
+
+        let wrapper = makeWrapper(resolvingTo: makeResponse(ads: [inlineAd]))
+        wrapper.verificationParameters.verificationResources = [makeResource(vendor: "vendor", params: "p=2")]
+
+        _ = try makeResponse(ads: [wrapper]).flattenResponse()
+
+        XCTAssertEqual(inlineAd.verificationParameters.verificationResources.map(\.params), ["p=2", "p=1"])
     }
 }
