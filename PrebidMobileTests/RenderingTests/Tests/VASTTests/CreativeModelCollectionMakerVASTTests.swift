@@ -330,8 +330,65 @@ class CreativeModelCollectionMakerVASTTests: XCTestCase {
             """)
 
         XCTAssertEqual(model.trackingURLs[TrackingEvent.skip.description], ["https://example.com/skip"])
-        // `close` is the VAST 2.0 name, kept only for an ad without `closeLinear`.
-        XCTAssertEqual(model.trackingURLs[TrackingEvent.closeLinear.description], ["https://example.com/closeLinear"])
+        // VAST 3.0 lists `close` for Linear creatives next to `closeLinear`, so both are requested.
+        XCTAssertEqual(model.trackingURLs[TrackingEvent.closeLinear.description],
+                       ["https://example.com/closeLinear", "https://example.com/close"])
+    }
+
+    func testMakeModels_urlUnderCloseAndCloseLinearIsRequestedOnce() throws {
+        let model = try makeLinearModel(trackingEvents: """
+            <Tracking event="close"><![CDATA[https://example.com/close]]></Tracking>
+            <Tracking event="closeLinear"><![CDATA[https://example.com/close]]></Tracking>
+            """)
+
+        XCTAssertEqual(model.trackingURLs[TrackingEvent.closeLinear.description], ["https://example.com/close"])
+    }
+
+    // The URLs of the InLine ad, then those of the Wrapper that led to it.
+    func testMakeModels_skipAndCloseLinearURLsOfInlineAdAndWrapper() throws {
+        MockServer.shared.reset()
+        defer { MockServer.shared.reset() }
+
+        mockResponses([
+            "example.com/inline.xml": Self.vast(ads: [
+                Self.inlineAd(id: "1", creatives: [
+                    Self.linear(mimeType: "video/mp4", mediaURL: "https://example.com/video.mp4", trackingEvents: """
+                        <Tracking event="skip"><![CDATA[https://example.com/skip/inline]]></Tracking>
+                        <Tracking event="closeLinear"><![CDATA[https://example.com/closeLinear/inline]]></Tracking>
+                        """)
+                ])
+            ]),
+        ])
+
+        let wrapperXML = Self.vast(ads: [
+            Self.wrapperAd(vastAdTagURI: "https://example.com/inline.xml", trackingEvents: """
+                <Tracking event="skip"><![CDATA[https://example.com/skip/wrapper]]></Tracking>
+                <Tracking event="closeLinear"><![CDATA[https://example.com/closeLinear/wrapper]]></Tracking>
+                """)
+        ])
+
+        let model = try XCTUnwrap(makeModels(fromVAST: wrapperXML).get().first)
+
+        XCTAssertEqual(model.trackingURLs[TrackingEvent.skip.description],
+                       ["https://example.com/skip/inline", "https://example.com/skip/wrapper"])
+        XCTAssertEqual(model.trackingURLs[TrackingEvent.closeLinear.description],
+                       ["https://example.com/closeLinear/inline", "https://example.com/closeLinear/wrapper"])
+    }
+
+    // VAST 4.3, section 3.13: the close of an end card is reported as the close of the Linear creative.
+    func testMakeModels_endCardHasCloseLinearURLsOfTheLinearCreative() throws {
+        let models = try makeModels(fromVAST: Self.vast(ads: [
+            Self.inlineAd(id: "1", creatives: [
+                Self.linear(mimeType: "video/mp4", mediaURL: "https://example.com/video.mp4", trackingEvents: """
+                    <Tracking event="closeLinear"><![CDATA[https://example.com/closeLinear]]></Tracking>
+                    """),
+                Self.companion(imageURL: "https://example.com/companion.png"),
+            ])
+        ])).get()
+
+        XCTAssertEqual(models.count, 2)
+        XCTAssertEqual(models.last?.isCompanionAd, true)
+        XCTAssertEqual(models.last?.trackingURLs[TrackingEvent.closeLinear.description], ["https://example.com/closeLinear"])
     }
 
     func testMakeModels_vast2CloseURL() throws {

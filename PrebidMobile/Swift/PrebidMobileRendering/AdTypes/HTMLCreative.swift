@@ -350,6 +350,11 @@ class HTMLCreative: AbstractCreativeImpl, WebViewDelegate {
 
         // EndCard
         if creativeModel.isCompanionAd {
+            // The close of an end card is the close of the Linear creative (VAST 4.3, section 3.13).
+            if adConfiguration?.presentAsInterstitial ?? false {
+                eventManager.trackEvent(.closeLinear)
+            }
+
             // Dismiss parent VideoCreative
             if let dismissParent = transaction?.getFirstCreative()?.dismissInterstitialModalState {
                 dismissParent()

@@ -43,13 +43,14 @@ enum VastTimeOffset: Equatable {
         }
     }
 
-    // The offset in seconds from the start of a creative that lasts `duration` seconds.
-    func seconds(inDuration duration: TimeInterval) -> TimeInterval {
+    // The offset in seconds from the start of a creative that lasts `duration` seconds. Nil for a percentage
+    // when the duration is not known (0 or less): VAST 4.3, section 3.14.3, lets the player ignore the event.
+    func seconds(inDuration duration: TimeInterval) -> TimeInterval? {
         switch self {
         case .seconds(let seconds):
             return seconds
         case .percentage(let percentage):
-            return duration * percentage / 100
+            return duration > 0 ? duration * percentage / 100 : nil
         }
     }
 }

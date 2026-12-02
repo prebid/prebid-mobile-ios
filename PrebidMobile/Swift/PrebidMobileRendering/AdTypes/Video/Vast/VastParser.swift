@@ -395,8 +395,9 @@ class VastParser: NSObject, XMLParserDelegate {
             creativeAttributes = nil
 
         case "Linear":
-            if let linearCreative = creative as? VastCreativeLinear, let linearSkipOffset {
-                linearCreative.skipOffset = NSNumber(value: linearSkipOffset.seconds(inDuration: linearCreative.duration))
+            if let linearCreative = creative as? VastCreativeLinear,
+               let skipOffset = linearSkipOffset?.seconds(inDuration: linearCreative.duration) {
+                linearCreative.skipOffset = NSNumber(value: skipOffset)
             }
             linearSkipOffset = nil
 

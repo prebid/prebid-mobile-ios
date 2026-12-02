@@ -84,6 +84,11 @@ class CreativeModelCollectionMakerVAST: NSObject {
                 // display, the appropriate view controllers will prevent the "close" button and the learn more after the video has
                 // finished, it will instead display the endcard.
                 creativeModel.hasCompanionAd = true
+
+                // The close of an end card is the close of the Linear creative (VAST 4.3, section 3.13).
+                let closeLinearKey = TrackingEventDescription.getDescription(.closeLinear)
+                creativeModelCompanion.trackingURLs[closeLinearKey] = creativeModel.trackingURLs[closeLinearKey]
+
                 creatives.append(creativeModelCompanion)
             }
         }
@@ -129,15 +134,19 @@ class CreativeModelCollectionMakerVAST: NSObject {
 
         // The player reports a skip under a `TrackingEvent` key that is not the VAST event name.
         trackingURLs[TrackingEventDescription.getDescription(.skip)] = vastTrackingURLs["skip"]
-        // VAST 3.0 and later report the close of a Linear creative as `closeLinear`. VAST 2.0 had only
-        // `close`, which is the key of `.closeLinear`, so it is kept for an ad without `closeLinear`.
-        if let closeLinearURLs = vastTrackingURLs["closeLinear"], !closeLinearURLs.isEmpty {
-            trackingURLs[TrackingEventDescription.getDescription(.closeLinear)] = closeLinearURLs
-        }
+        // VAST 3.0 and later report the close of a Linear creative as `closeLinear`. VAST 2.0 had only `close`,
+        // which is the key of `.closeLinear`, and VAST 3.0 still lists it for Linear creatives, so a VAST 3.0 ad
+        // may have both. Both are requested, a URL listed under both once.
+        let closeLinearURLs = vastTrackingURLs["closeLinear"] ?? []
+        let closeURLs = (vastTrackingURLs["close"] ?? []).filter { !closeLinearURLs.contains($0) }
+        trackingURLs[TrackingEventDescription.getDescription(.closeLinear)] = closeLinearURLs + closeURLs
 
-        // Ordered by offset; URLs with the same offset keep the order of the VAST document.
+        // Ordered by offset; URLs with the same offset keep the order of the VAST document. A percentage of an
+        // unknown duration has no offset, and its URL is left out.
         creativeModel.progressTrackingURLs = creative.vastTrackingEvents.progressTrackingURLs
-            .map { (offset: $0.offset.seconds(inDuration: creative.duration), url: $0.url) }
+            .compactMap { trackingURL in
+                trackingURL.offset.seconds(inDuration: creative.duration).map { (offset: $0, url: trackingURL.url) }
+            }
             .enumerated()
             .sorted { ($0.element.offset, $0.offset) < ($1.element.offset, $1.offset) }
             .map(\.element)

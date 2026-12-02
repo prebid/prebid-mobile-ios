@@ -54,6 +54,12 @@ class VastTimeOffsetTests: XCTestCase {
         XCTAssertEqual(VastTimeOffset.percentage(100).seconds(inDuration: 30), 30)
     }
 
+    // VAST 4.3, section 3.14.3: a percentage of an unknown duration may be ignored. It was 0 s.
+    func testPercentageOfUnknownDuration() {
+        XCTAssertNil(VastTimeOffset.percentage(25).seconds(inDuration: 0))
+        XCTAssertEqual(VastTimeOffset.seconds(5).seconds(inDuration: 0), 5)
+    }
+
     // MARK: - skipoffset
 
     func testSkipOffsetTime() throws {
@@ -70,6 +76,8 @@ class VastTimeOffsetTests: XCTestCase {
     func testNoOrInvalidSkipOffset() throws {
         XCTAssertNil(try parseLinear(skipOffset: nil, duration: "00:00:20").skipOffset)
         XCTAssertNil(try parseLinear(skipOffset: "abc%", duration: "00:00:20").skipOffset)
+        // A percentage of an unknown duration made the ad skippable at once.
+        XCTAssertNil(try parseLinear(skipOffset: "25%", duration: "00:00:00").skipOffset)
     }
 
     // MARK: - progress offsets
