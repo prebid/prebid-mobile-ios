@@ -240,6 +240,10 @@ public class RewardedAdUnit: NSObject, BaseInterstitialAdUnitProtocol {
         delegate?.rewardedAdWillPresentAd?(self)
     }
     
+    func callDelegate_didDisplayAd() {
+        delegate?.rewardedAdDidDisplayAd?(self)
+    }
+    
     func callDelegate_didDismissAd() {
         delegate?.rewardedAdDidDismissAd?(self)
     }

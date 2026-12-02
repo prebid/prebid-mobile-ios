@@ -23,6 +23,7 @@ protocol BaseInterstitialAdUnitProtocol: NSObjectProtocol {
     func callDelegate_didReceiveAd()
     func callDelegate_didFailToReceiveAd(with error: Error?)
     func callDelegate_willPresentAd()
+    func callDelegate_didDisplayAd()
     func callDelegate_didDismissAd()
     func callDelegate_willLeaveApplication()
     func callDelegate_didClickAd()

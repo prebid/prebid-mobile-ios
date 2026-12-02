@@ -228,7 +228,12 @@ class BaseInterstitialAdUnit:
         delegate?.callDelegate_willLeaveApplication()
     }
     
-    func interstitialControllerDidDisplay(_ interstitialController: PrebidMobileInterstitialControllerProtocol) {}
+    /// Called when the ad in the interstitial controller is on screen.
+    func interstitialControllerDidDisplay(_ interstitialController: PrebidMobileInterstitialControllerProtocol) {
+        assert(Thread.isMainThread, "Expected to only be called on the main thread")
+        delegate?.callDelegate_didDisplayAd()
+    }
+    
     func interstitialControllerDidComplete(_ interstitialController: PrebidMobileInterstitialControllerProtocol) {}
     func trackUserReward(_ interstitialController: PrebidMobileInterstitialControllerProtocol, _ reward: PrebidReward) {}
     

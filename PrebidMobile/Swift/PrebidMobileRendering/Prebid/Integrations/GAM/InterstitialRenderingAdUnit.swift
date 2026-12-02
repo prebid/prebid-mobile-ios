@@ -264,6 +264,10 @@ public class InterstitialRenderingAdUnit: NSObject, BaseInterstitialAdUnitProtoc
         delegate?.interstitialWillPresentAd?(self)
     }
     
+    func callDelegate_didDisplayAd() {
+        delegate?.interstitialDidDisplayAd?(self)
+    }
+    
     func callDelegate_didDismissAd() {
         delegate?.interstitialDidDismissAd?(self)
     }
