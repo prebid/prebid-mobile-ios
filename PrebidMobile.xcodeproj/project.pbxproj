@@ -185,6 +185,7 @@
 		5355ACA929C454070014F16E /* VAST_with_empty_companion.xml in Resources */ = {isa = PBXBuildFile; fileRef = 5355ACA829C454070014F16E /* VAST_with_empty_companion.xml */; };
 		5355ACAB29C454770014F16E /* CreativeModelCollectionMakerVASTTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5355ACAA29C454770014F16E /* CreativeModelCollectionMakerVASTTests.swift */; };
 		57EC0A5578F6BEF5972F5BB9 /* VastProgressTrackingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C219277A9755A73BB098316B /* VastProgressTrackingTests.swift */; };
+		5DDAEC07548436AFEF991404 /* VastCloseLinearTrackingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D73C30226C8F41F2B41B3D /* VastCloseLinearTrackingTests.swift */; };
 		EE119F26A6101D65B7560DC2 /* VastTimeOffsetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D7520AF60DAABE472BCF346 /* VastTimeOffsetTests.swift */; };
 		535ADE0B2D2E970200DB888F /* SDKConsoleLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9F0999C2C78CC8A007DB464 /* SDKConsoleLogger.swift */; };
 		535ADE102D2E987E00DB888F /* PluginEventDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 535ADE0F2D2E987E00DB888F /* PluginEventDelegate.swift */; };
@@ -916,6 +917,7 @@
 		5355ACA829C454070014F16E /* VAST_with_empty_companion.xml */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = VAST_with_empty_companion.xml; sourceTree = "<group>"; };
 		5355ACAA29C454770014F16E /* CreativeModelCollectionMakerVASTTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreativeModelCollectionMakerVASTTests.swift; sourceTree = "<group>"; };
 		C219277A9755A73BB098316B /* VastProgressTrackingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VastProgressTrackingTests.swift; sourceTree = "<group>"; };
+		D5D73C30226C8F41F2B41B3D /* VastCloseLinearTrackingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VastCloseLinearTrackingTests.swift; sourceTree = "<group>"; };
 		4D7520AF60DAABE472BCF346 /* VastTimeOffsetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VastTimeOffsetTests.swift; sourceTree = "<group>"; };
 		535ADE0F2D2E987E00DB888F /* PluginEventDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginEventDelegate.swift; sourceTree = "<group>"; };
 		535ADE112D2EA2F500DB888F /* PrebidLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrebidLogger.swift; sourceTree = "<group>"; };
@@ -2910,6 +2912,7 @@
 				925D5E7B2737F66000A8A2B5 /* PBMVASTFailToLoadTest.swift */,
 				5355ACAA29C454770014F16E /* CreativeModelCollectionMakerVASTTests.swift */,
 				C219277A9755A73BB098316B /* VastProgressTrackingTests.swift */,
+				D5D73C30226C8F41F2B41B3D /* VastCloseLinearTrackingTests.swift */,
 				4D7520AF60DAABE472BCF346 /* VastTimeOffsetTests.swift */,
 				E7ECD428DC0E255DDF370E55 /* VastRequesterTest.swift */,
 				5DF291384001B188BFD83C51 /* VastModelDump.swift */,
@@ -3496,6 +3499,7 @@
 				922AFD13273718B400732C53 /* PBMAdUnitConfigTest.swift in Sources */,
 				5355ACAB29C454770014F16E /* CreativeModelCollectionMakerVASTTests.swift in Sources */,
 				57EC0A5578F6BEF5972F5BB9 /* VastProgressTrackingTests.swift in Sources */,
+				5DDAEC07548436AFEF991404 /* VastCloseLinearTrackingTests.swift in Sources */,
 				EE119F26A6101D65B7560DC2 /* VastTimeOffsetTests.swift in Sources */,
 				922AFD47273729B700732C53 /* PBMHTMLCreativeTest_MRAIDResize.swift in Sources */,
 				925D5E142737E74D00A8A2B5 /* PBMBidResponseTransformerTest.swift in Sources */,

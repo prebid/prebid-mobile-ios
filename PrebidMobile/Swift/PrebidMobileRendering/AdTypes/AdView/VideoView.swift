@@ -815,11 +815,10 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         if playbackState != .finished {
             playbackState = .finished
 
-            // The whole creative played, so every `progress` offset within its duration was reached,
-            // also one that the last periodic time event came too early for.
-            if trackingEvent == .complete, let creativeModel = creative?.creativeModel {
-                creativeModel.eventTracker?.trackVastProgress(
-                    playedTime: creativeModel.displayDurationInSeconds?.doubleValue ?? 0)
+            // The video played to its end, or to the VAST duration when the media is longer. A `progress` offset
+            // within that time was reached, also one that the last periodic time event came too early for.
+            if trackingEvent == .complete {
+                creative?.creativeModel.eventTracker?.trackVastProgress(playedTime: TimeInterval(requiredVideoDuration()))
             }
 
             eventManager?.trackEvent(trackingEvent)

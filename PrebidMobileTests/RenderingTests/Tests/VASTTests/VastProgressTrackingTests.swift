@@ -74,16 +74,17 @@ class VastProgressTrackingTests: XCTestCase {
 
     // MARK: - VideoView
 
-    // The player's periodic time events report the played time, and the completion reports the
-    // whole creative as played: a `progress` offset at the very end is reached even when the last
-    // periodic time event came before it.
+    // The player's periodic time events report the played time, and the completion reports the time the video
+    // played: an offset at the end of the media is reached even when the last periodic time event came before it,
+    // and an offset past the end of a media file shorter than `<Duration>` is not.
     func testVideoViewRequestsProgressURLsAsPlaybackAdvancesAndOnComplete() throws {
+        // small.mp4 lasts 5.534 s.
         let (creativeModel, _) = makeModel(progressTrackingURLs: [
             (offset: 1, url: "https://example.com/progress/1"),
-            (offset: 3, url: "https://example.com/progress/3"),
-            (offset: 6, url: "https://example.com/progress/end"),
-        ], expectedRequestCount: 3)
-        creativeModel.displayDurationInSeconds = 6
+            (offset: 5.5, url: "https://example.com/progress/5.5"),
+            (offset: 20, url: "https://example.com/progress/20"),
+        ], expectedRequestCount: 2)
+        creativeModel.displayDurationInSeconds = 30
 
         let videoCreative = VideoCreative(creativeModel: creativeModel,
                                           transaction: UtilitiesForTesting.createEmptyTransaction(),
@@ -100,14 +101,12 @@ class VastProgressTrackingTests: XCTestCase {
         videoView.handlePeriodicTimeEvent()
         XCTAssertEqual(requestedURLs, ["https://example.com/progress/1"])
 
-        player.playedTime = CMTime(seconds: 5.9, preferredTimescale: 600)
+        player.playedTime = CMTime(seconds: 5.4, preferredTimescale: 600)
         videoView.handlePeriodicTimeEvent()
-        XCTAssertEqual(requestedURLs, ["https://example.com/progress/1", "https://example.com/progress/3"])
+        XCTAssertEqual(requestedURLs, ["https://example.com/progress/1"])
 
         videoView.handleDidPlayToEndTime()
-        XCTAssertEqual(requestedURLs, ["https://example.com/progress/1",
-                                       "https://example.com/progress/3",
-                                       "https://example.com/progress/end"])
+        XCTAssertEqual(requestedURLs, ["https://example.com/progress/1", "https://example.com/progress/5.5"])
     }
 
     // MARK: - Helpers
