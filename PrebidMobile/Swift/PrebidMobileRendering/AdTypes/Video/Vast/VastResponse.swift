@@ -22,7 +22,10 @@ class VastResponse: NSObject {
 
     var nextResponse: VastResponse?
     weak var parentResponse: VastResponse?
-    var noAdsResponseURI: String?
+    /// The Wrapper whose VASTAdTagURI returned this response; nil for the root response.
+    weak var parentWrapper: VastWrapperAd?
+    /// The `<VAST>`-level `<Error>` URIs. VAST 4.3 allows more than one.
+    var noAdsResponseURIs = [String]()
     // TODO: should be readonly
     var vastAbstractAds = [VastAbstractAd]()
     var version: String?

@@ -320,7 +320,7 @@ class VastParser: NSObject, XMLParserDelegate {
             if Array(elementPath.prefix(2)) == ["VAST", "Ad"] {
                 ad?.errorURIs.append(currentElementContent)
             } else if elementPath == ["VAST", "Error"] {
-                parsedResponse?.noAdsResponseURI = currentElementContent
+                parsedResponse?.noAdsResponseURIs.append(currentElementContent)
             }
 
         case "AdSystem":

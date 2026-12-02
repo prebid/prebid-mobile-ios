@@ -28,7 +28,7 @@ enum VastModelDump {
 
         var lines = [String]()
         lines.append("response.version=\(quoted(response.version))")
-        lines.append("response.noAdsResponseURI=\(quoted(response.noAdsResponseURI))")
+        lines.append("response.noAdsResponseURIs=\(list(response.noAdsResponseURIs))")
         lines.append("response.nextResponse=\(response.nextResponse == nil ? "nil" : "set")")
         lines.append("response.parentResponse=\(response.parentResponse == nil ? "nil" : "set")")
         lines.append("response.ads.count=\(response.vastAbstractAds.count)")
