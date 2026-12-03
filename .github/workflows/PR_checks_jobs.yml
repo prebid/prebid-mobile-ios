@@ -81,7 +81,7 @@ jobs:
         run: ./scripts/buildPrebidMobilePackage.sh
 
   verify-spm-demo:
-    name: Verify SPM Consumer Demo
+    name: Verify Demo Apps Against Candidate SPM Packages
     runs-on: macos-26
 
     steps:
@@ -89,7 +89,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Select Xcode
         uses: ./.github/actions/select-xcode
-      - name: Build consumer against candidate packages
+      - name: Build the demo apps against candidate packages
         run: ./scripts/verifySPM.sh
 
   build-development-apps:
@@ -104,7 +104,7 @@ jobs:
       - name: Cache Swift packages
         uses: ./.github/actions/cache-swift-packages
       - name: Compile apps and test targets
-        run: ./scripts/verifyDevelopmentApps.sh
+        run: ./scripts/verifyDevelopmentApps.sh --with-spm-demo
       - name: Test development support code
         run: ./scripts/testDevelopmentSupport.sh
 
@@ -162,8 +162,8 @@ jobs:
       - name: Run Unit Tests for Adapters
         run: ./scripts/testPrebidMobileAdapters.sh
 
-  run-swift-demo-ui-tests:
-    name: Run Smoke UI Tests - Swift Demo App
+  run-smoke-ui-tests:
+    name: Run Smoke UI Tests - Internal Test App
     needs: select
     if: ${{ needs.select.outputs.full == 'true' }}
     runs-on: macos-26
@@ -175,11 +175,14 @@ jobs:
         uses: ./.github/actions/select-xcode
       - name: Cache Swift packages
         uses: ./.github/actions/cache-swift-packages
-      - name: Run Smoke UI Tests - Swift Demo App
-        run: ./scripts/testPrebidDemo.sh -ui -l
+      - name: Run Smoke UI Tests - Internal Test App
+        run: ./scripts/testInternalTestApp.sh --smoke-ui
+      - name: Upload simulator diagnostics
+        if: ${{ failure() }}
+        uses: ./.github/actions/upload-simulator-diagnostics
 
-  run-swift-demo-integration-tests:
-    name: Run Integration Tests - Swift Demo App
+  run-gma-integration-tests:
+    name: Run GMA Integration Tests - Internal Test App
     needs: select
     if: ${{ needs.select.outputs.full == 'true' }}
     runs-on: macos-26
@@ -191,5 +194,8 @@ jobs:
         uses: ./.github/actions/select-xcode
       - name: Cache Swift packages
         uses: ./.github/actions/cache-swift-packages
-      - name: Run Integration Tests - Swift Demo App
-        run: ./scripts/testPrebidDemo.sh -l
+      - name: Run GMA Integration Tests - Internal Test App
+        run: ./scripts/testInternalTestApp.sh --gma
+      - name: Upload simulator diagnostics
+        if: ${{ failure() }}
+        uses: ./.github/actions/upload-simulator-diagnostics

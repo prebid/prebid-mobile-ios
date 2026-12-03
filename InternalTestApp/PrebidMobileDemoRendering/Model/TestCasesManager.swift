@@ -684,10 +684,26 @@ struct TestCaseManager {
                 bannerController.adSizes = [CGSize(width: 320, height: 50)]
                 bannerController.prebidConfigId = "prebid-demo-display-banner-320-50-custom-ad-view-renderer"
                 adapterVC.setup(adapter: bannerController)
-                        
+
                 setupCustomParams(for: bannerController.prebidConfigId)
             }),
-            
+
+            TestCase(title: "Banner 320x50 (In-App, Extended ID Provider)",
+                     tags: [.banner, .inapp, .server],
+                     exampleVCStoryboardID: "AdapterViewController",
+                     configurationClosure: { vc in
+                guard let adapterVC = vc as? AdapterViewController else {
+                    return
+                }
+
+                let bannerController = ExtendedIdProviderBannerController(rootController: adapterVC)
+                bannerController.adSizes = [CGSize(width: 320, height: 50)]
+                bannerController.prebidConfigId = "prebid-ita-banner-320-50"
+                adapterVC.setup(adapter: bannerController)
+
+                setupCustomParams(for: bannerController.prebidConfigId)
+            }),
+
             TestCase(title: "Banner 320x50 Server-Side Creative Factory Timeout (In-App)",
                      tags: [.banner, .inapp, .server],
                      exampleVCStoryboardID: "AdapterViewController",
@@ -2932,10 +2948,28 @@ struct TestCaseManager {
                 admobBannerController.additionalAdSizes = [CGSize(width: 728, height: 90)]
                 admobBannerController.gadAdSizeType = .adaptiveAnchored
                 adapterVC.setup(adapter: admobBannerController)
-                        
+
                 setupCustomParams(for: admobBannerController.prebidConfigId)
             }),
-            
+
+            TestCase(title: "Video Outstream (AdMob) [OK, OXB Adapter]",
+                     tags: [.video, .admob, .server],
+                     exampleVCStoryboardID: "AdapterViewController",
+                     configurationClosure: { vc in
+                guard let adapterVC = vc as? AdapterViewController else {
+                    return
+                }
+
+                let admobBannerController = PrebidAdMobBannerViewController(rootController: adapterVC)
+                admobBannerController.prebidConfigId = "prebid-ita-video-outstream"
+                admobBannerController.adMobAdUnitId = "ca-app-pub-5922967660082475/9483570409"
+                admobBannerController.adUnitSize = CGSize(width: 300, height: 250)
+                admobBannerController.adFormats = [.video]
+                adapterVC.setup(adapter: admobBannerController)
+
+                setupCustomParams(for: admobBannerController.prebidConfigId)
+            }),
+
             // MARK: ---- Multiformat Banner (AdMob) ----
             
             TestCase(title: "Multiformat Banner 300x250 (AdMob)",
