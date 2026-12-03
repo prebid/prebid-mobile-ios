@@ -153,6 +153,30 @@ class VastResponseFlattenTest: XCTestCase {
         XCTAssertEqual(inlineAd.verificationParameters.verificationResources.count, 1)
     }
 
+    func testVerificationRepeatedInAnInlineOnlyResponseIsSkipped() throws {
+        let inlineAd = VastInlineAd()
+        inlineAd.verificationParameters.verificationResources = [
+            makeResource(vendor: "first"),
+            makeResource(vendor: "first"),
+            makeResource(vendor: "second")
+        ]
+
+        _ = try makeResponse(ads: [inlineAd]).flattenResponse()
+
+        XCTAssertEqual(inlineAd.verificationParameters.verificationResources.map(\.vendorKey), ["first", "second"])
+    }
+
+    func testVerificationRepeatedInAnInlineAdBehindAWrapperWithoutVerificationsIsSkipped() throws {
+        let inlineAd = VastInlineAd()
+        inlineAd.verificationParameters.verificationResources = [makeResource(vendor: "vendor"), makeResource(vendor: "vendor")]
+
+        let wrapper = makeWrapper(resolvingTo: makeResponse(ads: [inlineAd]))
+
+        _ = try makeResponse(ads: [wrapper]).flattenResponse()
+
+        XCTAssertEqual(inlineAd.verificationParameters.verificationResources.count, 1)
+    }
+
     func testVerificationsWithDifferentParametersAreKept() throws {
         let inlineAd = VastInlineAd()
         inlineAd.verificationParameters.verificationResources = [makeResource(vendor: "vendor", params: "p=1")]
