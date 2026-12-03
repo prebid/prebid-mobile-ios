@@ -108,6 +108,106 @@ class PBMOpenMeasurementWrapperTest: XCTestCase {
         XCTAssertNotNil(measurement.initializeNativeVideoSession(UIView(), verificationParameters:verificationParams))
     }
     
+    func testInitNativeVideoSessionWithResourceWithoutParameters() {
+        let measurement = OpenMeasurementWrapper()
+
+        let mockLibraryManager = MockPrebidJSLibraryManager()
+        mockLibraryManager.omsdkScript = "{}"
+        measurement.libraryManager = mockLibraryManager
+
+        // VerificationParameters is optional in VAST
+        let resource = VideoVerificationResource()
+        resource.url = "https://example.com/omid.js"
+        resource.vendorKey = "vendor"
+
+        let verificationParams = VideoVerificationParameters()
+        verificationParams.verificationResources.append(resource)
+
+        XCTAssertNotNil(measurement.initializeNativeVideoSession(UIView(), verificationParameters: verificationParams))
+    }
+
+    private let droppedParametersWarning = "OM verification parameters are not passed because the Verification has no vendor"
+
+    // Creates a video session for the verifications of an ad and returns it with what was logged meanwhile.
+    private func videoSession(for verificationParams: VideoVerificationParameters?) -> (session: OMSession?, log: String) {
+        let measurement = OpenMeasurementWrapper()
+
+        let mockLibraryManager = MockPrebidJSLibraryManager()
+        mockLibraryManager.omsdkScript = "{}"
+        measurement.libraryManager = mockLibraryManager
+
+        return withExtendedLifetime(LogToFileLock()) {
+            let session = measurement.initializeNativeVideoSession(UIView(), verificationParameters: verificationParams)
+
+            return (session, Log.getLogFileAsString() ?? "")
+        }
+    }
+
+    // The same for one verification resource, whose session must be created.
+    private func logOfVideoSession(vendorKey: String?, params: String?, file: StaticString = #filePath, line: UInt = #line) -> String {
+        let resource = VideoVerificationResource()
+        resource.url = "https://example.com/omid.js"
+        resource.vendorKey = vendorKey
+        resource.params = params
+
+        let verificationParams = VideoVerificationParameters()
+        verificationParams.verificationResources.append(resource)
+
+        let (session, log) = videoSession(for: verificationParams)
+        XCTAssertNotNil(session, file: file, line: line)
+
+        return log
+    }
+
+    // OM SDK takes parameters only together with a vendor, so the script is loaded without them. The tag is broken: say so.
+    func testResourceWithParametersButNoVendorIsLoadedWithAWarning() {
+        for vendorKey in [nil, ""] as [String?] {
+            let log = logOfVideoSession(vendorKey: vendorKey, params: "p=1")
+
+            XCTAssertTrue(log.contains(droppedParametersWarning), "vendorKey: \(String(describing: vendorKey)), log: \(log)")
+            XCTAssertTrue(log.contains("https://example.com/omid.js"), "The warning names the script. Log: \(log)")
+        }
+    }
+
+    func testResourceWithoutParametersIsLoadedWithoutAWarning() {
+        for params in [nil, ""] as [String?] {
+            let log = logOfVideoSession(vendorKey: "vendor", params: params)
+
+            XCTAssertFalse(log.contains(droppedParametersWarning), "params: \(String(describing: params)), log: \(log)")
+        }
+    }
+
+    private let noScriptsMessage = "The video ad has no verification scripts"
+    private let rejectedScriptsWarning = "None of the video ad's verification scripts can be loaded"
+
+    // An ad without verifications is not measured, and there is nothing to warn about.
+    func testVideoAdWithoutVerificationsLogsNoWarning() {
+        for verificationParams in [nil, VideoVerificationParameters()] {
+            let (session, log) = videoSession(for: verificationParams)
+
+            XCTAssertNil(session)
+            XCTAssertFalse(log.contains(rejectedScriptsWarning), "Log: \(log)")
+        }
+    }
+
+    // An ad whose verifications are all rejected is not measured either, but its tag is broken.
+    func testVideoAdWithOnlyRejectedVerificationsLogsAWarning() {
+        let withoutURL = VideoVerificationResource()
+        withoutURL.vendorKey = "vendor"
+
+        let withInvalidURL = VideoVerificationResource()
+        withInvalidURL.url = ""
+
+        let verificationParams = VideoVerificationParameters()
+        verificationParams.verificationResources = [withoutURL, withInvalidURL]
+
+        let (session, log) = videoSession(for: verificationParams)
+
+        XCTAssertNil(session)
+        XCTAssertTrue(log.contains(rejectedScriptsWarning), "Log: \(log)")
+        XCTAssertFalse(log.contains(noScriptsMessage), "Log: \(log)")
+    }
+
     func testInitNativeVideoSessionHappyPath() {
         let measurement = OpenMeasurementWrapper()
         

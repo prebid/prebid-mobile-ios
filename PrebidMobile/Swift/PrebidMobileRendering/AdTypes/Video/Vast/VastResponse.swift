@@ -46,6 +46,9 @@ class VastResponse: NSObject {
 
         for ad in vastAbstractAds {
             if let inlineAd = ad as? VastInlineAd {
+                // An inline ad can list the same script twice, with or without wrappers above it.
+                let resources = inlineAd.verificationParameters.verificationResources
+                inlineAd.verificationParameters.verificationResources = Self.uniqueVerifications(resources)
                 inlineAdAccumulator.append(inlineAd)
             } else if let wrapper = ad as? VastWrapperAd {
                 // If this is a wrapper then we should have a nextResponse child
@@ -59,6 +62,7 @@ class VastResponse: NSObject {
 
                     // Copy our tracking info onto the inline ads
                     unwrappedVastResponse.copyTracking(fromWrapper: wrapper, toInlineAds: inlineAdsFromWrapper)
+                    unwrappedVastResponse.copyVerifications(fromWrapper: wrapper, toInlineAds: inlineAdsFromWrapper)
                     inlineAdAccumulator.append(contentsOf: inlineAdsFromWrapper)
                 } catch {
                     // The ObjC left the nested error in its out-param and went on with the remaining ads;
@@ -89,6 +93,46 @@ class VastResponse: NSObject {
         let error = PBMError.error(message: message, type: type)
         Log.error("\(error)")
         return error
+    }
+
+    // Puts the verifications of the wrapper before those of its inline ads, so the list runs
+    // from the root wrapper down to the inline ad, as on Android.
+    // The same script is often repeated along the chain; running it twice would double count.
+    private func copyVerifications(fromWrapper wrapper: VastWrapperAd, toInlineAds inlineAds: [VastAbstractAd]) {
+        let wrapperResources = wrapper.verificationParameters.verificationResources
+        guard !wrapperResources.isEmpty else {
+            return
+        }
+
+        for case let inlineAd as VastInlineAd in inlineAds {
+            let chain = wrapperResources + inlineAd.verificationParameters.verificationResources
+            inlineAd.verificationParameters.verificationResources = Self.uniqueVerifications(chain)
+        }
+    }
+
+    // Keeps the first of each script, in order.
+    private static func uniqueVerifications(_ resources: [VideoVerificationResource]) -> [VideoVerificationResource] {
+        var seen = Set<VerificationKey>()
+        return resources.filter { seen.insert(VerificationKey($0)).inserted }
+    }
+
+    // Matches what OM SDK gets: without a vendor or parameters, the script is loaded by its URL only.
+    private struct VerificationKey: Hashable {
+        let url: String?
+        let vendorKey: String?
+        let params: String?
+
+        init(_ resource: VideoVerificationResource) {
+            url = resource.url
+
+            if let vendorKey = resource.vendorKey, !vendorKey.isEmpty, let params = resource.params, !params.isEmpty {
+                self.vendorKey = vendorKey
+                self.params = params
+            } else {
+                vendorKey = nil
+                params = nil
+            }
+        }
     }
 
     private func copyTracking(fromWrapper wrapper: VastWrapperAd, toInlineAds inlineAds: [VastAbstractAd]) {
