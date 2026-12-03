@@ -54,6 +54,7 @@ class PrebidMAXInterstitialController: NSObject, AdaptedController, PrebidConfig
     var skipButtonArea: Double?
     var skipButtonPosition: Position?
     var skipDelay: Double?
+    var isVideoProgressIndicatorVisible: Bool?
     
     // MARK: - AdaptedController
     
@@ -111,6 +112,10 @@ class PrebidMAXInterstitialController: NSObject, AdaptedController, PrebidConfig
         
         if let skipDelay = skipDelay {
             adUnit?.skipDelay = skipDelay
+        }
+        
+        if let isVideoProgressIndicatorVisible {
+            adUnit?.isVideoProgressIndicatorVisible = isVideoProgressIndicatorVisible
         }
         
         if let adFormats = adFormats {

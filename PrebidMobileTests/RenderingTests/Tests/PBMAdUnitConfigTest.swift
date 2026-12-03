@@ -33,6 +33,7 @@ class PBMAdUnitConfigTest: XCTestCase {
         controls.skipButtonPosition = .topRight
         controls.skipDelay = 7
         controls.isAutoCloseOnCompletionEnabled = false
+        controls.isVideoProgressIndicatorVisibleOverride = true
         let serverValues = ORTBAdConfiguration()
         serverValues.maxVideoDuration = 15
         controls.initialize(with: serverValues)
@@ -51,6 +52,7 @@ class PBMAdUnitConfigTest: XCTestCase {
         XCTAssertEqual(clonedControls?.skipButtonPosition, .topRight)
         XCTAssertEqual(clonedControls?.skipDelay, 7)
         XCTAssertEqual(clonedControls?.isAutoCloseOnCompletionEnabled, false)
+        XCTAssertEqual(clonedControls?.isVideoProgressIndicatorVisibleOverride, true)
         XCTAssertEqual(clonedControls?.maxVideoDuration, 15)
         XCTAssertEqual(clone?.adConfiguration.supportSKOverlay, true)
 

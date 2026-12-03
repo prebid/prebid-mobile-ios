@@ -637,6 +637,145 @@ class PBMVideoViewTest: XCTestCase, CreativeResolutionDelegate, CreativeViewDele
         
         XCTAssertEqual(result, expectedDuration)
     }
+
+    func testProgressIndicatorHiddenByDefaultForInterstitialVideo() {
+        let adConfiguration = AdConfiguration()
+        adConfiguration.isInterstitialAd = true
+
+        let model = CreativeModel(adConfiguration: adConfiguration)
+        videoCreative = VideoCreative(
+            creativeModel: model,
+            transaction: UtilitiesForTesting.createEmptyTransaction(),
+            videoData: Data()
+        )
+
+        videoCreative.videoView.updateProgressBar()
+
+        XCTAssertNil(videoCreative.videoView.progressBar)
+    }
+
+    func testProgressIndicatorCanBeShownForInterstitialVideo() {
+        let adConfiguration = AdConfiguration()
+        adConfiguration.isInterstitialAd = true
+        adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = true
+
+        let model = CreativeModel(adConfiguration: adConfiguration)
+        videoCreative = VideoCreative(
+            creativeModel: model,
+            transaction: UtilitiesForTesting.createEmptyTransaction(),
+            videoData: Data()
+        )
+
+        videoCreative.videoView.updateProgressBar()
+
+        XCTAssertNotNil(videoCreative.videoView.progressBar)
+    }
+
+    func testProgressIndicatorUpdatesForInterstitialVideoWhenExplicitlyShown() throws {
+        let adConfiguration = AdConfiguration()
+        adConfiguration.isInterstitialAd = true
+        adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = true
+
+        let model = CreativeModel(adConfiguration: adConfiguration)
+        videoCreative = VideoCreative(
+            creativeModel: model,
+            transaction: UtilitiesForTesting.createEmptyTransaction(),
+            videoData: Data()
+        )
+
+        let videoView = videoCreative.videoView!
+        let videoURL = try XCTUnwrap(
+            Bundle(for: Self.self).url(forResource: "small", withExtension: "mp4")
+        )
+        videoView.avPlayer = AVPlayer(url: videoURL)
+        defer { videoView.avPlayer = nil }
+        videoView.progressBarDuration = 10
+        videoView.updateProgressBar()
+        videoView.progressBar?.value = -1
+
+        videoView.initTimeObserver()
+        let remainingTime = videoView.handlePeriodicTimeEvent()
+
+        XCTAssertEqual(videoView.progressBar?.duration, 10)
+        XCTAssertEqual(remainingTime, 10)
+        XCTAssertEqual(videoView.progressBar?.value, remainingTime)
+    }
+
+    // Playback usually ends with about 0 s left on the countdown. It must not stay on screen next to
+    // the Watch Again button, and it comes back when the video is replayed.
+    func testProgressIndicatorIsHiddenWhenAnInterstitialVideoEndsAndShownOnReplay() throws {
+        let adConfiguration = AdConfiguration()
+        adConfiguration.isInterstitialAd = true
+        adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = true
+        adConfiguration.videoControlsConfig.isAutoCloseOnCompletionEnabled = false
+
+        let model = CreativeModel(adConfiguration: adConfiguration)
+        videoCreative = VideoCreative(
+            creativeModel: model,
+            transaction: UtilitiesForTesting.createEmptyTransaction(),
+            videoData: Data()
+        )
+
+        let videoView = videoCreative.videoView!
+        videoView.updateProgressBar()
+        let progressBar = try XCTUnwrap(videoView.progressBar)
+        XCTAssertFalse(progressBar.isHidden)
+
+        videoView.handleDidPlayToEndTime()
+        XCTAssertTrue(progressBar.isHidden, "The countdown is hidden when the video ends")
+
+        videoView.btnWatchAgainClick()
+        XCTAssertFalse(progressBar.isHidden, "Replaying the video shows the countdown again")
+    }
+
+    func testProgressIndicatorShownByDefaultForRewardedVideo() {
+        let adConfiguration = AdConfiguration()
+        adConfiguration.isRewarded = true
+
+        let model = CreativeModel(adConfiguration: adConfiguration)
+        videoCreative = VideoCreative(
+            creativeModel: model,
+            transaction: UtilitiesForTesting.createEmptyTransaction(),
+            videoData: Data()
+        )
+
+        videoCreative.videoView.updateProgressBar()
+
+        XCTAssertNotNil(videoCreative.videoView.progressBar)
+    }
+
+    func testProgressIndicatorCanBeHiddenForRewardedVideo() {
+        let adConfiguration = AdConfiguration()
+        adConfiguration.isRewarded = true
+
+        let model = CreativeModel(adConfiguration: adConfiguration)
+        videoCreative = VideoCreative(
+            creativeModel: model,
+            transaction: UtilitiesForTesting.createEmptyTransaction(),
+            videoData: Data()
+        )
+
+        videoCreative.videoView.updateProgressBar()
+        XCTAssertNotNil(videoCreative.videoView.progressBar)
+
+        adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = false
+        videoCreative.videoView.updateProgressBar()
+
+        XCTAssertNil(videoCreative.videoView.progressBar)
+    }
+
+    func testProgressIndicatorHiddenForOutstreamVideo() {
+        let model = CreativeModel(adConfiguration: AdConfiguration())
+        videoCreative = VideoCreative(
+            creativeModel: model,
+            transaction: UtilitiesForTesting.createEmptyTransaction(),
+            videoData: Data()
+        )
+
+        videoCreative.videoView.updateProgressBar()
+
+        XCTAssertNil(videoCreative.videoView.progressBar)
+    }
     
     func testCalculateProgressBarDuration_whenPlaybackEventIsStart() {
         let postRewardTime: NSNumber = 5

@@ -49,6 +49,7 @@ class PrebidInterstitialController:
     var skipButtonArea: Double?
     var skipButtonPosition: Position?
     var skipDelay: Double?
+    var isVideoProgressIndicatorVisible: Bool?
     
     // SKAdNetwork
     var supportSKOverlay = false
@@ -107,6 +108,10 @@ class PrebidInterstitialController:
         
         if let skipDelay = skipDelay {
             interstitialController?.skipDelay = skipDelay
+        }
+        
+        if let isVideoProgressIndicatorVisible {
+            interstitialController?.isVideoProgressIndicatorVisible = isVideoProgressIndicatorVisible
         }
         
         if let adFormats = adFormats {

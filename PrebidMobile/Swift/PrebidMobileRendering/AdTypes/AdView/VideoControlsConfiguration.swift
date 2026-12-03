@@ -98,6 +98,12 @@ public class VideoControlsConfiguration: NSObject, NSCopying {
     /// use the `rwdd.close.action` configuration instead.
     /// Obtained from `ext.prebid.passthrough[].adConfiguration.isautocloseoncompletionenabled` or set by the user.
     public var isAutoCloseOnCompletionEnabled = true
+
+    /// Whether full-screen video shows the remaining-time countdown, when the app or the bid response set it.
+    /// `nil` leaves the ad type's default; `AdConfiguration.isVideoProgressIndicatorVisible` resolves it.
+    /// Obtained from `ext.prebid.passthrough[].adConfiguration.isvideoprogressindicatorvisible` or set through
+    /// the ad unit's `isVideoProgressIndicatorVisible`.
+    var isVideoProgressIndicatorVisibleOverride: Bool?
     
     /// Use to initialize video controls with server values.
     public func initialize(with ortbAdConfiguration: ORTBAdConfiguration?) {
@@ -139,6 +145,10 @@ public class VideoControlsConfiguration: NSObject, NSCopying {
         if let ortbIsAutoCloseOnCompletionEnabled = ortbAdConfiguration.isAutoCloseOnCompletionEnabled {
             isAutoCloseOnCompletionEnabled = ortbIsAutoCloseOnCompletionEnabled.boolValue
         }
+
+        if let ortbIsVideoProgressIndicatorVisible = ortbAdConfiguration.isVideoProgressIndicatorVisible {
+            isVideoProgressIndicatorVisibleOverride = ortbIsVideoProgressIndicatorVisible.boolValue
+        }
     }
     
     // MARK: - NSCopying
@@ -155,6 +165,7 @@ public class VideoControlsConfiguration: NSObject, NSCopying {
         clone.skipDelay = skipDelay
         clone.isSoundButtonVisible = isSoundButtonVisible
         clone.isAutoCloseOnCompletionEnabled = isAutoCloseOnCompletionEnabled
+        clone.isVideoProgressIndicatorVisibleOverride = isVideoProgressIndicatorVisibleOverride
 
         return clone
     }

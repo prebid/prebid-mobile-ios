@@ -26,6 +26,9 @@ class PrebidMAXRewardedController: NSObject, AdaptedController, PrebidConfigurab
     
     var maxAdUnitId = ""
     
+    // Custom video configuration
+    var isVideoProgressIndicatorVisible: Bool?
+    
     private var adUnit: MediationRewardedAdUnit?
     private var mediationDelegate: MAXMediationRewardedUtils?
     private var sampleCustomRenderer: SampleRenderer?
@@ -76,6 +79,10 @@ class PrebidMAXRewardedController: NSObject, AdaptedController, PrebidConfigurab
         
         mediationDelegate = MAXMediationRewardedUtils(rewardedAd: rewarded!)
         adUnit = MediationRewardedAdUnit(configId: prebidConfigId, mediationDelegate: mediationDelegate!)
+        
+        if let isVideoProgressIndicatorVisible {
+            adUnit?.isVideoProgressIndicatorVisible = isVideoProgressIndicatorVisible
+        }
         
         if let storedAuctionResponse = storedAuctionResponse {
             Prebid.shared.storedAuctionResponse = storedAuctionResponse
