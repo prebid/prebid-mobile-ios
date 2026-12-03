@@ -25,6 +25,7 @@ protocol AdLoadFlowControllerDelegate: NSObjectProtocol {
     func adLoadFlowControllerWillSendBidRequest(_ adLoadFlowController: AdLoadFlowController)
     func adLoadFlowControllerWillRequestPrimaryAd(_ adLoadFlowController: AdLoadFlowController)
 
-    // Hook to pause the flow between 'loading' states
+    // Hook to refuse an auto-refresh tick. A load that has already started is never gated:
+    // it runs to completion so the app always gets a callback for it.
     func adLoadFlowControllerShouldContinue(_ adLoadFlowController: AdLoadFlowController) -> Bool
 }
