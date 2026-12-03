@@ -46,6 +46,9 @@ class VastResponse: NSObject {
 
         for ad in vastAbstractAds {
             if let inlineAd = ad as? VastInlineAd {
+                // An inline ad can list the same script twice, with or without wrappers above it.
+                let resources = inlineAd.verificationParameters.verificationResources
+                inlineAd.verificationParameters.verificationResources = Self.uniqueVerifications(resources)
                 inlineAdAccumulator.append(inlineAd)
             } else if let wrapper = ad as? VastWrapperAd {
                 // If this is a wrapper then we should have a nextResponse child
@@ -102,12 +105,15 @@ class VastResponse: NSObject {
         }
 
         for case let inlineAd as VastInlineAd in inlineAds {
-            var seen = Set<VerificationKey>()
             let chain = wrapperResources + inlineAd.verificationParameters.verificationResources
-            inlineAd.verificationParameters.verificationResources = chain.filter {
-                seen.insert(VerificationKey($0)).inserted
-            }
+            inlineAd.verificationParameters.verificationResources = Self.uniqueVerifications(chain)
         }
+    }
+
+    // Keeps the first of each script, in order.
+    private static func uniqueVerifications(_ resources: [VideoVerificationResource]) -> [VideoVerificationResource] {
+        var seen = Set<VerificationKey>()
+        return resources.filter { seen.insert(VerificationKey($0)).inserted }
     }
 
     // Matches what OM SDK gets: without a vendor or parameters, the script is loaded by its URL only.
