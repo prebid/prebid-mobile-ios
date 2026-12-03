@@ -133,6 +133,9 @@ class PBMBaseInterstitialAdUnit_DelegationTest: XCTestCase {
         func interstitialWillPresentAd(_ interstitial: InterstitialRenderingAdUnit) {
             report(selectorName: "interstitialWillPresentAd:", args: [interstitial])
         }
+        func interstitialDidDisplayAd(_ interstitial: InterstitialRenderingAdUnit) {
+            report(selectorName: "interstitialDidDisplayAd:", args: [interstitial])
+        }
         func interstitialDidDismissAd(_ interstitial: InterstitialRenderingAdUnit) {
             report(selectorName: "interstitialDidDismissAd:", args: [interstitial])
         }
@@ -153,6 +156,9 @@ class PBMBaseInterstitialAdUnit_DelegationTest: XCTestCase {
         }
         func rewardedAdWillPresentAd(_ rewardedAd: RewardedAdUnit) {
             report(selectorName: "rewardedAdWillPresentAd:", args: [rewardedAd])
+        }
+        func rewardedAdDidDisplayAd(_ rewardedAd: RewardedAdUnit) {
+            report(selectorName: "rewardedAdDidDisplayAd:", args: [rewardedAd])
         }
         func rewardedAdDidDismissAd(_ rewardedAd: RewardedAdUnit) {
             report(selectorName: "rewardedAdDidDismissAd:", args: [rewardedAd])
@@ -240,6 +246,9 @@ class PBMBaseInterstitialAdUnit_DelegationTest: XCTestCase {
         }
         testCall("\(prefix)WillPresentAd:", args: [baseAdUnit]) {
             baseAdUnit.callDelegate_willPresentAd()
+        }
+        testCall("\(prefix)DidDisplayAd:", args: [baseAdUnit]) {
+            baseAdUnit.callDelegate_didDisplayAd()
         }
         testCall("\(prefix)DidDismissAd:", args: [baseAdUnit]) {
             baseAdUnit.callDelegate_didDismissAd()

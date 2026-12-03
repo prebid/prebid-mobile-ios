@@ -285,6 +285,23 @@ class BaseInterstitialAdUnitTest: XCTestCase {
         XCTAssertEqual(secondAdShows, 1, "show(from:) after a close must show the next ad")
     }
 
+    func testInterstitialControllerNotifiesDelegateOfDisplayOncePerShow() {
+        let adUnit = BaseInterstitialAdUnit(
+            configID: "test",
+            minSizePerc: nil,
+            eventHandler: InterstitialEventHandlerStandalone()
+        )
+        let delegate = BaseInterstitialDelegate()
+        adUnit.delegate = delegate
+        let controller = InterstitialController(bid: makeBid(type: "video"), configId: "test")
+        controller.interactionDelegate = adUnit
+
+        controller.adDidDisplay()
+        controller.adDidDisplay()
+
+        XCTAssertEqual(delegate.displayCount, 1)
+    }
+
     // MARK: - Server-side video controls
 
     // The bid response can carry `ext.prebid.passthrough[].adconfiguration`. Those values belong to
@@ -417,11 +434,13 @@ private extension InterstitialController {
 
 private class BaseInterstitialDelegate: NSObject, BaseInterstitialAdUnitProtocol {
     var expireExpectation: XCTestExpectation?
+    private(set) var displayCount = 0
 
     func interstitialControllerDidCloseAd(_ interstitialController: PrebidMobileInterstitialControllerProtocol) {}
     func callDelegate_didReceiveAd() {}
     func callDelegate_didFailToReceiveAd(with error: Error?) {}
     func callDelegate_willPresentAd() {}
+    func callDelegate_didDisplayAd() { displayCount += 1 }
     func callDelegate_didDismissAd() {}
     func callDelegate_willLeaveApplication() {}
     func callDelegate_didClickAd() {}

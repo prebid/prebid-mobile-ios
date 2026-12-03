@@ -32,6 +32,10 @@ public protocol InterstitialAdUnitDelegate: NSObjectProtocol {
     /// Called when the interstitial view will be launched,  as a result of show() method.
     @objc optional func interstitialWillPresentAd(_ interstitial: InterstitialRenderingAdUnit)
 
+    /// Called when an ad rendered by the Prebid SDK is on screen.
+    /// Not called if the presentation does not happen, or when the primary ad server renders the ad.
+    @objc optional func interstitialDidDisplayAd(_ interstitial: InterstitialRenderingAdUnit)
+
     /// Called when the interstitial is dismissed by the user
     @objc optional func interstitialDidDismissAd(_ interstitial: InterstitialRenderingAdUnit)
 

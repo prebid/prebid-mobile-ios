@@ -181,6 +181,7 @@ extension InterstitialController: AdViewManagerDelegate {
     }
     
     func adDidDisplay() {
+        guard !isDisplayed else { return }
         isDisplayed = true
         cancelExpiration()
         if let delegate = interactionDelegate {
