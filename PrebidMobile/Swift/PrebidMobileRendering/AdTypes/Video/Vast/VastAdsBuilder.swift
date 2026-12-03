@@ -31,6 +31,7 @@ class VastAdsBuilder: NSObject {
     private let maximumWrapperDepth = 5     // Per VAST 4.0 spec section 2.3.4.1
     private var rootResponse: VastResponse?
     private var wrappersReportedForLimit = Set<ObjectIdentifier>()     // Guarded by `dispatchQueue`
+    private var fallbackAds = [ObjectIdentifier: VastAbstractAd]()     // Guarded by `dispatchQueue`
 
     // MARK: - Initialization
 
@@ -66,7 +67,8 @@ class VastAdsBuilder: NSObject {
     /// A response yields no ad when it has no ads, or when one of its Wrappers leads to a response that yields
     /// no ad. Every such Wrapper and response reports 303 to its Error URIs, once, from the empty response up.
     /// A Wrapper with `fallbackOnNoAd` is removed instead, so the response falls back on its other ads
-    /// (VAST 4.3, section 3.19) and does not report, unless no ad is left.
+    /// (VAST 4.3, section 3.19) and does not report, unless no ad is left. In a response limited to one ad,
+    /// the Wrapper is replaced with the InLine ad kept aside for it.
     func checkHasNoAdsAndFireURIs(vastResponse: VastResponse) -> Bool {
 
         var hasNoAds = vastResponse.vastAbstractAds.isEmpty
@@ -86,7 +88,11 @@ class VastAdsBuilder: NSObject {
             fireErrorURIs(wrapper.errorURIs, errorCode: .noAdAfterWrappers)
 
             if wrapper.fallbackOnNoAd {
+                let fallbackAd = dispatchQueue.sync { fallbackAds[ObjectIdentifier(wrapper)] }
                 vastResponse.vastAbstractAds.removeAll { $0 === wrapper }
+                if let fallbackAd {
+                    vastResponse.vastAbstractAds.append(fallbackAd)
+                }
                 hasNoAds = hasNoAds || vastResponse.vastAbstractAds.isEmpty
             } else {
                 hasNoAds = true
@@ -150,15 +156,24 @@ class VastAdsBuilder: NSObject {
     private func handleResponse(_ response: VastResponse, forWrapperAd wrapperAd: VastWrapperAd?, completion completionBlock: @escaping WrapperCompletion) {
 
         if let wrapperAd {
-            // Assign nextResponse and parentResponse
+            // Link the response to the Wrapper that requested it
             wrapperAd.vastResponse = response
-            response.parentResponse = wrapperAd.ownerResponse
             response.parentWrapper = wrapperAd
 
             // If multiple ads are disabled, drop everything but the first ad with a sequence of 0.
             if !wrapperAd.allowMultipleAds {
-                if let firstAd = response.vastAbstractAds.first(where: { $0.sequence == 0 }) {
+                let standaloneAds = response.vastAbstractAds.filter { $0.sequence == 0 }
+                if let firstAd = standaloneAds.first {
                     response.vastAbstractAds = [firstAd]
+
+                    // A Wrapper with `fallbackOnNoAd` falls back on another stand-alone ad (VAST 4.3, section 3.19),
+                    // so the first InLine one is kept aside for the no-ad check.
+                    if let fallbackWrapper = firstAd as? VastWrapperAd, fallbackWrapper.fallbackOnNoAd,
+                       let fallbackAd = standaloneAds.first(where: { $0 is VastInlineAd }) {
+                        dispatchQueue.sync {
+                            fallbackAds[ObjectIdentifier(fallbackWrapper)] = fallbackAd
+                        }
+                    }
                 }
             }
 

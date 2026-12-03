@@ -96,7 +96,23 @@ class PBMVastParserTests: XCTestCase {
         XCTAssertEqual(response?.noAdsResponseURIs, ["http://adserver-a/noad?code=[ERRORCODE]",
                                                      "http://adserver-b/noad?code=[ERRORCODE]"])
     }
-    
+
+    // fallbackOnNoAd is an xs:boolean, so "1" means true, the same as on Android.
+    func testVastParserReadsFallbackOnNoAdAsXMLSchemaBoolean() {
+        let expectations = ["true": true, "1": true, " TRUE ": true, "false": false, "0": false, "yes": false, "": false]
+        for (value, expected) in expectations {
+            let xmlString = """
+            <VAST version="4.3"><Ad><Wrapper fallbackOnNoAd="\(value)">
+            <VASTAdTagURI><![CDATA[http://wrapper/next]]></VASTAdTagURI>
+            </Wrapper></Ad></VAST>
+            """
+            let response = VastParser().parseAdsResponse(Data(xmlString.utf8))
+            let wrapper = response?.vastAbstractAds.first as? VastWrapperAd
+            XCTAssertNotNil(wrapper, "fallbackOnNoAd=\"\(value)\"")
+            XCTAssertEqual(wrapper?.fallbackOnNoAd, expected, "fallbackOnNoAd=\"\(value)\"")
+        }
+    }
+
     // MARK: - Test Parse Resource
     
     func testParseResourceCreativeCompanionStaticType() {

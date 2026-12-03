@@ -23,6 +23,9 @@ import Foundation
 ///
 /// One intended difference: each `<VAST>`-level `<Error>` is now added to `response.noAdsResponseURIs`. The
 /// Objective-C parser compared the element path against `[VAST, Ad]` instead of `[VAST, Error]` and never set it.
+///
+/// `response.parentWrapper` was printed as `response.parentResponse`, the property it replaced. The ads builder sets it,
+/// not the parser, so it is nil in every case.
 enum VastParserParityExpectations {
 
     static let expected: [String: String] = [
@@ -40,7 +43,7 @@ PARSE FAILED (nil response)
 response.version="2.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=0
 
 """#,
@@ -49,7 +52,7 @@ response.ads.count=0
 response.version="2.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -143,7 +146,7 @@ ad[0].creative[1].companion[0].trackingEvents.progressOffsets=
 response.version="2.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -219,7 +222,7 @@ ad[0].creative[1].companions.count=0
 response.version="2.0"
 response.noAdsResponseURIs=["http://myErrorURL/inline/Error"]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -358,7 +361,7 @@ ad[0].creative[2].nonLinear[1].trackingEvents.progressOffsets=
 response.version="2.0"
 response.noAdsResponseURIs=["http://myErrorURL/wrapper/Error"]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=WrapperAd
 ad[0].ownerResponse=response
@@ -430,7 +433,7 @@ ad[0].creative[1].companion[0].trackingEvents.progressOffsets=
 response.version="2.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -511,7 +514,7 @@ ad[0].creative[0].icons.count=0
 response.version="2.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -579,7 +582,7 @@ ad[0].creative[0].icons.count=0
 response.version="3.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -697,7 +700,7 @@ PARSE FAILED (nil response)
 response.version="4.1"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -822,7 +825,7 @@ PARSE FAILED (nil response)
 response.version="2.0"
 response.noAdsResponseURIs=["http://top/error"]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -882,7 +885,7 @@ ad[0].creative[0].icon[0].staticType="t"
 response.version=nil
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=0
 
 """#,
@@ -896,7 +899,7 @@ PARSE FAILED (nil response)
 response.version="3.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -930,7 +933,7 @@ ad[0].creative[0].icons.count=0
 response.version="4.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=2
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -978,7 +981,7 @@ ad[1].creatives.count=0
 response.version="3.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=3
 ad[0].kind=WrapperAd
 ad[0].ownerResponse=response
@@ -1057,7 +1060,7 @@ ad[2].creatives.count=0
 response.version="3.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=WrapperAd
 ad[0].ownerResponse=response
@@ -1113,7 +1116,7 @@ ad[0].creative[0].icons.count=0
 response.version="2.0"
 response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -1185,7 +1188,7 @@ ad[0].creative[1].companion[0].trackingEvents.progressOffsets=
 response.version="4.1"
 response.noAdsResponseURIs=["http://myErrorURL/inline/Error"]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
