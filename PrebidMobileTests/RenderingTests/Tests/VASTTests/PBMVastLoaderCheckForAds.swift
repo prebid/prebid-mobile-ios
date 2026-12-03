@@ -110,7 +110,7 @@ class PBMVastLoaderCheckForAds : XCTestCase {
     func testPositiveTwoResponses() {
         response1.vastAbstractAds = [wrapper1!]
         wrapper1.vastResponse = response2
-        response2.parentResponse = response1
+        response2.parentWrapper = wrapper1
         
         response2.vastAbstractAds = [inline!]
         
@@ -126,7 +126,7 @@ class PBMVastLoaderCheckForAds : XCTestCase {
         wrapper1.vastResponse = response2
         
         //No Ads on response2
-        response2.parentResponse = response1
+        response2.parentWrapper = wrapper1
         
         XCTAssert(vastAdsBuilder?.checkHasNoAdsAndFireURIs(vastResponse: response1) == true)
         
@@ -138,11 +138,11 @@ class PBMVastLoaderCheckForAds : XCTestCase {
         response1.vastAbstractAds = [wrapper1!]
         wrapper1.vastResponse = response2
         
-        response2.parentResponse = response1
+        response2.parentWrapper = wrapper1
         response2.vastAbstractAds = [wrapper2!]
         wrapper2.vastResponse = response3
         
-        response3.parentResponse = response2
+        response3.parentWrapper = wrapper2
         response3.vastAbstractAds = [inline!]
         
         XCTAssert(vastAdsBuilder?.checkHasNoAdsAndFireURIs(vastResponse: response1) == false)
@@ -157,12 +157,12 @@ class PBMVastLoaderCheckForAds : XCTestCase {
         response1.vastAbstractAds = [wrapper1!]
         wrapper1.vastResponse = response2
         
-        response2.parentResponse = response1
+        response2.parentWrapper = wrapper1
         response2.vastAbstractAds = [wrapper2!]
         wrapper2.vastResponse = response3
         
         //No ads on response3
-        response3.parentResponse = response2
+        response3.parentWrapper = wrapper2
         
         XCTAssert(vastAdsBuilder?.checkHasNoAdsAndFireURIs(vastResponse: response1) == true)
         self.waitForExpectations(timeout: 1.0, handler:nil)
@@ -220,7 +220,7 @@ class PBMVastLoaderCheckForAds : XCTestCase {
         wrapper1.vastResponse = response2
 
         // No ads on response2
-        response2.parentResponse = response1
+        response2.parentWrapper = wrapper1
 
         XCTAssert(vastAdsBuilder?.checkHasNoAdsAndFireURIs(vastResponse: response1) == true)
 
@@ -394,6 +394,38 @@ class PBMVastLoaderCheckForAds : XCTestCase {
                                  expectedError: nil)
     }
 
+    // Below a Wrapper without allowMultipleAds="true", a response keeps one ad. The InLine ad next to a Wrapper
+    // with fallbackOnNoAd="true" is kept aside, and plays when that Wrapper leads to no ads.
+    func testFallbackOnNoAdBelowWrapperLoadsTheInLineAd() throws {
+        let root = "<VAST version=\"4.3\"><Error><![CDATA[http://error/root?code=[ERRORCODE]]]></Error>"
+            + wrapperAdXML("http://wrapper/second", errors: ["http://error/second?code=[ERRORCODE]"])
+            + "</VAST>"
+        let second = "<VAST version=\"4.3\">"
+            + wrapperAdXML("http://wrapper/empty", errors: ["http://error/fallback?code=[ERRORCODE]"],
+                           fallbackOnNoAd: true)
+            + (try inlineAdXML())
+            + "</VAST>"
+        let empty = "<VAST version=\"4.3\"><Error><![CDATA[http://error/empty?code=[ERRORCODE]]]></Error></VAST>"
+        assertExactErrorRequests(rootXML: root,
+                                 responses: ["http://wrapper/second": second, "http://wrapper/empty": empty],
+                                 expectedErrorURLs: ["http://error/empty?code=303", "http://error/fallback?code=303"],
+                                 expectedError: nil)
+    }
+
+    // When that Wrapper leads to an ad, the InLine ad kept aside is not added, so the response still keeps one ad.
+    func testFallbackOnNoAdBelowWrapperKeepsOneAdWhenTheWrapperLoads() throws {
+        let root = "<VAST version=\"4.3\">" + wrapperAdXML("http://wrapper/second", errors: []) + "</VAST>"
+        let second = "<VAST version=\"4.3\">"
+            + wrapperAdXML("http://wrapper/inline", errors: ["http://error/fallback?code=[ERRORCODE]"],
+                           fallbackOnNoAd: true)
+            + (try inlineAdXML())
+            + "</VAST>"
+        let inline = "<VAST version=\"4.3\">" + (try inlineAdXML()) + "</VAST>"
+        assertExactErrorRequests(rootXML: root,
+                                 responses: ["http://wrapper/second": second, "http://wrapper/inline": inline],
+                                 expectedErrorURLs: [], expectedError: nil)
+    }
+
     func testNoAdWithoutFallbackOnNoAdFailsTheLoad() throws {
         let root = "<VAST version=\"4.3\"><Error><![CDATA[http://error/root?code=[ERRORCODE]]]></Error>"
             + wrapperAdXML("http://wrapper/empty", errors: ["http://error/wrapper?code=[ERRORCODE]"])
@@ -492,13 +524,13 @@ class PBMVastLoaderCheckForAds : XCTestCase {
     }
 
     // Unlike MockServer rules, the connection fails the test on any request beyond `expectedErrorURLs`,
-    // so an Error URL requested twice is caught. A nil `expectedError` expects `expectedAdCount` ads.
+    // so an Error URL requested twice is caught. A nil `expectedError` expects one ad.
     // `respondInline` answers each wrapper request before `get` returns, so every branch finishes
     // before the load's completion is checked.
     private func assertExactErrorRequests(rootXML: String, responses: [String: String],
                                           expectedErrorURLs: [String],
                                           expectedError: String? = "One or more responses had no ads",
-                                          expectedAdCount: Int = 1, respondInline: Bool = false) {
+                                          respondInline: Bool = false) {
         var requestedURLs: [String] = []
         let record: MockServerConnection.FireAndForgetHandler = { requestedURLs.append($0) }
         let respond: MockServerConnection.GetHandler = { url, _, completion in
@@ -524,7 +556,7 @@ class PBMVastLoaderCheckForAds : XCTestCase {
                               "\(String(describing: error)) does not contain \(expectedError)")
             } else {
                 XCTAssertNil(error)
-                XCTAssertEqual(ads?.count, expectedAdCount)
+                XCTAssertEqual(ads?.count, 1)
             }
             completed.fulfill()
         }
