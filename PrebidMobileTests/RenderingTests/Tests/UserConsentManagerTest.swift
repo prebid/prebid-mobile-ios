@@ -52,7 +52,7 @@ class UserConsentDataManagerTest: XCTestCase {
         UserConsentDataManager.shared.gdprConsentString = nil
         UserConsentDataManager.shared.purposeConsents = nil
         UserConsentDataManager.shared.subjectToGDPR = nil
-        UserConsentDataManager.shared.forceGDPRApplies = false
+        UserConsentDataManager.shared.trustGDPRApplies = false
     }
     
     func testIABTCF_ConsentString() {
@@ -417,9 +417,9 @@ class UserConsentDataManagerTest: XCTestCase {
         XCTAssertTrue(userConsentManager.isAllowedAccessDeviceData())
     }
     
-    // With forceGDPRApplies, the gdprApplies=false row is "Yes" in every column.
-    func testCanAccessDeviceDataGDPRFalseForceGDPRApplies() {
-        Targeting.shared.forceGDPRApplies = true
+    // With trustGDPRApplies, the gdprApplies=false row is "Yes" in every column.
+    func testCanAccessDeviceDataGDPRFalseTrustGDPRApplies() {
+        Targeting.shared.trustGDPRApplies = true
         self.setSubjectToGDPR(tcf: TCF.v2, bool: false)
         
         let userConsentManager = UserConsentDataManager.shared
@@ -436,8 +436,8 @@ class UserConsentDataManagerTest: XCTestCase {
         XCTAssertTrue(userConsentManager.isAllowedAccessDeviceData())
     }
     
-    func testCanAccessDeviceDataPublisherGDPRFalseForceGDPRApplies() {
-        Targeting.shared.forceGDPRApplies = true
+    func testCanAccessDeviceDataPublisherGDPRFalseTrustGDPRApplies() {
+        Targeting.shared.trustGDPRApplies = true
         self.setSubjectToGDPR(tcf: TCF.v2, bool: true)
         self.setPurposeConsentsString(val: purposeConsentsString0)
         
@@ -447,8 +447,8 @@ class UserConsentDataManagerTest: XCTestCase {
         XCTAssertTrue(UserConsentDataManager.shared.isAllowedAccessDeviceData())
     }
     
-    func testCanAccessDeviceDataGDPRTrueForceGDPRApplies() {
-        Targeting.shared.forceGDPRApplies = true
+    func testCanAccessDeviceDataGDPRTrueTrustGDPRApplies() {
+        Targeting.shared.trustGDPRApplies = true
         self.setSubjectToGDPR(tcf: TCF.v2, bool: true)
         
         let userConsentManager = UserConsentDataManager.shared
@@ -465,8 +465,8 @@ class UserConsentDataManagerTest: XCTestCase {
         XCTAssertTrue(userConsentManager.isAllowedAccessDeviceData())
     }
     
-    func testCanAccessDeviceDataGDPRUndefinedForceGDPRApplies() {
-        Targeting.shared.forceGDPRApplies = true
+    func testCanAccessDeviceDataGDPRUndefinedTrustGDPRApplies() {
+        Targeting.shared.trustGDPRApplies = true
         
         let userConsentManager = UserConsentDataManager.shared
         

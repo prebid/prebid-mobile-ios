@@ -134,9 +134,9 @@ class UserConsentDataManager: NSObject {
         return purposeConsent
     }
     
-    /// When `true`, TCF Purpose 1 governs device data access only where GDPR applies.
-    /// See `isAllowedAccessDeviceData()`.
-    var forceGDPRApplies = false
+    /// When `true`, the SDK trusts the GDPR applicability signal: TCF Purpose 1 governs device
+    /// data access only where GDPR applies. See `isAllowedAccessDeviceData()`.
+    var trustGDPRApplies = false
     
     // Whether the SDK may read device data such as the advertising identifier,
     // based on the TCF 2.0 Purpose 1 value.
@@ -148,14 +148,14 @@ class UserConsentDataManager: NSObject {
      gdprApplies=true         Yes, read IDFA       No, don’t read IDFA           No, don’t read IDFA
      gdprApplies=undefined    Yes, read IDFA       No, don’t read IDFA           Yes, read IDFA
      */
-    // With `forceGDPRApplies` set, the gdprApplies=false row is "Yes" in every column:
+    // With `trustGDPRApplies` set, the gdprApplies=false row is "Yes" in every column:
     // TCF purposes do not govern a request when GDPR is known not to apply, and some CMPs
     // write an all-zero purpose string outside the EEA. The other rows are unchanged.
     func isAllowedAccessDeviceData() -> Bool {
         let deviceAccessConsent = getDeviceAccessConsent()
         let subjectToGDPR = subjectToGDPR
         
-        if forceGDPRApplies && subjectToGDPR == false {
+        if trustGDPRApplies && subjectToGDPR == false {
             return true
         }
         
