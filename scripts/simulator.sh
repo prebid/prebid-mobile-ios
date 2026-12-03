@@ -22,6 +22,9 @@ PREBID_SIMULATOR_DIAGNOSTICS_DIR="${PREBID_SIMULATOR_DIAGNOSTICS_DIR:-$PWD/gener
 # Limits, in seconds, for the other simctl calls. Each normally takes a few seconds, but a
 # CoreSimulator that stalls the boot can stall them too.
 SIMULATOR_LIST_TIMEOUT=60
+# A listing that looks for devices by name is tried this many times if it times out: the first
+# simctl call on a fresh CI runner has stalled while later ones would answer.
+SIMULATOR_LIST_ATTEMPTS=3
 SIMULATOR_CREATE_TIMEOUT=120
 SIMULATOR_DELETE_TIMEOUT=120
 SIMULATOR_DIAGNOSE_TIMEOUT=600
@@ -120,12 +123,22 @@ simulator_delete_named() {
 
 # Sets SIMULATOR_FOUND_IDS to the UUIDs of the simulators named exactly $1, one per line. A listing
 # that fails, times out or cannot be read fails this function; it never counts as "no devices".
+# A listing that times out is repeated, up to SIMULATOR_LIST_ATTEMPTS attempts in all; listing
+# changes nothing, so repeating it is safe. Any other failure is not retried.
 simulator_list_ids() {
-    local name="$1" list ids status=0
+    local name="$1" list ids status=0 attempt=1
     SIMULATOR_FOUND_IDS=""
     simulator_make_temp_dir || return
     list="$SIMULATOR_TEMP_DIR/devices.json"
-    simulator_run_with_timeout "$SIMULATOR_LIST_TIMEOUT" xcrun simctl list -j devices > "$list" || status=$?
+    while :; do
+        status=0
+        simulator_run_with_timeout "$SIMULATOR_LIST_TIMEOUT" xcrun simctl list -j devices > "$list" || status=$?
+        if (( status != 124 || attempt >= SIMULATOR_LIST_ATTEMPTS )); then
+            break
+        fi
+        echo "Listing simulators timed out after $SIMULATOR_LIST_TIMEOUT s (attempt $attempt of $SIMULATOR_LIST_ATTEMPTS); trying again." >&2
+        attempt=$((attempt + 1))
+    done
     if (( status != 0 )); then
         echo "Could not list simulators (status $status)." >&2
         return "$status"

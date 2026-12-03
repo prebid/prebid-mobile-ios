@@ -182,7 +182,7 @@ them:
 
 | Call | Limit |
 | --- | --- |
-| `list` | 60 s |
+| `list` | 60 s per attempt |
 | `create`, `delete` | 120 s each |
 | `bootstatus`, the first boot in `testPrebidMobile.sh` | `PREBID_SIMULATOR_BOOT_TIMEOUT`: a whole number of seconds from 1 to 86400, default 900 |
 | `diagnose`, after a failed boot | 600 s |
@@ -193,6 +193,12 @@ after 5 s, and up to 5 s more to exit. A process that survives that is reported 
 running; the script does not wait for it. A call that exits but leaves processes running
 in its group is treated as still running until they finish or are stopped. A stopped
 call returns 124.
+
+A `list` that looks for devices by name is tried up to three times if it times out, since
+the first `simctl` call on a fresh CI runner can stall while a later one answers. Each
+retry is logged. Only a timeout is retried; any other failure stops the script at once,
+and so does a third timeout (status 124, after about 3.5 minutes). The `list` in the
+diagnostics after a failed boot is tried once.
 
 After a boot timeout, `testPrebidMobile.sh` exits with status 124, even if collecting
 diagnostics or deleting the simulator fails. Collecting the diagnostics (a `list`, then
