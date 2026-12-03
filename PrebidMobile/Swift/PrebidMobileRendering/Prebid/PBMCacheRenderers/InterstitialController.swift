@@ -31,6 +31,8 @@ class InterstitialController:
     var adViewManager: AdViewManager?
     private var expirationWorkItem: DispatchWorkItem?
     private(set) var isExpired = false
+    /// Set when the ad first appears on screen. From then on the ad no longer expires, and a creative that
+    /// follows in the same ad, such as a VAST end card after the video, does not report the display again.
     private var isDisplayed = false
     private var expirationInterval: NSNumber?
     

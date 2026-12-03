@@ -16,6 +16,8 @@
 import UIKit
 
 /// A protocol that defines methods for handling user interactions and lifecycle events related to interstitial ads.
+///
+/// An interstitial controller created by a plugin renderer calls these methods on the main thread.
 @objc
 public protocol InterstitialControllerInteractionDelegate: NSObjectProtocol {
 
@@ -52,6 +54,9 @@ public protocol InterstitialControllerInteractionDelegate: NSObjectProtocol {
     )
     
     /// Notifies the delegate that the interstitial ad has been displayed to the user.
+    ///
+    /// Called once per show, when the ad first appears on screen. A creative that follows in the same ad,
+    /// such as a VAST end card after the video, does not call it again.
     ///
     /// - Parameters:
     ///    - interstitialController: The interstitial ad controller that displayed the ad.

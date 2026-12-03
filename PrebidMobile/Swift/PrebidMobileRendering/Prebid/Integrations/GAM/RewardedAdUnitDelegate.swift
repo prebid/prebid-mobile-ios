@@ -32,7 +32,7 @@ import Foundation
     /// Called when the interstitial view will be launched,  as a result of show() method.
     @objc optional func rewardedAdWillPresentAd(_ rewardedAd: RewardedAdUnit)
 
-    /// Called when an ad rendered by the Prebid SDK is on screen.
+    /// Called once per show, when an ad rendered by the Prebid SDK or a plugin renderer is on screen.
     /// Not called if the presentation does not happen, or when the primary ad server renders the ad.
     @objc optional func rewardedAdDidDisplayAd(_ rewardedAd: RewardedAdUnit)
 
