@@ -92,6 +92,12 @@ class VastParser: NSObject, XMLParserDelegate {
         return string == "true"
     }
 
+    // An xs:boolean attribute, which allows "1" as well. Reads the same values as the Android SDK.
+    private func parseXMLSchemaBool(_ string: String) -> Bool {
+        let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.caseInsensitiveCompare("true") == .orderedSame || trimmed == "1"
+    }
+
     private func parseInt(_ string: String?) -> Int {
         guard let string else {
             return 0
@@ -198,7 +204,7 @@ class VastParser: NSObject, XMLParserDelegate {
             }
 
             if let fallbackOnNoAdKey = attributeDict["fallbackOnNoAd"] {
-                newWrapperAd.fallbackOnNoAd = parseBool(fallbackOnNoAdKey)
+                newWrapperAd.fallbackOnNoAd = parseXMLSchemaBool(fallbackOnNoAdKey)
             }
 
             wrapperAd = newWrapperAd
@@ -320,7 +326,7 @@ class VastParser: NSObject, XMLParserDelegate {
             if Array(elementPath.prefix(2)) == ["VAST", "Ad"] {
                 ad?.errorURIs.append(currentElementContent)
             } else if elementPath == ["VAST", "Error"] {
-                parsedResponse?.noAdsResponseURI = currentElementContent
+                parsedResponse?.noAdsResponseURIs.append(currentElementContent)
             }
 
         case "AdSystem":

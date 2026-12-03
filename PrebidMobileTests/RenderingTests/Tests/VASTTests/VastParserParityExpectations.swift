@@ -21,8 +21,11 @@ import Foundation
 /// so they pin the Swift `VastParser` to the behavior of the original, not to itself. Do not regenerate them from the
 /// Swift parser. A change here means the parser's observable behavior changed.
 ///
-/// One intended difference: a `<VAST>`-level `<Error>` now sets `response.noAdsResponseURI`. The Objective-C parser
-/// compared the element path against `[VAST, Ad]` instead of `[VAST, Error]` and never set it.
+/// One intended difference: each `<VAST>`-level `<Error>` is now added to `response.noAdsResponseURIs`. The
+/// Objective-C parser compared the element path against `[VAST, Ad]` instead of `[VAST, Error]` and never set it.
+///
+/// `response.parentWrapper` was printed as `response.parentResponse`, the property it replaced. The ads builder sets it,
+/// not the parser, so it is nil in every case.
 enum VastParserParityExpectations {
 
     static let expected: [String: String] = [
@@ -38,18 +41,18 @@ PARSE FAILED (nil response)
 
         "VAST_Empty_Response2.xml": #"""
 response.version="2.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=0
 
 """#,
 
         "VAST_with_companion.xml": #"""
 response.version="2.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -141,9 +144,9 @@ ad[0].creative[1].companion[0].trackingEvents.progressOffsets=
 
         "VAST_with_empty_companion.xml": #"""
 response.version="2.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -217,9 +220,9 @@ ad[0].creative[1].companions.count=0
 
         "document_with_one_inline_ad.xml": #"""
 response.version="2.0"
-response.noAdsResponseURI="http://myErrorURL/inline/Error"
+response.noAdsResponseURIs=["http://myErrorURL/inline/Error"]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -356,9 +359,9 @@ ad[0].creative[2].nonLinear[1].trackingEvents.progressOffsets=
 
         "document_with_one_wrapper_ad.xml": #"""
 response.version="2.0"
-response.noAdsResponseURI="http://myErrorURL/wrapper/Error"
+response.noAdsResponseURIs=["http://myErrorURL/wrapper/Error"]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=WrapperAd
 ad[0].ownerResponse=response
@@ -428,9 +431,9 @@ ad[0].creative[1].companion[0].trackingEvents.progressOffsets=
 
         "inline_with_padding_on_urls.xml": #"""
 response.version="2.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -509,9 +512,9 @@ ad[0].creative[0].icons.count=0
 
         "prebid_vast_response.xml": #"""
 response.version="2.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -577,9 +580,9 @@ ad[0].creative[0].icons.count=0
 
         "synthetic_companion_nonlinear": #"""
 response.version="3.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -695,9 +698,9 @@ PARSE FAILED (nil response)
 
         "synthetic_linear_icons_media": #"""
 response.version="4.1"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -820,9 +823,9 @@ PARSE FAILED (nil response)
 
         "synthetic_misplaced_and_unknown": #"""
 response.version="2.0"
-response.noAdsResponseURI="http://top/error"
+response.noAdsResponseURIs=["http://top/error"]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -880,9 +883,9 @@ ad[0].creative[0].icon[0].staticType="t"
 
         "synthetic_no_ads_no_version": #"""
 response.version=nil
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=0
 
 """#,
@@ -894,9 +897,9 @@ PARSE FAILED (nil response)
 
         "synthetic_text_handling": #"""
 response.version="3.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -928,9 +931,9 @@ ad[0].creative[0].icons.count=0
 
         "synthetic_verifications": #"""
 response.version="4.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=2
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -976,9 +979,9 @@ ad[1].creatives.count=0
 
         "synthetic_wrapper_sequences": #"""
 response.version="3.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=3
 ad[0].kind=WrapperAd
 ad[0].ownerResponse=response
@@ -1055,9 +1058,9 @@ ad[2].creatives.count=0
 
         "vast.3.0.xml": #"""
 response.version="3.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=WrapperAd
 ad[0].ownerResponse=response
@@ -1111,9 +1114,9 @@ ad[0].creative[0].icons.count=0
 
         "vast_om_verification_from_extension.xml": #"""
 response.version="2.0"
-response.noAdsResponseURI=nil
+response.noAdsResponseURIs=[]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response
@@ -1183,9 +1186,9 @@ ad[0].creative[1].companion[0].trackingEvents.progressOffsets=
 
         "vast_om_verification_one_inline_ad.xml": #"""
 response.version="4.1"
-response.noAdsResponseURI="http://myErrorURL/inline/Error"
+response.noAdsResponseURIs=["http://myErrorURL/inline/Error"]
 response.nextResponse=nil
-response.parentResponse=nil
+response.parentWrapper=nil
 response.ads.count=1
 ad[0].kind=InlineAd
 ad[0].ownerResponse=response

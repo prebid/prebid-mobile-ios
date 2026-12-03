@@ -81,9 +81,38 @@ class PBMVastParserTests: XCTestCase {
         let parser = VastParser()
         let response = parser.parseAdsResponse(Data(xmlString.utf8))
         XCTAssertNotNil(response)
-        XCTAssertEqual(response?.noAdsResponseURI, "https://example.com/vast-error")
+        XCTAssertEqual(response?.noAdsResponseURIs, ["https://example.com/vast-error"])
     }
-    
+
+    // VAST 4.3 allows several `<VAST>`-level `<Error>` elements; each one is kept, in order.
+    func testVastParserKeepsEveryNoAdsResponseErrorURI() {
+        let xmlString = """
+        <VAST version="4.3">
+            <Error><![CDATA[http://adserver-a/noad?code=[ERRORCODE]]]></Error>
+            <Error><![CDATA[http://adserver-b/noad?code=[ERRORCODE]]]></Error>
+        </VAST>
+        """
+        let response = VastParser().parseAdsResponse(Data(xmlString.utf8))
+        XCTAssertEqual(response?.noAdsResponseURIs, ["http://adserver-a/noad?code=[ERRORCODE]",
+                                                     "http://adserver-b/noad?code=[ERRORCODE]"])
+    }
+
+    // fallbackOnNoAd is an xs:boolean, so "1" means true, the same as on Android.
+    func testVastParserReadsFallbackOnNoAdAsXMLSchemaBoolean() {
+        let expectations = ["true": true, "1": true, " TRUE ": true, "false": false, "0": false, "yes": false, "": false]
+        for (value, expected) in expectations {
+            let xmlString = """
+            <VAST version="4.3"><Ad><Wrapper fallbackOnNoAd="\(value)">
+            <VASTAdTagURI><![CDATA[http://wrapper/next]]></VASTAdTagURI>
+            </Wrapper></Ad></VAST>
+            """
+            let response = VastParser().parseAdsResponse(Data(xmlString.utf8))
+            let wrapper = response?.vastAbstractAds.first as? VastWrapperAd
+            XCTAssertNotNil(wrapper, "fallbackOnNoAd=\"\(value)\"")
+            XCTAssertEqual(wrapper?.fallbackOnNoAd, expected, "fallbackOnNoAd=\"\(value)\"")
+        }
+    }
+
     // MARK: - Test Parse Resource
     
     func testParseResourceCreativeCompanionStaticType() {

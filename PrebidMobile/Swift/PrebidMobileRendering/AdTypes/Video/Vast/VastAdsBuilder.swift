@@ -30,6 +30,8 @@ class VastAdsBuilder: NSObject {
     private let serverConnection: PrebidServerConnectionProtocol
     private let maximumWrapperDepth = 5     // Per VAST 4.0 spec section 2.3.4.1
     private var rootResponse: VastResponse?
+    private var wrappersReportedForLimit = Set<ObjectIdentifier>()     // Guarded by `dispatchQueue`
+    private var fallbackAds = [ObjectIdentifier: VastAbstractAd]()     // Guarded by `dispatchQueue`
 
     // MARK: - Initialization
 
@@ -60,65 +62,45 @@ class VastAdsBuilder: NSObject {
         }
     }
 
+    /// Returns true when `vastResponse` yields no ad, and reports 303 on the way.
+    ///
+    /// A response yields no ad when it has no ads, or when one of its Wrappers leads to a response that yields
+    /// no ad. Every such Wrapper and response reports 303 to its Error URIs, once, from the empty response up.
+    /// A Wrapper with `fallbackOnNoAd` is removed instead, so the response falls back on its other ads
+    /// (VAST 4.3, section 3.19) and does not report, unless no ad is left. In a response limited to one ad,
+    /// the Wrapper is replaced with the InLine ad kept aside for it.
     func checkHasNoAdsAndFireURIs(vastResponse: VastResponse) -> Bool {
-        var reportedResponses: Set<ObjectIdentifier> = []
-        return checkHasNoAdsAndFireURIs(vastResponse: vastResponse, reportedResponses: &reportedResponses)
-    }
 
-    private func checkHasNoAdsAndFireURIs(vastResponse: VastResponse, reportedResponses: inout Set<ObjectIdentifier>) -> Bool {
+        var hasNoAds = vastResponse.vastAbstractAds.isEmpty
 
-        var hasNoAds = false
+        for case let wrapper as VastWrapperAd in vastResponse.vastAbstractAds {
 
-        // An empty response reports 303 to its response-level Error URI and to the wrappers that led to it.
-
-        if vastResponse.vastAbstractAds.count == 0 {
-
-            // Walk the response chain, selecting only the wrapper that led to the current response.
-            // Other wrappers in the parent response may belong to successful sibling branches.
-            // Another empty branch may already have reported a shared ancestor, and with it
-            // everything above that ancestor, so the walk stops there. Each response is reached
-            // through one wrapper, so reporting each response once also reports each wrapper once.
-
-            var parent: VastResponse? = vastResponse
-            while let current = parent, reportedResponses.insert(ObjectIdentifier(current)).inserted {
-
-                if let noAdsResponseURI = current.noAdsResponseURI, !noAdsResponseURI.isEmpty {
-                    serverConnection.fireAndForget(VastErrorCode.noAdAfterWrappers.replacingMacro(in: noAdsResponseURI))
-                }
-
-                // Avoid infinite loop
-                if current.parentResponse === current {
-                    break
-                }
-
-                if let parentResponse = current.parentResponse,
-                   let wrapper = parentResponse.vastAbstractAds.compactMap({ $0 as? VastWrapperAd })
-                    .first(where: { $0.vastResponse === current }) {
-                    for errorURI in wrapper.errorURIs where !errorURI.isEmpty {
-                        serverConnection.fireAndForget(VastErrorCode.noAdAfterWrappers.replacingMacro(in: errorURI))
-                    }
-                }
-
-                parent = current.parentResponse
+            guard let wrappedResponse = wrapper.vastResponse else {
+                Log.error("No vastResponse on Wrapper")
+                continue
             }
-            hasNoAds = true
-        } else {
 
-            for ad in vastResponse.vastAbstractAds {
-
-                // If the Ad is a wrapper
-                if let unwrappedVASTWrapper = ad as? VastWrapperAd {
-
-                    // And it has a response
-                    if let unwrappedVastResponse = unwrappedVASTWrapper.vastResponse {
-                        let childHasNoAds = checkHasNoAdsAndFireURIs(vastResponse: unwrappedVastResponse,
-                                                                   reportedResponses: &reportedResponses)
-                        hasNoAds = hasNoAds || childHasNoAds
-                    } else {
-                        Log.error("No vastResponse on Wrapper")
-                    }
-                }
+            // Every branch is checked, so each empty one is reported.
+            guard checkHasNoAdsAndFireURIs(vastResponse: wrappedResponse) else {
+                continue
             }
+
+            fireErrorURIs(wrapper.errorURIs, errorCode: .noAdAfterWrappers)
+
+            if wrapper.fallbackOnNoAd {
+                let fallbackAd = dispatchQueue.sync { fallbackAds[ObjectIdentifier(wrapper)] }
+                vastResponse.vastAbstractAds.removeAll { $0 === wrapper }
+                if let fallbackAd {
+                    vastResponse.vastAbstractAds.append(fallbackAd)
+                }
+                hasNoAds = hasNoAds || vastResponse.vastAbstractAds.isEmpty
+            } else {
+                hasNoAds = true
+            }
+        }
+
+        if hasNoAds {
+            fireErrorURIs(vastResponse.noAdsResponseURIs, errorCode: .noAdAfterWrappers)
         }
 
         return hasNoAds
@@ -129,6 +111,7 @@ class VastAdsBuilder: NSObject {
     private func buildAds(_ data: Data, wrapperAd: VastWrapperAd?, completion completionBlock: @escaping WrapperCompletion) {
 
         if let wrapperAd, wrapperAd.depth > maximumWrapperDepth {
+            reportWrapperLimit(from: wrapperAd)
             let error = PBMError.error(
                 description: "Wrapper limit reached, as defined by the video player. Too many Wrapper responses have been received with no InLine response.",
                 statusCode: .undefined
@@ -173,14 +156,24 @@ class VastAdsBuilder: NSObject {
     private func handleResponse(_ response: VastResponse, forWrapperAd wrapperAd: VastWrapperAd?, completion completionBlock: @escaping WrapperCompletion) {
 
         if let wrapperAd {
-            // Assign nextResponse and parentResponse
+            // Link the response to the Wrapper that requested it
             wrapperAd.vastResponse = response
-            response.parentResponse = wrapperAd.ownerResponse
+            response.parentWrapper = wrapperAd
 
             // If multiple ads are disabled, drop everything but the first ad with a sequence of 0.
             if !wrapperAd.allowMultipleAds {
-                if let firstAd = response.vastAbstractAds.first(where: { $0.sequence == 0 }) {
+                let standaloneAds = response.vastAbstractAds.filter { $0.sequence == 0 }
+                if let firstAd = standaloneAds.first {
                     response.vastAbstractAds = [firstAd]
+
+                    // A Wrapper with `fallbackOnNoAd` falls back on another stand-alone ad (VAST 4.3, section 3.19),
+                    // so the first InLine one is kept aside for the no-ad check.
+                    if let fallbackWrapper = firstAd as? VastWrapperAd, fallbackWrapper.fallbackOnNoAd,
+                       let fallbackAd = standaloneAds.first(where: { $0 is VastInlineAd }) {
+                        dispatchQueue.sync {
+                            fallbackAds[ObjectIdentifier(fallbackWrapper)] = fallbackAd
+                        }
+                    }
                 }
             }
 
@@ -220,6 +213,29 @@ class VastAdsBuilder: NSObject {
                     completionBlock(error)
                 }
             }
+        }
+    }
+
+    // Reports 302 to every Wrapper in the chain that reached the limit (VAST 4.3, section 2.3.5.1).
+    // Sibling chains can reach the limit too and share the Wrappers above them, so each Wrapper is reported once.
+    private func reportWrapperLimit(from wrapperAd: VastWrapperAd) {
+        var wrappersToReport = [VastWrapperAd]()
+        dispatchQueue.sync {
+            var wrapper: VastWrapperAd? = wrapperAd
+            while let current = wrapper, wrappersReportedForLimit.insert(ObjectIdentifier(current)).inserted {
+                wrappersToReport.append(current)
+                wrapper = current.ownerResponse?.parentWrapper
+            }
+        }
+
+        for wrapper in wrappersToReport {
+            fireErrorURIs(wrapper.errorURIs, errorCode: .wrapperLimitReached)
+        }
+    }
+
+    private func fireErrorURIs(_ errorURIs: [String], errorCode: VastErrorCode) {
+        for errorURI in errorURIs where !errorURI.isEmpty {
+            serverConnection.fireAndForget(errorCode.replacingMacro(in: errorURI))
         }
     }
 
