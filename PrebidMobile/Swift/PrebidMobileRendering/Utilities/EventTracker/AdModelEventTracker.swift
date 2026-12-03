@@ -21,6 +21,9 @@ class AdModelEventTracker: NSObject, EventTrackerProtocol {
     private(set) weak var creativeModel: CreativeModel?
     let serverConnection: PrebidServerConnectionProtocol
     
+    // How many of the model's `progressTrackingURLs`, which are ordered by offset, were requested.
+    private var requestedProgressURLCount = 0
+
     init(creativeModel: CreativeModel, serverConnection: PrebidServerConnectionProtocol) {
         self.creativeModel = creativeModel
         self.serverConnection = serverConnection
@@ -54,6 +57,20 @@ class AdModelEventTracker: NSObject, EventTrackerProtocol {
         }
     }
     
+    // Requests the VAST `progress` URLs whose offset the creative has played up to, each one once,
+    // also when the video is played again.
+    func trackVastProgress(playedTime: TimeInterval) {
+        guard let progressTrackingURLs = creativeModel?.progressTrackingURLs else {
+            return
+        }
+
+        while requestedProgressURLCount < progressTrackingURLs.count,
+              progressTrackingURLs[requestedProgressURLCount].offset <= playedTime {
+            serverConnection.fireAndForget(progressTrackingURLs[requestedProgressURLCount].url)
+            requestedProgressURLCount += 1
+        }
+    }
+
     func trackVideoAdLoaded(_ parameters: VideoVerificationParameters) {
     }
     
