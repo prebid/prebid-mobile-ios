@@ -115,6 +115,20 @@ public class Targeting: NSObject {
         UserConsentDataManager.shared.isAllowedAccessDeviceData()
     }
     
+    /// Makes TCF Purpose 1 govern device data access only where GDPR applies.
+    ///
+    /// By default (`false`), a Purpose 1 refusal withholds device data, such as the advertising
+    /// identifier, even when `subjectToGDPR` is `false`. Some CMPs write the `IABTCF_` keys in every
+    /// region, with `IABTCF_gdprApplies = 0` and an all-zero `IABTCF_PurposeConsents` outside the EEA,
+    /// so such requests go out without `device.ifa`.
+    ///
+    /// When `true`, `isAllowedAccessDeviceData()` returns `true` whenever GDPR is known not to apply,
+    /// whatever the Purpose 1 value. Nothing changes when GDPR applies or its applicability is unknown.
+    public var forceGDPRApplies: Bool {
+        set { UserConsentDataManager.shared.forceGDPRApplies = newValue }
+        get { UserConsentDataManager.shared.forceGDPRApplies }
+    }
+    
     /// This value forces SDK to choose targeting info of the winning bid
     public var forceSdkToChooseWinner : Bool = false
     
