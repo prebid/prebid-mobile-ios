@@ -285,7 +285,7 @@ class BaseInterstitialAdUnitTest: XCTestCase {
         XCTAssertEqual(secondAdShows, 1, "show(from:) after a close must show the next ad")
     }
 
-    func testInterstitialControllerDidDisplayNotifiesDelegate() {
+    func testInterstitialControllerNotifiesDelegateOfDisplayOncePerShow() {
         let adUnit = BaseInterstitialAdUnit(
             configID: "test",
             minSizePerc: nil,
@@ -293,8 +293,11 @@ class BaseInterstitialAdUnitTest: XCTestCase {
         )
         let delegate = BaseInterstitialDelegate()
         adUnit.delegate = delegate
+        let controller = InterstitialController(bid: makeBid(type: "video"), configId: "test")
+        controller.interactionDelegate = adUnit
 
-        adUnit.interstitialControllerDidDisplay(MockInterstitialController())
+        controller.adDidDisplay()
+        controller.adDidDisplay()
 
         XCTAssertEqual(delegate.displayCount, 1)
     }
