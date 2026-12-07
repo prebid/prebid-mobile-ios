@@ -26,6 +26,9 @@ class VastWrapperAd: VastAbstractAd {
     var followAdditionalWrappers = true
     var allowMultipleAds = false
     var fallbackOnNoAd = false
+    /// The stand-alone InLine ad that takes this Wrapper's place when it leads to no ads (`fallbackOnNoAd`),
+    /// in a response limited to one ad. Set by the ads builder.
+    var fallbackAd: VastAbstractAd?
 
     override init() {
         super.init()

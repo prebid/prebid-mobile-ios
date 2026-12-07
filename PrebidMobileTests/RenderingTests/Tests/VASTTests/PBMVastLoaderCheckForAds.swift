@@ -426,6 +426,21 @@ class PBMVastLoaderCheckForAds : XCTestCase {
                                  expectedErrorURLs: [], expectedError: nil)
     }
 
+    // VAST 4.3, section 3.19: below a Wrapper with followAdditionalWrappers="false", Wrappers are ignored.
+    // The response is limited to one ad, and that ad is its InLine ad, not the ignored Wrapper before it.
+    func testIgnoredWrapperLeavesTheInLineAd() throws {
+        let root = "<VAST version=\"4.3\"><Error><![CDATA[http://error/root?code=[ERRORCODE]]]></Error>"
+            + wrapperAdXML("http://wrapper/second", errors: ["http://error/second?code=[ERRORCODE]"],
+                           followAdditionalWrappers: false)
+            + "</VAST>"
+        let second = "<VAST version=\"4.3\">"
+            + wrapperAdXML("http://wrapper/ignored", errors: ["http://error/ignored?code=[ERRORCODE]"])
+            + (try inlineAdXML())
+            + "</VAST>"
+        assertExactErrorRequests(rootXML: root, responses: ["http://wrapper/second": second],
+                                 expectedErrorURLs: [], expectedError: nil)
+    }
+
     func testNoAdWithoutFallbackOnNoAdFailsTheLoad() throws {
         let root = "<VAST version=\"4.3\"><Error><![CDATA[http://error/root?code=[ERRORCODE]]]></Error>"
             + wrapperAdXML("http://wrapper/empty", errors: ["http://error/wrapper?code=[ERRORCODE]"])
@@ -480,10 +495,11 @@ class PBMVastLoaderCheckForAds : XCTestCase {
     }
 
     private func wrapperAdXML(_ url: String, errors: [String], allowMultipleAds: Bool = false,
-                              fallbackOnNoAd: Bool? = nil) -> String {
+                              fallbackOnNoAd: Bool? = nil, followAdditionalWrappers: Bool? = nil) -> String {
         let errorXML = errors.map { "<Error><![CDATA[\($0)]]></Error>" }.joined()
         let fallbackAttribute = fallbackOnNoAd.map { " fallbackOnNoAd=\"\($0)\"" } ?? ""
-        return "<Ad id=\"1\"><Wrapper allowMultipleAds=\"\(allowMultipleAds)\"\(fallbackAttribute)>"
+        let followAttribute = followAdditionalWrappers.map { " followAdditionalWrappers=\"\($0)\"" } ?? ""
+        return "<Ad id=\"1\"><Wrapper allowMultipleAds=\"\(allowMultipleAds)\"\(fallbackAttribute)\(followAttribute)>"
             + "<AdSystem>test</AdSystem>" + errorXML
             + "<VASTAdTagURI><![CDATA[\(url)]]></VASTAdTagURI></Wrapper></Ad>"
     }
