@@ -717,7 +717,7 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
 
     private func MRAID_updateCurrentAppOrientation(isLocked locked: Bool) {
         // `UIApplication.shared` traps host-less (playbook S2.5-E); the ObjC original read a nil application as "not portrait".
-        let isPortrait = Functions.resolvedApplication?.statusBarOrientation.isPortrait ?? false
+        let isPortrait = Functions.resolvedApplication?.pbmInterfaceOrientation.isPortrait ?? false
         evaluateJavaScript(MRAIDJavascriptCommands.updateCurrentAppOrientation(isPortrait ? "portrait" : "landscape", locked: locked))
     }
 
@@ -887,7 +887,7 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
     // MARK: - Orientation changing support
 
     func onStatusBarOrientationChanged() {
-        let isPortrait = Functions.resolvedApplication?.statusBarOrientation == .portrait ? "true" : "false"
+        let isPortrait = Functions.resolvedApplication?.pbmInterfaceOrientation == .portrait ? "true" : "false"
         Log.info("Orientation is portrait: \(isPortrait)")
 
         internalWebView.scrollView.contentOffset = CGPoint(x: 0.0, y: 0.0)
