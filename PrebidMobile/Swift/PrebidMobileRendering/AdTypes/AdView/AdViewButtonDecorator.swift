@@ -72,8 +72,8 @@ class AdViewButtonDecorator: NSObject {
     }
     
     func getButtonConstraintConstant() -> CGFloat {
-        let screenWidth = UIApplication.shared.statusBarOrientation.isPortrait ? UIScreen.main.bounds.width : UIScreen.main.bounds.height
-        var btnConstraintConstant = (screenWidth * buttonArea) / 2
+        let shortestSide = Functions.shortestScreenSide
+        var btnConstraintConstant = (shortestSide * buttonArea) / 2
         
         if btnConstraintConstant > 30 || btnConstraintConstant < 5 {
             btnConstraintConstant = PrebidConstants.BUTTON_CONSTRAINT.doubleValue
@@ -83,8 +83,8 @@ class AdViewButtonDecorator: NSObject {
     }
     
     func getButtonSize() -> CGSize {
-        let screenWidth = UIApplication.shared.statusBarOrientation.isPortrait ? UIScreen.main.bounds.width : UIScreen.main.bounds.height
-        let btnSizeValue = screenWidth * buttonArea
+        let shortestSide = Functions.shortestScreenSide
+        let btnSizeValue = shortestSide * buttonArea
         return CGSize(width: btnSizeValue, height: btnSizeValue)
     }
     

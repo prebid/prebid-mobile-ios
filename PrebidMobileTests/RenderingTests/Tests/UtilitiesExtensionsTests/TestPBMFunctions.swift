@@ -259,7 +259,7 @@ class TestFunctions: XCTestCase {
         XCTAssert(expected == actual, "Expected \(expected), got \(actual)")
         
         //Test with visible status bar in landscape
-        mockApplication.statusBarOrientation = .landscapeLeft
+        mockApplication.pbmInterfaceOrientation = .landscapeLeft
         expected = 1.0
         actual = Functions.statusBarHeight(application:mockApplication)
         XCTAssert(expected == actual, "Expected \(expected), got \(actual)")

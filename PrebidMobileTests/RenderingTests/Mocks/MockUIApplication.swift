@@ -20,7 +20,7 @@ class MockUIApplication: NSObject, PBMUIApplicationProtocol {
 
     var statusBarFrame = CGRect(x: 0.0, y: 0.0, width: 1.0, height:2.0)
     var isStatusBarHidden = false
-    var statusBarOrientation = UIInterfaceOrientation.portrait
+    var pbmInterfaceOrientation = UIInterfaceOrientation.portrait
     var pbmKeyWindow: UIWindow?
 
     var openURLClosure:((URL)->Bool)?

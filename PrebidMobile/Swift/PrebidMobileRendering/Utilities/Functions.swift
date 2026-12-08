@@ -286,7 +286,7 @@ class Functions: NSObject {
 
     static func statusBarHeight(application: PBMUIApplicationProtocol) -> CGFloat {
         guard !application.isStatusBarHidden else { return 0 }
-        if application.statusBarOrientation.isPortrait {
+        if application.pbmInterfaceOrientation.isPortrait {
             return application.statusBarFrame.size.height
         }
         return application.statusBarFrame.size.width
@@ -296,6 +296,13 @@ class Functions: NSObject {
 
     static var deviceScreenSize: CGSize {
         UIScreen.main.bounds.size
+    }
+
+    /// The shorter side of the screen: its width in portrait, its height in landscape.
+    /// `UIScreen.main.bounds` follows the interface orientation, so no orientation lookup is needed.
+    static var shortestScreenSide: CGFloat {
+        let screenSize = deviceScreenSize
+        return min(screenSize.width, screenSize.height)
     }
 
     static var deviceMaxSize: CGSize {

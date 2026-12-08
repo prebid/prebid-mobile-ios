@@ -989,7 +989,7 @@ class PBMWebViewTest : XCTestCase, WebViewDelegate {
             webView.prepareForMRAID(withRootViewController: UIViewController())
         }
         
-        let orient = UIApplication.shared.statusBarOrientation;
+        let orient = UIApplication.shared.pbmInterfaceOrientation
         let orientationStr = orient.isPortrait ? "portrait" : "landscape"
         
         expectationCommandExecuted = expectation(description: "expectationCommandExecuted")
