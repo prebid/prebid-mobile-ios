@@ -969,41 +969,102 @@ class PBMWebViewTest : XCTestCase, WebViewDelegate {
         waitForExpectations(timeout: 7)
     }
     
-    func testGetCurrentAppOrientation() {
+    func testGetCurrentAppOrientationPortrait() {
+        checkCurrentAppOrientation(.portrait, sends: "portrait")
+    }
+
+    func testGetCurrentAppOrientationLandscape() {
+        checkCurrentAppOrientation(.landscapeLeft, sends: "landscape")
+    }
+
+    // The test bundle has no application, so the web view's window belongs to a screen-based scene
+    // whose orientation is unknown, and the orientation comes from the injected application.
+    private func checkCurrentAppOrientation(_ orientation: UIInterfaceOrientation, sends expected: String) {
+        let mockApplication = MockUIApplication()
+        mockApplication.pbmInterfaceOrientation = orientation
+        Functions.application = mockApplication
+        defer { Functions.application = nil }
+
         let frame = CGRect(x: 0.0, y: 0.0, width: 100.0, height: 100.0)
-        
+
         let webView = makeWebView(frame: frame)
         webView.delegate = self
-        
-        let window: UIWindow = {
-            if #available(iOS 13.0, *) {
-                return UIWindow()
-            } else {
-                return UIWindow(frame: frame) // prevent CGRectZero
-            }
-        }()
+
+        let window = UIWindow(frame: frame)
         window.addSubview(webView)
         window.isHidden = false
-        
+
         readyToDisplayBlock = {
             webView.prepareForMRAID(withRootViewController: UIViewController())
         }
-        
-        let orient = UIApplication.shared.pbmInterfaceOrientation
-        let orientationStr = orient.isPortrait ? "portrait" : "landscape"
-        
+
         expectationCommandExecuted = expectation(description: "expectationCommandExecuted")
-        
+
         webView.jsEvaluatingCompletion = { jsCommand, jsRes, error in
-            if jsCommand ==  MRAIDJavascriptCommands.updateCurrentAppOrientation(orientationStr,
-                                                                                    locked: false){
+            if jsCommand == MRAIDJavascriptCommands.updateCurrentAppOrientation(expected, locked: false) {
                 self.expectationCommandExecuted?.fulfill()
             }
         }
-        
+
         webView.loadHTML(testHTML, baseURL:nil, injectMraidJs: true)
-        
+
         waitForExpectations(timeout: 7)
+    }
+
+    // iOS 27 posts no status bar notification when the interface rotates, so the web view learns
+    // of it from its window scene's geometry. It tells the ad only once it has sent an
+    // orientation, and only when the orientation has changed since.
+    func testSceneGeometryChangeUpdatesAppOrientation() {
+        let mockApplication = MockUIApplication()
+        mockApplication.pbmInterfaceOrientation = .portrait
+        Functions.application = mockApplication
+        defer { Functions.application = nil }
+
+        let webView = makeWebView(frame: CGRect(x: 0.0, y: 0.0, width: 100.0, height: 100.0))
+        webView.delegate = self
+
+        let portrait = MRAIDJavascriptCommands.updateCurrentAppOrientation("portrait", locked: false)
+        let landscape = MRAIDJavascriptCommands.updateCurrentAppOrientation("landscape", locked: false)
+
+        var orientationCommands: [String] = []
+        let portraitSent = expectation(description: "portrait sent")
+        let landscapeSent = expectation(description: "landscape sent")
+        webView.jsEvaluatingCompletion = { jsCommand, _, _ in
+            guard let jsCommand, jsCommand == portrait || jsCommand == landscape else {
+                return
+            }
+            orientationCommands.append(jsCommand)
+            if jsCommand == portrait {
+                portraitSent.fulfill()
+            } else {
+                landscapeSent.fulfill()
+            }
+        }
+
+        // Nothing has been sent to the ad yet.
+        webView.onSceneGeometryChanged()
+
+        readyToDisplayBlock = {
+            webView.prepareForMRAID(withRootViewController: UIViewController())
+        }
+        webView.loadHTML(testHTML, baseURL: nil, injectMraidJs: true)
+        wait(for: [portraitSent], timeout: 7)
+
+        // The geometry changed without a rotation.
+        webView.onSceneGeometryChanged()
+
+        mockApplication.pbmInterfaceOrientation = .landscapeLeft
+        webView.onSceneGeometryChanged()
+        wait(for: [landscapeSent], timeout: 7)
+
+        // Already sent.
+        webView.onSceneGeometryChanged()
+
+        let noMoreCommands = expectation(description: "no more orientation commands")
+        noMoreCommands.isInverted = true
+        wait(for: [noMoreCommands], timeout: 1)
+
+        XCTAssertEqual(orientationCommands, [portrait, landscape])
     }
     
     // MARK: - Other

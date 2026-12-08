@@ -63,6 +63,13 @@ public class ModalViewController: UIViewController {
         setNeedsStatusBarAppearanceUpdate()
     }
 
+    public override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+
+        // The close button is sized from its window, which it may not have been in when it was added.
+        closeButtonDecorator.updateButtonConstraintsIfNeeded()
+    }
+
     public override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         

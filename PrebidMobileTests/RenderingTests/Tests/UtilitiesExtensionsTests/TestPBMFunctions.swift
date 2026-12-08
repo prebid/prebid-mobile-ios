@@ -250,39 +250,39 @@ class TestFunctions: XCTestCase {
     }
     
     func testStatusBarHeight() {
-        
+
         let mockApplication = MockUIApplication()
 
-        //Test with default (visible status bar in portrait)
-        var expected:CGFloat = 2.0
-        var actual = Functions.statusBarHeight(application:mockApplication)
-        XCTAssert(expected == actual, "Expected \(expected), got \(actual)")
-        
-        //Test with visible status bar in landscape
-        mockApplication.pbmInterfaceOrientation = .landscapeLeft
-        expected = 1.0
-        actual = Functions.statusBarHeight(application:mockApplication)
-        XCTAssert(expected == actual, "Expected \(expected), got \(actual)")
+        // Visible status bar in portrait (the mock's default frame is 1x2).
+        XCTAssertEqual(Functions.statusBarHeight(application: mockApplication), 2.0)
 
-        //Test with hidden status bar
-        mockApplication.isStatusBarHidden = true
-        expected = 0.0
-        actual = Functions.statusBarHeight(application:mockApplication)
-        XCTAssert(expected == actual, "Expected \(expected), got \(actual)")
+        // In landscape the frame is wide and short, because the scene's coordinates follow the
+        // interface orientation; the height is still the bar's thickness, not its length.
+        mockApplication.pbmInterfaceOrientation = .landscapeLeft
+        mockApplication.pbmStatusBarFrame = CGRect(x: 0.0, y: 0.0, width: 1180.0, height: 24.0)
+        XCTAssertEqual(Functions.statusBarHeight(application: mockApplication), 24.0)
+
+        // A hidden status bar has a zero frame.
+        mockApplication.pbmStatusBarFrame = .zero
+        XCTAssertEqual(Functions.statusBarHeight(application: mockApplication), 0.0)
+
+        // A null frame, what `UIApplication.statusBarFrame` returns on iOS 27, has no height either.
+        mockApplication.pbmStatusBarFrame = .null
+        XCTAssertEqual(Functions.statusBarHeight(application: mockApplication), 0.0)
     }
 
     // The no-argument overload must resolve through the `Functions.application`
     // injection seam before falling back to the real shared application.
     func testStatusBarHeightUsesInjectedApplication() {
         let mockApplication = MockUIApplication()
-        mockApplication.statusBarFrame = CGRect(x: 0.0, y: 0.0, width: 3.0, height: 4.0)
+        mockApplication.pbmStatusBarFrame = CGRect(x: 0.0, y: 0.0, width: 3.0, height: 4.0)
 
         Functions.application = mockApplication
         defer { Functions.application = nil }
 
         XCTAssertEqual(Functions.statusBarHeight, 4.0)
 
-        mockApplication.isStatusBarHidden = true
+        mockApplication.pbmStatusBarFrame = .zero
         XCTAssertEqual(Functions.statusBarHeight, 0.0)
     }
 
@@ -294,7 +294,7 @@ class TestFunctions: XCTestCase {
 
         let mockApplication = MockUIApplication()
         mockApplication.pbmKeyWindow = keyWindow
-        mockApplication.statusBarFrame = CGRect(x: 0.0, y: 0.0, width: 3.0, height: 4.0)
+        mockApplication.pbmStatusBarFrame = CGRect(x: 0.0, y: 0.0, width: 3.0, height: 4.0)
 
         Functions.application = mockApplication
         defer { Functions.application = nil }

@@ -16,7 +16,6 @@
 import UIKit
 
 protocol PBMUIApplicationProtocol: NSObjectProtocol {
-    var isStatusBarHidden: Bool { get }
 
     /// The orientation of the app's interface.
     ///
@@ -24,7 +23,11 @@ protocol PBMUIApplicationProtocol: NSObjectProtocol {
     /// iOS 13, returns `.unknown` on iOS 27, which every `isPortrait` check read as landscape.
     var pbmInterfaceOrientation: UIInterfaceOrientation { get }
 
-    var statusBarFrame: CGRect { get }
+    /// The frame of the status bar in the app's window scene, `.zero` when the status bar is hidden.
+    ///
+    /// Read from the scene's `statusBarManager`: `UIApplication.statusBarFrame`, deprecated
+    /// since iOS 13, returns `CGRect.null` on iOS 27 whether the status bar is shown or not.
+    var pbmStatusBarFrame: CGRect { get }
 
     /// The window the SDK measures safe-area insets against.
     ///
@@ -50,17 +53,40 @@ extension UIApplication: PBMUIApplicationProtocol {
     }
 
     var pbmInterfaceOrientation: UIInterfaceOrientation {
-        let scenes = connectedScenes.compactMap { $0 as? UIWindowScene }
-        let scene = pbmKeyWindow?.windowScene
-            ?? scenes.first { $0.activationState == .foregroundActive }
-            ?? scenes.first
+        pbmWindowScene?.pbmInterfaceOrientation ?? .unknown
+    }
 
-        guard let scene else { return .unknown }
+    var pbmStatusBarFrame: CGRect {
+        pbmWindowScene?.statusBarManager?.statusBarFrame ?? .zero
+    }
 
-        if #available(iOS 26.0, *) {
-            return scene.effectiveGeometry.interfaceOrientation
+    /// The scene app-wide values are read from: the key window's, else an application scene,
+    /// preferring an active one. An external display's scene is never chosen. With no key
+    /// window and several active application scenes, which one is used is unspecified.
+    private var pbmWindowScene: UIWindowScene? {
+        if let scene = pbmKeyWindow?.windowScene {
+            return scene
         }
-        
-        return scene.interfaceOrientation
+
+        let scenes = connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .filter { $0.session.role == .windowApplication }
+
+        return scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+    }
+}
+
+extension UIWindowScene {
+
+    /// The scene's interface orientation.
+    ///
+    /// `effectiveGeometry.interfaceOrientation` exists from iOS 16; `interfaceOrientation`,
+    /// deprecated in iOS 26, is only read on iOS 15.
+    var pbmInterfaceOrientation: UIInterfaceOrientation {
+        if #available(iOS 16.0, *) {
+            return effectiveGeometry.interfaceOrientation
+        }
+
+        return interfaceOrientation
     }
 }

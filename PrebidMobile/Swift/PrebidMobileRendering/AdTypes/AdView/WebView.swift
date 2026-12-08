@@ -75,6 +75,12 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
     // the last frame sent to an ad via onSizeChange
     private var mraidLastSentFrame = CGRect.zero
 
+    // the interface orientation behind the last updateCurrentAppOrientation, nil until one is sent
+    private var mraidLastSentOrientation: UIInterfaceOrientation?
+
+    // observes the geometry of the window scene the view is shown in
+    private var sceneGeometryObservation: NSKeyValueObservation?
+
     // polling
     private var isPollingForDocumentReady = false
 
@@ -437,6 +443,38 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
         }
     }
 
+    // iOS 27 posts no status bar notification when the interface rotates, so the view also
+    // watches the geometry of the window scene it is shown in.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        observeSceneGeometry()
+    }
+
+    private func observeSceneGeometry() {
+        sceneGeometryObservation = nil
+
+        guard #available(iOS 16.0, *), let scene = window?.windowScene else {
+            return
+        }
+
+        sceneGeometryObservation = scene.observe(\.effectiveGeometry) { [weak self] _, _ in
+            DispatchQueue.main.async {
+                self?.onSceneGeometryChanged()
+            }
+        }
+    }
+
+    // Updates the ad when the interface has rotated since the orientation was last sent to it.
+    // Before that, `prepareForMRAID(withRootViewController:)` sends the current values.
+    func onSceneGeometryChanged() {
+        guard let sentOrientation = mraidLastSentOrientation,
+              (currentInterfaceOrientation ?? .unknown) != sentOrientation else {
+            return
+        }
+
+        onStatusBarOrientationChanged()
+    }
+
     // update the mraid layout information whenever the frame changes (including on rotation) so the ad can resize itself
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -716,9 +754,23 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
     }
 
     private func MRAID_updateCurrentAppOrientation(isLocked locked: Bool) {
-        // `UIApplication.shared` traps host-less (playbook S2.5-E); the ObjC original read a nil application as "not portrait".
-        let isPortrait = Functions.resolvedApplication?.pbmInterfaceOrientation.isPortrait ?? false
-        evaluateJavaScript(MRAIDJavascriptCommands.updateCurrentAppOrientation(isPortrait ? "portrait" : "landscape", locked: locked))
+        // The ObjC original read a nil application as "not portrait".
+        let orientation = currentInterfaceOrientation ?? .unknown
+        mraidLastSentOrientation = orientation
+        evaluateJavaScript(MRAIDJavascriptCommands.updateCurrentAppOrientation(orientation.isPortrait ? "portrait" : "landscape", locked: locked))
+    }
+
+    // The orientation of the interface the ad is shown in: its own window scene's, so that an ad in
+    // another scene than the key window's (another iPad window, an external display) gets its own.
+    // Otherwise it is the application's, and nil host-less. A window outside any app scene, as in a
+    // process without an application, belongs to a screen-based scene whose orientation is unknown.
+    private var currentInterfaceOrientation: UIInterfaceOrientation? {
+        if let orientation = window?.windowScene?.pbmInterfaceOrientation, orientation != .unknown {
+            return orientation
+        }
+
+        // `UIApplication.shared` traps host-less (playbook S2.5-E).
+        return Functions.resolvedApplication?.pbmInterfaceOrientation
     }
 
     // MARK: - Functions for getting data out of mraid.js
@@ -887,7 +939,7 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
     // MARK: - Orientation changing support
 
     func onStatusBarOrientationChanged() {
-        let isPortrait = Functions.resolvedApplication?.pbmInterfaceOrientation == .portrait ? "true" : "false"
+        let isPortrait = currentInterfaceOrientation == .portrait ? "true" : "false"
         Log.info("Orientation is portrait: \(isPortrait)")
 
         internalWebView.scrollView.contentOffset = CGPoint(x: 0.0, y: 0.0)
