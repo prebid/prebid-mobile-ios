@@ -19,6 +19,10 @@ import Foundation
 // (VAST 4.3, section 2.3.6.3).
 enum VastErrorCode: Int {
 
+    // Wrapper limit reached: too many Wrapper responses with no InLine response. Reported to every
+    // Wrapper in the chain (section 2.3.5.1).
+    case wrapperLimitReached = 302
+
     // No VAST response after one or more Wrappers. Reported for a no-ad response (section 2.3.6.4).
     case noAdAfterWrappers = 303
 
