@@ -335,6 +335,35 @@ class BaseInterstitialAdUnitTest: XCTestCase {
         XCTAssertEqual(eventHandler.showCount, 1, "show(from:) must wait until the presented ad is dismissed")
     }
 
+    // A plugin renderer's controller calls the ad unit directly, so InterstitialController's own check
+    // doesn't apply. One that reports the display for each creative (the video, then the end card)
+    // still reaches the app once per show, and the next show is reported again.
+    func testPluginControllerDisplayReachesTheDelegateOncePerShow() {
+        let adUnit = BaseInterstitialAdUnit(
+            configID: "test",
+            minSizePerc: nil,
+            eventHandler: InterstitialEventHandlerStandalone()
+        )
+        let delegate = BaseInterstitialDelegate()
+        adUnit.delegate = delegate
+        let adLoader = InterstitialAdLoader(delegate: adUnit, eventHandler: InterstitialEventHandlerStandalone())
+        let firstController = MockInterstitialController()
+        let secondController = MockInterstitialController()
+
+        adUnit.interstitialAdLoader(adLoader, loadedAd: { _ in }, isReadyBlock: { true })
+        adUnit.show(from: UIViewController())
+        adUnit.interstitialControllerDidDisplay(firstController)
+        adUnit.interstitialControllerDidDisplay(firstController)
+        XCTAssertEqual(delegate.displayCount, 1, "The end card's display must not reach the delegate")
+
+        adUnit.interstitialControllerDidCloseAd(firstController)
+        adUnit.interstitialAdLoader(adLoader, loadedAd: { _ in }, isReadyBlock: { true })
+        adUnit.show(from: UIViewController())
+        adUnit.interstitialControllerDidDisplay(secondController)
+
+        XCTAssertEqual(delegate.displayCount, 2, "The next show must be reported")
+    }
+
     // MARK: - Server-side video controls
 
     // The bid response can carry `ext.prebid.passthrough[].adconfiguration`. Those values belong to

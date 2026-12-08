@@ -69,6 +69,10 @@ class BaseInterstitialAdUnit:
     private var isReadyBlock: (() -> Bool)?
     private var adLoader: InterstitialAdLoader?
     private var isExpired = false
+    /// Whether the delegate has heard that the current ad is on screen. A plugin renderer's controller
+    /// calls `interstitialControllerDidDisplay` directly and may call it again for a creative that
+    /// follows, such as an end card. Only touched on the main thread.
+    private var isDisplayReported = false
     
     private weak var targetController: UIViewController?
     
@@ -141,6 +145,7 @@ class BaseInterstitialAdUnit:
         isReadyBlock = nil
         currentAdBlock = showBlock
         showBlock = nil
+        isDisplayReported = false
         
         delegate?.callDelegate_willPresentAd()
         targetController = controller
@@ -231,6 +236,8 @@ class BaseInterstitialAdUnit:
     /// Called when the ad in the interstitial controller is on screen.
     func interstitialControllerDidDisplay(_ interstitialController: PrebidMobileInterstitialControllerProtocol) {
         assert(Thread.isMainThread, "Expected to only be called on the main thread")
+        guard !isDisplayReported else { return }
+        isDisplayReported = true
         delegate?.callDelegate_didDisplayAd()
     }
     
