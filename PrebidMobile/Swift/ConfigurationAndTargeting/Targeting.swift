@@ -115,6 +115,25 @@ public class Targeting: NSObject {
         UserConsentDataManager.shared.isAllowedAccessDeviceData()
     }
     
+    /// Makes the SDK trust the GDPR applicability signal when it decides whether TCF consent
+    /// governs access to device data.
+    ///
+    /// The signal is `subjectToGDPR` if the publisher set it, or otherwise `IABTCF_gdprApplies`
+    /// written by the CMP.
+    ///
+    /// By default (`false`), a TCF Purpose 1 refusal withholds device data, such as the advertising
+    /// identifier, even when the signal says GDPR does not apply. Some CMPs write the `IABTCF_` keys
+    /// in every region, with `IABTCF_gdprApplies = 0` and an all-zero `IABTCF_PurposeConsents`
+    /// outside the EEA.
+    ///
+    /// When `true` and the signal says GDPR does not apply, the SDK doesn't apply the TCF purposes
+    /// and reads device data whatever their values. Nothing changes when GDPR applies or when its
+    /// applicability is unknown. Consent strings are still sent unchanged.
+    public var trustGDPRApplies: Bool {
+        set { UserConsentDataManager.shared.trustGDPRApplies = newValue }
+        get { UserConsentDataManager.shared.trustGDPRApplies }
+    }
+    
     /// This value forces SDK to choose targeting info of the winning bid
     public var forceSdkToChooseWinner : Bool = false
     

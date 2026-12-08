@@ -134,29 +134,37 @@ class UserConsentDataManager: NSObject {
         return purposeConsent
     }
     
-    //fetch advertising identifier based TCF 2.0 Purpose1 value
-    //truth table
+    /// When `true`, the SDK trusts the GDPR applicability signal: TCF Purpose 1 governs device
+    /// data access only where GDPR applies. See `isAllowedAccessDeviceData()`.
+    var trustGDPRApplies = false
+    
+    // Whether the SDK may read device data such as the advertising identifier,
+    // based on the TCF 2.0 Purpose 1 value.
+    //
+    // Default truth table:
     /*
                         deviceAccessConsent=true  deviceAccessConsent=false  deviceAccessConsent undefined
      gdprApplies=false        Yes, read IDFA       No, don’t read IDFA           Yes, read IDFA
      gdprApplies=true         Yes, read IDFA       No, don’t read IDFA           No, don’t read IDFA
      gdprApplies=undefined    Yes, read IDFA       No, don’t read IDFA           Yes, read IDFA
      */
+    // With `trustGDPRApplies` set, the gdprApplies=false row is "Yes" in every column:
+    // TCF purposes do not govern a request when GDPR is known not to apply, and some CMPs
+    // write an all-zero purpose string outside the EEA. The other rows are unchanged.
     func isAllowedAccessDeviceData() -> Bool {
         let deviceAccessConsent = getDeviceAccessConsent()
+        let subjectToGDPR = subjectToGDPR
         
-        // deviceAccess undefined and gdprApplies undefined
-        if deviceAccessConsent == nil && subjectToGDPR == nil {
+        if trustGDPRApplies && subjectToGDPR == false {
             return true
         }
         
-        // deviceAccess undefined and gdprApplies false
-        if deviceAccessConsent == nil && subjectToGDPR == false {
+        // deviceAccess undefined and gdprApplies undefined or false
+        if deviceAccessConsent == nil && subjectToGDPR != true {
             return true
         }
         
-        // gdprApplies = true
-        // deviceAccess is set (true/false) or still is nil (i.e. false)
+        // deviceAccess is set (true/false), or is undefined while gdprApplies is true (i.e. false)
         return deviceAccessConsent ?? false
     }
 }

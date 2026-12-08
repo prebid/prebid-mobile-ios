@@ -52,6 +52,7 @@ class UserConsentDataManagerTest: XCTestCase {
         UserConsentDataManager.shared.gdprConsentString = nil
         UserConsentDataManager.shared.purposeConsents = nil
         UserConsentDataManager.shared.subjectToGDPR = nil
+        UserConsentDataManager.shared.trustGDPRApplies = false
     }
     
     func testIABTCF_ConsentString() {
@@ -402,6 +403,71 @@ class UserConsentDataManagerTest: XCTestCase {
     }
     
     func testCanAccessDeviceDataGDPRUndefined() {
+        let userConsentManager = UserConsentDataManager.shared
+        
+        // deviceAccessConsent undefined -> YES
+        XCTAssertTrue(userConsentManager.isAllowedAccessDeviceData())
+        
+        // deviceAccessConsent 0 -> NO
+        self.setPurposeConsentsString(val: purposeConsentsString0)
+        XCTAssertFalse(userConsentManager.isAllowedAccessDeviceData())
+        
+        // deviceAccessConsent 1 -> YES
+        self.setPurposeConsentsString(val: purposeConsentsString1)
+        XCTAssertTrue(userConsentManager.isAllowedAccessDeviceData())
+    }
+    
+    // With trustGDPRApplies, the gdprApplies=false row is "Yes" in every column.
+    func testCanAccessDeviceDataGDPRFalseTrustGDPRApplies() {
+        Targeting.shared.trustGDPRApplies = true
+        self.setSubjectToGDPR(tcf: TCF.v2, bool: false)
+        
+        let userConsentManager = UserConsentDataManager.shared
+        
+        // deviceAccessConsent undefined -> YES
+        XCTAssertTrue(userConsentManager.isAllowedAccessDeviceData())
+        
+        // deviceAccessConsent 0 -> YES: a CMP that writes an all-zero string outside GDPR
+        self.setPurposeConsentsString(val: purposeConsentsString0)
+        XCTAssertTrue(userConsentManager.isAllowedAccessDeviceData())
+        
+        // deviceAccessConsent 1 -> YES
+        self.setPurposeConsentsString(val: purposeConsentsString1)
+        XCTAssertTrue(userConsentManager.isAllowedAccessDeviceData())
+    }
+    
+    func testCanAccessDeviceDataPublisherGDPRFalseTrustGDPRApplies() {
+        Targeting.shared.trustGDPRApplies = true
+        self.setSubjectToGDPR(tcf: TCF.v2, bool: true)
+        self.setPurposeConsentsString(val: purposeConsentsString0)
+        
+        // The publisher's value takes precedence over the CMP's.
+        Targeting.shared.subjectToGDPR = false
+        
+        XCTAssertTrue(UserConsentDataManager.shared.isAllowedAccessDeviceData())
+    }
+    
+    func testCanAccessDeviceDataGDPRTrueTrustGDPRApplies() {
+        Targeting.shared.trustGDPRApplies = true
+        self.setSubjectToGDPR(tcf: TCF.v2, bool: true)
+        
+        let userConsentManager = UserConsentDataManager.shared
+        
+        // deviceAccessConsent undefined -> NO
+        XCTAssertFalse(userConsentManager.isAllowedAccessDeviceData())
+        
+        // deviceAccessConsent 0 -> NO
+        self.setPurposeConsentsString(val: purposeConsentsString0)
+        XCTAssertFalse(userConsentManager.isAllowedAccessDeviceData())
+        
+        // deviceAccessConsent 1 -> YES
+        self.setPurposeConsentsString(val: purposeConsentsString1)
+        XCTAssertTrue(userConsentManager.isAllowedAccessDeviceData())
+    }
+    
+    func testCanAccessDeviceDataGDPRUndefinedTrustGDPRApplies() {
+        Targeting.shared.trustGDPRApplies = true
+        
         let userConsentManager = UserConsentDataManager.shared
         
         // deviceAccessConsent undefined -> YES
