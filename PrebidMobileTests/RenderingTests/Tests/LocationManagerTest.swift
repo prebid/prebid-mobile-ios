@@ -32,7 +32,15 @@ class LocationManagerTest: XCTestCase {
     
     let expectationTimeout: TimeInterval = 1
 
+    private var initialReadsCachedLocationOnStart = true
+
+    override func setUp() {
+        super.setUp()
+        initialReadsCachedLocationOnStart = Prebid.shared.readsCachedLocationOnStart
+    }
+
     override func tearDown() {
+        Prebid.shared.readsCachedLocationOnStart = initialReadsCachedLocationOnStart
         MockCLLocationManagerRendering.reset()
         super.tearDown()
     }
@@ -240,6 +248,70 @@ class LocationManagerTest: XCTestCase {
         PBMAssertEq(locationManager.coordinates.longitude, self.location.coordinate.longitude)
     }
     
+    func testCachedLocationIsReadOnSetupByDefault() {
+        XCTAssertTrue(Prebid.shared.readsCachedLocationOnStart)
+
+        let mockCLLocationManager = MockCLLocationManagerRendering(enableLocationServices: true, authorizationStatus: .authorizedAlways)
+        mockCLLocationManager.stubbedLocation = location
+
+        let locationManager = LocationManager(locationManager: mockCLLocationManager)
+
+        PBMAssertEq(mockCLLocationManager.locationReadCount, 1)
+        XCTAssert(locationManager.coordinatesAreValid)
+        PBMAssertEq(locationManager.coordinates.latitude, location.coordinate.latitude)
+        PBMAssertEq(locationManager.coordinates.longitude, location.coordinate.longitude)
+    }
+
+    func testCachedLocationIsNotReadWhenTheFlagIsOff() {
+        Prebid.shared.readsCachedLocationOnStart = false
+
+        let mockCLLocationManager = MockCLLocationManagerRendering(enableLocationServices: true, authorizationStatus: .authorizedAlways)
+        mockCLLocationManager.stubbedLocation = location
+
+        let locationManager = LocationManager(locationManager: mockCLLocationManager)
+
+        PBMAssertEq(mockCLLocationManager.locationReadCount, 0)
+        XCTAssertNil(locationManager.location)
+    }
+
+    // `setup(with:)` reads the flag when it runs, so turning it off after `LocationManager.shared`
+    // exists still prevents the read. `shared` cannot be rebuilt per test, so the assertion is on a
+    // manager that takes the same deferred-setup path.
+    func testCachedLocationIsNotReadWhenTheFlagIsTurnedOffAfterTheSharedManagerExists() {
+        XCTAssertNotNil(LocationManager.shared)
+
+        let mockCLLocationManager = MockCLLocationManagerRendering(enableLocationServices: true, authorizationStatus: .authorizedAlways)
+        mockCLLocationManager.stubbedLocation = location
+
+        let locationManager = LocationManager(makeLocationManager: { mockCLLocationManager })
+        Prebid.shared.readsCachedLocationOnStart = false
+
+        waitForDeferredSetup()
+
+        PBMAssertEq(mockCLLocationManager.locationReadCount, 0)
+        XCTAssertNil(locationManager.location)
+    }
+
+    func testCachedLocationIsNotReadWhenLocationUpdatesAreDisabled() {
+        let mockCLLocationManager = MockCLLocationManagerRendering(enableLocationServices: true, authorizationStatus: .authorizedAlways)
+        mockCLLocationManager.stubbedLocation = location
+
+        let locationManager = LocationManager(makeLocationManager: { mockCLLocationManager })
+        locationManager.locationUpdatesEnabled = false
+
+        waitForDeferredSetup()
+
+        PBMAssertEq(mockCLLocationManager.locationReadCount, 0)
+        XCTAssertNil(locationManager.location)
+    }
+
+    // The main queue is FIFO, so a block queued after the manager was built runs after its setup.
+    private func waitForDeferredSetup() {
+        let setupHasRun = expectation(description: "Deferred setup has run")
+        DispatchQueue.main.async { setupHasRun.fulfill() }
+        wait(for: [setupHasRun], timeout: expectationTimeout)
+    }
+
     func testValidLocation() {
         XCTAssertTrue(location.isValid)
         
@@ -290,7 +362,16 @@ class MockCLLocationManagerRendering: NSObject, LocationManagerProtocol {
     weak var delegate: CLLocationManagerDelegate?
     var distanceFilter: CLLocationDistance = 0
     var desiredAccuracy: CLLocationAccuracy = 0
-    var location: CLLocation?
+    
+    // `CLLocationManager.location` blocks the main thread on a cache miss, so the tests assert on
+    // whether it was read at all, not only on what the SDK did with the result.
+    var stubbedLocation: CLLocation?
+    private(set) var locationReadCount = 0
+    
+    var location: CLLocation? {
+        locationReadCount += 1
+        return stubbedLocation
+    }
     
     static var mock_locationServicesEnabled = false
     static var mock_authorizationStatus = CLAuthorizationStatus.denied
