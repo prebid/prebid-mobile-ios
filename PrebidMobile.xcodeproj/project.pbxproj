@@ -178,6 +178,7 @@
 		FCBC058D023E4153999FF113 /* OneTimeClaim.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1915914C57640F7B472D99C /* OneTimeClaim.swift */; };
 		534C61442CB5619B0026119A /* MockVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 534C61432CB5619B0026119A /* MockVideoView.swift */; };
 		534C61462CB562E40026119A /* CloseActionManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 534C61452CB562E40026119A /* CloseActionManagerTests.swift */; };
+		4B6AD99546064208A0AF9CF9 /* OneTimeClaimTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0CD15E5E8D40B6BBA948E1 /* OneTimeClaimTests.swift */; };
 		53514CC62D01B5B900A480C0 /* InterstitialRenderingAdUnitTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53514CC52D01B5AF00A480C0 /* InterstitialRenderingAdUnitTest.swift */; };
 		53514CC82D01B5F900A480C0 /* RewardedAdUnitTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53514CC72D01B5F200A480C0 /* RewardedAdUnitTest.swift */; };
 		53514CF22D0851DE00A480C0 /* InterstitialControllerInteractionDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53514CF12D0851DE00A480C0 /* InterstitialControllerInteractionDelegate.swift */; };
@@ -910,6 +911,7 @@
 		B1915914C57640F7B472D99C /* OneTimeClaim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneTimeClaim.swift; sourceTree = "<group>"; };
 		534C61432CB5619B0026119A /* MockVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockVideoView.swift; sourceTree = "<group>"; };
 		534C61452CB562E40026119A /* CloseActionManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloseActionManagerTests.swift; sourceTree = "<group>"; };
+		CC0CD15E5E8D40B6BBA948E1 /* OneTimeClaimTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneTimeClaimTests.swift; sourceTree = "<group>"; };
 		53514CC52D01B5AF00A480C0 /* InterstitialRenderingAdUnitTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterstitialRenderingAdUnitTest.swift; sourceTree = "<group>"; };
 		53514CC72D01B5F200A480C0 /* RewardedAdUnitTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardedAdUnitTest.swift; sourceTree = "<group>"; };
 		53514CF12D0851DE00A480C0 /* InterstitialControllerInteractionDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterstitialControllerInteractionDelegate.swift; sourceTree = "<group>"; };
@@ -2708,6 +2710,7 @@
 				53B221D22A0E3DA900C91CCB /* PrebidJSLibraryManagerTests.swift */,
 				53138B2D2A713A7800B18B5C /* PrebidGAMVersionCheckerTest.swift */,
 				534C61452CB562E40026119A /* CloseActionManagerTests.swift */,
+				CC0CD15E5E8D40B6BBA948E1 /* OneTimeClaimTests.swift */,
 				53169F1A2D424289007355E8 /* ExternalUserIdTests.swift */,
 				53169F1C2D4243DE007355E8 /* UserUniqueIDTests.swift */,
 				E5D88C012F4517FA00E801C3 /* ViewExposureCheckerSystemUITests.swift */,
@@ -3456,6 +3459,7 @@
 				929638BD27AB20FB00D30F3D /* NativeDataTests.swift in Sources */,
 				925D5D762737B85400A8A2B5 /* PBMVastCreativeCompanionAdsTest.swift in Sources */,
 				534C61462CB562E40026119A /* CloseActionManagerTests.swift in Sources */,
+				4B6AD99546064208A0AF9CF9 /* OneTimeClaimTests.swift in Sources */,
 				925D5E6C2737F4DF00A8A2B5 /* PBMVastLoaderTestOMVerificationOneInline.swift in Sources */,
 				5398979E2CE495E90075234B /* BannerViewReloadTrackerTests.swift in Sources */,
 				925D5D912737C0A300A8A2B5 /* PBMUIViewTests.swift in Sources */,
