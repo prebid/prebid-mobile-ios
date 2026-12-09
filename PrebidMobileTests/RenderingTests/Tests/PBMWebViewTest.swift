@@ -1087,7 +1087,7 @@ class PBMWebViewTest : XCTestCase, WebViewDelegate {
         
         webView.loadHTML(testHTML, baseURL:nil, injectMraidJs: false)
         readyToDisplayBlock = {
-            webView.onStatusBarOrientationChanged()
+            webView.onInterfaceOrientationChanged()
         }
         
         waitForExpectations(timeout: 7)

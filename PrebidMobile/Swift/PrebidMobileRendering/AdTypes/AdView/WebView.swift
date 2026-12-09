@@ -439,7 +439,7 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
 
-            self.onStatusBarOrientationChanged()
+            self.onInterfaceOrientationChanged()
         }
     }
 
@@ -472,7 +472,7 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
             return
         }
 
-        onStatusBarOrientationChanged()
+        onInterfaceOrientationChanged()
     }
 
     // update the mraid layout information whenever the frame changes (including on rotation) so the ad can resize itself
@@ -938,7 +938,7 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
 
     // MARK: - Orientation changing support
 
-    func onStatusBarOrientationChanged() {
+    func onInterfaceOrientationChanged() {
         let isPortrait = currentInterfaceOrientation == .portrait ? "true" : "false"
         Log.info("Orientation is portrait: \(isPortrait)")
 
