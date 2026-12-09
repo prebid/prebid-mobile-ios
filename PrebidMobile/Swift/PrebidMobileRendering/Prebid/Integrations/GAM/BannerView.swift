@@ -533,7 +533,11 @@ extension BannerView : AdLoadFlowControllerDelegate, BannerAdLoaderDelegate {
     }
     
     func adLoadFlowControllerWillRequestPrimaryAd(_ adLoadFlowController: AdLoadFlowController) {
-        autoRefreshManager?.setupRefreshTimer()
+        // `stopRefresh()` can land while the bid request is out. The load still finishes,
+        // but it must not arm the next refresh.
+        if !isRefreshStopped {
+            autoRefreshManager?.setupRefreshTimer()
+        }
         eventHandler?.interactionDelegate = self
     }
     
