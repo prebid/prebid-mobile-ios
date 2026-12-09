@@ -93,8 +93,10 @@ class AdViewButtonDecorator: NSObject {
         return isMRAID ? 0 : btnConstraintConstant
     }
     
+    /// `buttonArea` of the shorter window side, but never under `BUTTON_SIZE_MIN`, so a small area
+    /// or a narrow Split View or Slide Over window still leaves a button that can be tapped.
     func getButtonSize() -> CGSize {
-        let btnSizeValue = shortestSide * buttonArea
+        let btnSizeValue = max(shortestSide * buttonArea, PrebidConstants.BUTTON_SIZE_MIN)
         return CGSize(width: btnSizeValue, height: btnSizeValue)
     }
     

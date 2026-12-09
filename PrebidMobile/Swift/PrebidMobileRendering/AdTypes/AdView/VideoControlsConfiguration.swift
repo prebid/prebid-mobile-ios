@@ -31,6 +31,7 @@ public class VideoControlsConfiguration: NSObject, NSCopying {
     
     /// This property indicates the area which the close button should occupy on the screen.
     /// Obtained from the field ext,prebid.passthrough[].adConfiguration.closebuttonarea or set by user.
+    /// The button is never smaller than 25pt.
     public var closeButtonArea: Double {
         set {
             if newValue <= 1 && newValue >= 0 {
@@ -58,6 +59,7 @@ public class VideoControlsConfiguration: NSObject, NSCopying {
     
     /// This property indicates the area which the skip button should occupy on the screen.
     /// Obtained from the field ext,prebid.passthrough[].adConfiguration.skipbuttonarea or set by user.
+    /// The button is never smaller than 25pt.
     public var skipButtonArea: Double {
         set {
             if newValue <= 1 && newValue >= 0 {

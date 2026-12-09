@@ -24,6 +24,7 @@
         "AdViewButtonDecoratorTests\/testDefaultButtonPosition()",
         "AdViewButtonDecoratorTests\/testGetButtonConstraintConstant()",
         "AdViewButtonDecoratorTests\/testGetButtonSize()",
+        "AdViewButtonDecoratorTests\/testGetButtonSizeMinimum()",
         "AdViewButtonDecoratorTests\/testGetButtonSizeWithoutWindow()",
         "AdViewButtonDecoratorTests\/testUpdateButtonConstraintsIfNeeded()",
         "AdViewButtonDecoratorTests\/testUpdateButtonConstraintsIfNeededAfterMovingIntoWindow()",
