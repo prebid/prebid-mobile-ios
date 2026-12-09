@@ -1476,7 +1476,7 @@ struct TestCaseManager {
                 setupCustomParams(for: interstitialController.prebidConfigId)
             }),
             
-            TestCase(title: "Video Interstitial With Countdown API 320x480 (In-App)",
+            TestCase(title: "Video Interstitial 320x480 With Countdown API (In-App)",
                      tags: [.video, .inapp, .server],
                      exampleVCStoryboardID: "AdapterViewController",
                      configurationClosure: { vc in
@@ -2398,7 +2398,7 @@ struct TestCaseManager {
                 setupCustomParams(for: rewardedAdController.prebidConfigId)
             }),
             
-            TestCase(title: "Video Rewarded Time Without Countdown API 320x480 (In-App)",
+            TestCase(title: "Video Rewarded Time 320x480 Without Countdown API (In-App)",
                      tags: [.interstitial, .video, .inapp, .server],
                      exampleVCStoryboardID: "AdapterViewController",
                      configurationClosure: { vc in
@@ -3148,7 +3148,7 @@ struct TestCaseManager {
                 setupCustomParams(for: admobInterstitialController.prebidConfigId)
             }),
             
-            TestCase(title: "Video Interstitial With Countdown 320x480 API (AdMob) [OK, OXB Adapter]",
+            TestCase(title: "Video Interstitial 320x480 With Countdown API (AdMob) [OK, OXB Adapter]",
                      tags: [.video, .admob, .server],
                      exampleVCStoryboardID: "AdapterViewController",
                      configurationClosure: { vc in
@@ -3329,7 +3329,7 @@ struct TestCaseManager {
                 setupCustomParams(for: admobRewardedAdController.prebidConfigId)
             }),
             
-            TestCase(title: "Video Rewarded Time Without Countdown 320x480 API (AdMob) [OK, OXB Adapter]",
+            TestCase(title: "Video Rewarded Time 320x480 Without Countdown API (AdMob) [OK, OXB Adapter]",
                      tags: [.interstitial, .video, .admob, .server],
                      exampleVCStoryboardID: "AdapterViewController",
                      configurationClosure: { vc in
@@ -3993,7 +3993,7 @@ struct TestCaseManager {
                 setupCustomParams(for: maxInterstitialController.prebidConfigId)
             }),
             
-            TestCase(title: "Video Interstitial With Countdown 320x480 API (MAX) [OK, OXB Adapter]",
+            TestCase(title: "Video Interstitial 320x480 With Countdown API (MAX) [OK, OXB Adapter]",
                      tags: [.video, .max, .server],
                      exampleVCStoryboardID: "AdapterViewController",
                      configurationClosure: { vc in
@@ -4175,7 +4175,7 @@ struct TestCaseManager {
                 setupCustomParams(for: maxRewardedAdController.prebidConfigId)
             }),
             
-            TestCase(title: "Video Rewarded 320x480 Time Without Countdown API (MAX) [OK, OXB Adapter]",
+            TestCase(title: "Video Rewarded Time 320x480 Without Countdown API (MAX) [OK, OXB Adapter]",
                      tags: [.interstitial, .video, .max, .server],
                      exampleVCStoryboardID: "AdapterViewController",
                      configurationClosure: { vc in

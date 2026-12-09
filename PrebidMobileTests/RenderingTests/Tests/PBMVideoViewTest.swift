@@ -728,6 +728,54 @@ class PBMVideoViewTest: XCTestCase, CreativeResolutionDelegate, CreativeViewDele
         XCTAssertFalse(progressBar.isHidden, "Replaying the video shows the countdown again")
     }
 
+    // The countdown runs for the VAST duration (whole seconds), and the media file is often a bit longer.
+    // Once playback passes the countdown, the ring must stay in the view so Watch Again can show it.
+    func testProgressIndicatorIsShownOnReplayWhenTheVideoRunsPastTheCountdown() throws {
+        let adConfiguration = AdConfiguration()
+        adConfiguration.isInterstitialAd = true
+        adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = true
+        adConfiguration.videoControlsConfig.isAutoCloseOnCompletionEnabled = false
+
+        let model = CreativeModel(adConfiguration: adConfiguration)
+        videoCreative = VideoCreative(
+            creativeModel: model,
+            transaction: UtilitiesForTesting.createEmptyTransaction(),
+            videoData: Data()
+        )
+
+        let videoView = videoCreative.videoView!
+        let videoURL = try XCTUnwrap(
+            Bundle(for: Self.self).url(forResource: "small", withExtension: "mp4")
+        )
+        let player = FixedTimePlayer(url: videoURL)
+        videoView.avPlayer = player
+        defer { videoView.avPlayer = nil }
+        videoView.progressBarDuration = 15
+        videoView.updateProgressBar()
+        videoView.progressBar?.duration = 15
+
+        player.reportedTime = CMTime(seconds: 15.2, preferredTimescale: 600)
+        let remainingTime = videoView.handlePeriodicTimeEvent()
+        XCTAssertLessThan(remainingTime, 0)
+
+        let progressBar = try XCTUnwrap(videoView.progressBar, "The ring is kept once the countdown has run out")
+        XCTAssertTrue(progressBar.isHidden, "The countdown is hidden once it has run out")
+        XCTAssertIdentical(progressBar.superview, videoView)
+
+        videoView.handleDidPlayToEndTime()
+        videoView.btnWatchAgainClick()
+
+        XCTAssertIdentical(videoView.progressBar, progressBar)
+        XCTAssertIdentical(progressBar.superview, videoView)
+        XCTAssertFalse(progressBar.isHidden, "Replaying the video shows the countdown again")
+
+        player.reportedTime = .zero
+        videoView.handlePeriodicTimeEvent()
+
+        XCTAssertFalse(progressBar.isHidden)
+        XCTAssertEqual(progressBar.value, 15, "The replay counts down from the start again")
+    }
+
     func testProgressIndicatorShownByDefaultForRewardedVideo() {
         let adConfiguration = AdConfiguration()
         adConfiguration.isRewarded = true
@@ -1180,6 +1228,12 @@ private final class StatusProbePlayer: AVPlayer {
         super.init()
     }
     override var currentItem: AVPlayerItem? { item }
+}
+
+// Reports a fixed playing time, so a test can put playback at any point without playing the file.
+private final class FixedTimePlayer: AVPlayer {
+    var reportedTime = CMTime.zero
+    override func currentTime() -> CMTime { reportedTime }
 }
 
 private final class StatusProbeVideoDelegate: NSObject, VideoViewDelegate {

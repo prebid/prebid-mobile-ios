@@ -368,6 +368,8 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         learnMoreButton.PBMAddBottomRightConstraintsWithMarginSize(CGSize(width: -25.0, height: -25.0))
     }
 
+    // Internal, not private, so tests can build the countdown for a given ad configuration
+    // without starting playback.
     func updateProgressBar() {
         progressBar?.removeFromSuperview()
         progressBar = nil
@@ -906,10 +908,9 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
             if remainingTime >= 0 {
                 progressBar?.updateProgress(remainingTime)
             } else {
-                if progressBar?.superview != nil {
-                    progressBar?.removeFromSuperview()
-                }
-                progressBar = nil
+                // Hidden, not removed: the media file often runs past `progressBarDuration`,
+                // and Watch Again shows the same ring again for the replay.
+                progressBar?.isHidden = true
             }
         }
 
