@@ -25,7 +25,10 @@ protocol AdLoadFlowControllerDelegate: NSObjectProtocol {
     func adLoadFlowControllerWillSendBidRequest(_ adLoadFlowController: AdLoadFlowController)
     func adLoadFlowControllerWillRequestPrimaryAd(_ adLoadFlowController: AdLoadFlowController)
 
-    // Hook to refuse an auto-refresh tick. A load that has already started is never gated:
-    // it runs to completion so the app always gets a callback for it.
+    /// Asked when an auto-refresh tick reaches the flow, through
+    /// `AdLoadFlowController.enqueueNextStepAttempt()`. Returning `false` refuses the tick.
+    ///
+    /// Not asked between the steps of a load in progress: once a load has started it runs
+    /// to completion, so the app always gets a success or failure callback for it.
     func adLoadFlowControllerShouldContinue(_ adLoadFlowController: AdLoadFlowController) -> Bool
 }
