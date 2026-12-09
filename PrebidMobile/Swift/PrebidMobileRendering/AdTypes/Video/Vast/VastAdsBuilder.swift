@@ -26,6 +26,10 @@ class VastAdsBuilder: NSObject {
 
     private static let builderFailedMessage = "VAST error: the ads builder is failed"
 
+    // An HTTP 204 (No Content) answer to a VASTAdTagURI is read as this VAST response without ads,
+    // so it is reported with 303 and `fallbackOnNoAd` applies, as for an empty `<VAST/>`.
+    private static let noContentResponse = Data(#"<VAST version="4.3"/>"#.utf8)
+
     private let dispatchQueue = DispatchQueue(label: "PBMVastLoaderQueue")
     private let serverConnection: PrebidServerConnectionProtocol
     private let maximumWrapperDepth = 5     // Per VAST 4.0 spec section 2.3.4.1
@@ -135,6 +139,11 @@ class VastAdsBuilder: NSObject {
         serverConnection.get(vastURL, timeout: PrebidConstants.CONNECTION_TIMEOUT_DEFAULT) { serverResponse in
             if let error = serverResponse.error {
                 completion(error)
+                return
+            }
+
+            if serverResponse.statusCode == 204 {
+                self.buildAds(Self.noContentResponse, wrapperAd: wrapperAd, completion: completion)
                 return
             }
 

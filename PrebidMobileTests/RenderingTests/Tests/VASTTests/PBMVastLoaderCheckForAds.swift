@@ -460,6 +460,52 @@ class PBMVastLoaderCheckForAds : XCTestCase {
                                  expectedErrorURLs: ["http://error/fallback?code=303", "http://error/root?code=303"])
     }
 
+    // A Wrapper's VASTAdTagURI answered with HTTP 204 (No Content) leads to a response without ads,
+    // as `<VAST/>` does: the Wrapper and the response above it get 303.
+    func testNoContentAnswerIsAResponseWithoutAds() {
+        let root = "<VAST version=\"4.3\"><Error><![CDATA[http://error/root?code=[ERRORCODE]]]></Error>"
+            + wrapperAdXML("http://wrapper/empty", errors: ["http://error/wrapper?code=[ERRORCODE]"])
+            + "</VAST>"
+        assertExactErrorRequests(rootXML: root, responses: [:], statusCodes: ["http://wrapper/empty": 204],
+                                 expectedErrorURLs: ["http://error/wrapper?code=303", "http://error/root?code=303"])
+    }
+
+    func testFallbackOnNoAdAfterNoContentAnswerLoadsTheOtherAd() throws {
+        let root = "<VAST version=\"4.3\"><Error><![CDATA[http://error/root?code=[ERRORCODE]]]></Error>"
+            + wrapperAdXML("http://wrapper/empty", errors: ["http://error/fallback?code=[ERRORCODE]"],
+                           fallbackOnNoAd: true)
+            + (try inlineAdXML())
+            + "</VAST>"
+        assertExactErrorRequests(rootXML: root, responses: [:], statusCodes: ["http://wrapper/empty": 204],
+                                 expectedErrorURLs: ["http://error/fallback?code=303"], expectedError: nil)
+    }
+
+    func testFallbackOnNoAdBelowWrapperAfterNoContentAnswerLoadsTheInLineAd() throws {
+        let root = "<VAST version=\"4.3\"><Error><![CDATA[http://error/root?code=[ERRORCODE]]]></Error>"
+            + wrapperAdXML("http://wrapper/second", errors: ["http://error/second?code=[ERRORCODE]"])
+            + "</VAST>"
+        let second = "<VAST version=\"4.3\">"
+            + wrapperAdXML("http://wrapper/empty", errors: ["http://error/fallback?code=[ERRORCODE]"],
+                           fallbackOnNoAd: true)
+            + (try inlineAdXML())
+            + "</VAST>"
+        assertExactErrorRequests(rootXML: root, responses: ["http://wrapper/second": second],
+                                 statusCodes: ["http://wrapper/empty": 204],
+                                 expectedErrorURLs: ["http://error/fallback?code=303"], expectedError: nil)
+    }
+
+    // Any other status code is a failed request, not a response without ads: the load fails,
+    // with no fallback and no Error URI requested.
+    func testServerErrorAnswerFailsTheLoadWithoutErrorRequests() throws {
+        let root = "<VAST version=\"4.3\"><Error><![CDATA[http://error/root?code=[ERRORCODE]]]></Error>"
+            + wrapperAdXML("http://wrapper/failed", errors: ["http://error/fallback?code=[ERRORCODE]"],
+                           fallbackOnNoAd: true)
+            + (try inlineAdXML())
+            + "</VAST>"
+        assertExactErrorRequests(rootXML: root, responses: [:], statusCodes: ["http://wrapper/failed": 500],
+                                 expectedErrorURLs: [], expectedError: "Server responded with status code 500")
+    }
+
     // VAST 4.3, section 2.3.5.1: past the Wrapper limit, every Wrapper in the chain gets 302.
     // A `<VAST>`-level Error is for no-ad responses, so the root's is not requested.
     func testWrapperLimitRequestsEveryWrapperErrorWith302() {
@@ -541,20 +587,26 @@ class PBMVastLoaderCheckForAds : XCTestCase {
 
     // Unlike MockServer rules, the connection fails the test on any request beyond `expectedErrorURLs`,
     // so an Error URL requested twice is caught. A nil `expectedError` expects one ad.
+    // `statusCodes` answers those wrapper requests with that status code and an empty body, as URLSession does.
     // `respondInline` answers each wrapper request before `get` returns, so every branch finishes
     // before the load's completion is checked.
     private func assertExactErrorRequests(rootXML: String, responses: [String: String],
+                                          statusCodes: [String: Int] = [:],
                                           expectedErrorURLs: [String],
                                           expectedError: String? = "One or more responses had no ads",
                                           respondInline: Bool = false) {
         var requestedURLs: [String] = []
         let record: MockServerConnection.FireAndForgetHandler = { requestedURLs.append($0) }
         let respond: MockServerConnection.GetHandler = { url, _, completion in
-            guard let xml = responses[url] else {
+            let response: PrebidServerResponse
+            if let statusCode = statusCodes[url] {
+                response = Self.serverResponse(statusCode: statusCode, data: Data())
+            } else if let xml = responses[url] {
+                response = Self.serverResponse(statusCode: 200, data: Data(xml.utf8))
+            } else {
                 XCTFail("Unexpected wrapper request: \(url)")
                 return
             }
-            let response = Self.serverResponse(statusCode: 200, data: Data(xml.utf8))
             if respondInline {
                 completion(response)
             } else {
@@ -562,7 +614,7 @@ class PBMVastLoaderCheckForAds : XCTestCase {
             }
         }
         let connection = MockServerConnection(onFireAndForget: Array(repeating: record, count: expectedErrorURLs.count),
-                                              onGet: Array(repeating: respond, count: responses.count))
+                                              onGet: Array(repeating: respond, count: responses.count + statusCodes.count))
         let completed = expectation(description: "VAST load completed")
         vastAdsBuilder = VastAdsBuilder(connection: connection)
         vastAdsBuilder?.buildAds(Data(rootXML.utf8)) { ads, error in
