@@ -536,6 +536,18 @@ class PBMVastLoaderCheckForAds : XCTestCase {
                                  expectedError: "Wrapper limit reached", respondInline: true)
     }
 
+    // A 204 answer past the limit is a Wrapper response like any other: the chain gets 302, not 303.
+    func testNoContentAnswerPastWrapperLimitRequestsEveryWrapperErrorWith302() {
+        let root = "<VAST version=\"4.3\"><Error><![CDATA[http://error/root?code=[ERRORCODE]]]></Error>"
+            + wrapperAdXML(wrapperURL("a", 1), errors: [wrapperErrorURL("a", 1)])
+            + "</VAST>"
+        var responses = wrapperChain("a", from: 1, to: 6)
+        responses[wrapperURL("a", 6)] = nil
+        assertExactErrorRequests(rootXML: root, responses: responses, statusCodes: [wrapperURL("a", 6): 204],
+                                 expectedErrorURLs: (1...6).map { wrapperErrorURL("a", $0, code: "302") },
+                                 expectedError: "Wrapper limit reached")
+    }
+
     private func wrapperVast(_ url: String, errors: [String]) -> String {
         "<VAST version=\"4.3\">" + wrapperAdXML(url, errors: errors) + "</VAST>"
     }

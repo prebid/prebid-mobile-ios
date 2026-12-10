@@ -143,6 +143,7 @@ class VastAdsBuilder: NSObject {
             }
 
             if serverResponse.statusCode == 204 {
+                Log.debug("VAST Wrapper request answered with HTTP 204, no ads")
                 self.buildAds(Self.noContentResponse, wrapperAd: wrapperAd, completion: completion)
                 return
             }
