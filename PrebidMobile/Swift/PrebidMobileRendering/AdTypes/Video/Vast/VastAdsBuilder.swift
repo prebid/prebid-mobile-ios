@@ -26,10 +26,6 @@ class VastAdsBuilder: NSObject {
 
     private static let builderFailedMessage = "VAST error: the ads builder is failed"
 
-    // An HTTP 204 (No Content) answer to a VASTAdTagURI is read as this VAST response without ads,
-    // so it is reported with 303 and `fallbackOnNoAd` applies, as for an empty `<VAST/>`.
-    private static let noContentResponse = Data(#"<VAST version="4.3"/>"#.utf8)
-
     private let dispatchQueue = DispatchQueue(label: "PBMVastLoaderQueue")
     private let serverConnection: PrebidServerConnectionProtocol
     private let maximumWrapperDepth = 5     // Per VAST 4.0 spec section 2.3.4.1
@@ -112,13 +108,7 @@ class VastAdsBuilder: NSObject {
 
     private func buildAds(_ data: Data, wrapperAd: VastWrapperAd?, completion completionBlock: @escaping WrapperCompletion) {
 
-        if let wrapperAd, wrapperAd.depth > maximumWrapperDepth {
-            reportWrapperLimit(from: wrapperAd)
-            let error = PBMError.error(
-                description: "Wrapper limit reached, as defined by the video player. Too many Wrapper responses have been received with no InLine response.",
-                statusCode: .undefined
-            )
-            completionBlock(error)
+        if failIfWrapperLimitReached(at: wrapperAd, completion: completionBlock) {
             return
         }
 
@@ -143,8 +133,13 @@ class VastAdsBuilder: NSObject {
             }
 
             if serverResponse.statusCode == 204 {
+                // HTTP 204 (No Content) is a VAST response without ads, as an empty `<VAST/>` is:
+                // the Wrapper limit is checked first, then 303 is reported and `fallbackOnNoAd` applies.
                 Log.debug("VAST Wrapper request answered with HTTP 204, no ads")
-                self.buildAds(Self.noContentResponse, wrapperAd: wrapperAd, completion: completion)
+                if self.failIfWrapperLimitReached(at: wrapperAd, completion: completion) {
+                    return
+                }
+                self.handleResponse(VastResponse(), forWrapperAd: wrapperAd, completion: completion)
                 return
             }
 
@@ -221,6 +216,22 @@ class VastAdsBuilder: NSObject {
                 }
             }
         }
+    }
+
+    // Fails the load when the response for `wrapperAd` would be nested deeper than the Wrapper limit.
+    // Returns true when the limit was reached, after the Error URIs are requested and `completionBlock` is called.
+    private func failIfWrapperLimitReached(at wrapperAd: VastWrapperAd?, completion completionBlock: WrapperCompletion) -> Bool {
+        guard let wrapperAd, wrapperAd.depth > maximumWrapperDepth else {
+            return false
+        }
+
+        reportWrapperLimit(from: wrapperAd)
+        let error = PBMError.error(
+            description: "Wrapper limit reached, as defined by the video player. Too many Wrapper responses have been received with no InLine response.",
+            statusCode: .undefined
+        )
+        completionBlock(error)
+        return true
     }
 
     // Reports 302 to every Wrapper in the chain that reached the limit (VAST 4.3, section 2.3.5.1).
