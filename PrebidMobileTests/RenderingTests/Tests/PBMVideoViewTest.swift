@@ -530,6 +530,54 @@ class PBMVideoViewTest: XCTestCase, CreativeResolutionDelegate, CreativeViewDele
         XCTAssertFalse(videoView.hitTest(CGPoint(x: 35, y: 238), with: nil) === muteButton)
     }
 
+    // In an interstitial the 24pt sound button sits over the corner of the top left skip button. In
+    // the skip button's frame it takes only the taps in its own frame, not those in the larger area
+    // around it, which still takes taps outside the skip button.
+    func testSoundButtonLeavesTheSkipButtonItsTaps() {
+        let adConfig = AdConfiguration()
+        adConfig.isInterstitialAd = true
+        adConfig.videoControlsConfig.isSoundButtonVisible = true
+
+        displayOutstreamCreative(adConfiguration: adConfig)
+        let videoView: VideoView = self.videoCreative.videoView
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        adWindow = window
+        videoView.frame = window.bounds
+        window.addSubview(videoView)
+        videoView.layoutIfNeeded()
+        videoView.layoutIfNeeded()
+
+        let skipButton = videoView.skipButtonDecorator.button
+        skipButton.isHidden = false
+        guard let muteButton = muteButton(in: videoView) else {
+            XCTFail("No mute button")
+            return
+        }
+        XCTAssertFalse(muteButton.isHidden)
+
+        // 10% of the 402pt window side, half that in from the corner, both rounded to pixels.
+        let skipFrame = skipButton.convert(skipButton.bounds, to: videoView)
+        XCTAssertEqual(skipFrame.minX, 20.1, accuracy: 0.5)
+        XCTAssertEqual(skipFrame.minY, 20.1, accuracy: 0.5)
+        XCTAssertEqual(skipFrame.width, 40.2, accuracy: 0.5)
+        let muteFrame = muteButton.convert(muteButton.bounds, to: videoView)
+        XCTAssertEqual(muteFrame, CGRect(x: 25, y: 18, width: 24, height: 24))
+
+        // The centre of each 1x1pt square in the skip button's frame.
+        let points = (20..<60).flatMap { x in
+            (20..<60).map { y in CGPoint(x: CGFloat(x) + 0.5, y: CGFloat(y) + 0.5) }
+        }
+        let misdirectedTaps = points.filter { point in
+            let expectedButton: UIView = muteFrame.contains(point) ? muteButton : skipButton
+            return videoView.hitTest(point, with: nil) !== expectedButton
+        }
+        XCTAssertEqual(misdirectedTaps, [])
+        XCTAssertEqual(points.filter { muteFrame.contains($0) }.count, 528)
+
+        XCTAssertTrue(videoView.hitTest(CGPoint(x: 17, y: 12), with: nil) === muteButton)
+        XCTAssertTrue(videoView.hitTest(CGPoint(x: 61, y: 61), with: nil) === skipButton)
+    }
+
     private func muteButton(in view: UIView) -> UIView? {
         button(labelled: "pbmMute", in: view)
     }

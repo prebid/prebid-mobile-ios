@@ -121,6 +121,21 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         skipButtonDecorator?.updateButtonConstraintsIfNeeded()
     }
 
+    // MARK: - Hit testing
+
+    /// A tap in a button's frame goes to that button, even where the tap target of a button in front of
+    /// it reaches over it. In an interstitial the 24pt mute controls sit over a top left skip button, and
+    /// their 44pt tap target would otherwise take most of the skip button's taps.
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hitView = super.hitTest(point, with: event)
+        guard let hitButton = hitView as? TapTargetButton,
+              !hitButton.bounds.contains(convert(point, to: hitButton)) else {
+            return hitView
+        }
+
+        return tapTargetButton(drawnAt: point, with: event) ?? hitButton
+    }
+
     // MARK: - Initialization
 
     override init(frame: CGRect) {

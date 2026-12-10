@@ -342,6 +342,7 @@
         "PBMVideoViewTest\/testLearnMoreButton()",
         "PBMVideoViewTest\/testPauseVideo()",
         "PBMVideoViewTest\/testSetupSkipButton()",
+        "PBMVideoViewTest\/testSoundButtonLeavesTheSkipButtonItsTaps()",
         "PBMVideoViewTest\/testSoundButtonTakesTapsAroundIt()",
         "PBMVideoViewTest\/testStopOnCloseButton()",
         "PBMVideoViewTest\/testStopVideo()",
