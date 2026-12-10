@@ -440,7 +440,8 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         muteButton.translatesAutoresizingMaskIntoConstraints = false
         unmuteButton.translatesAutoresizingMaskIntoConstraints = false
 
-        let muteControlsView = UIView()
+        // 24pt like the buttons, but passes on the taps their 44pt tap targets take.
+        let muteControlsView = TapTargetContainerView()
         muteControlsView.translatesAutoresizingMaskIntoConstraints = false
 
         muteControlsView.addSubview(muteButton)
@@ -534,7 +535,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
     }
 
     private func createButton(encodedString: String, accessibilityLabel: String, action: Selector) -> UIButton {
-        let button = UIButton()
+        let button = TapTargetButton()
         button.backgroundColor = .clear
         button.setImage(encodedString.base64DecodedImage, for: .normal)
         button.addTarget(self, action: action, for: .touchUpInside)
@@ -548,7 +549,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
     }
 
     private func createButton(title: String, action: Selector) -> UIButton {
-        let button = UIButton()
+        let button = TapTargetButton()
         button.backgroundColor = .clear
         button.setTitle(title, for: .normal)
         button.addTarget(self, action: action, for: .touchUpInside)

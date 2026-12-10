@@ -29,7 +29,7 @@ class AdViewButtonDecorator: NSObject {
     var buttonTouchUpInsideBlock: VoidBlock?
     
     override init() {
-        button = UIButton()
+        button = TapTargetButton()
         customButtonPosition = .zero
         buttonPosition = .topRight
         isMRAID = false

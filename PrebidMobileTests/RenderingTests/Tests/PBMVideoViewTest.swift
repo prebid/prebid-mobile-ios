@@ -506,6 +506,30 @@ class PBMVideoViewTest: XCTestCase, CreativeResolutionDelegate, CreativeViewDele
         }
     }
     
+    // The 24pt sound button in the bottom left corner of a banner takes taps 10pt above it and to
+    // its right. Its 24pt container would stop them if it took only taps inside itself.
+    func testSoundButtonTakesTapsAroundIt() {
+        let adConfig = AdConfiguration()
+        adConfig.videoControlsConfig.isSoundButtonVisible = true
+
+        displayOutstreamCreative(adConfiguration: adConfig)
+        let videoView: VideoView = self.videoCreative.videoView
+        videoView.frame = CGRect(x: 0, y: 0, width: 300, height: 250)
+        videoView.layoutIfNeeded()
+
+        guard let muteButton = muteButton(in: videoView) else {
+            XCTFail("No mute button")
+            return
+        }
+        XCTAssertFalse(muteButton.isHidden)
+        XCTAssertEqual(muteButton.convert(muteButton.bounds, to: videoView), CGRect(x: 0, y: 226, width: 24, height: 24))
+
+        XCTAssertTrue(videoView.hitTest(CGPoint(x: 12, y: 217), with: nil) === muteButton)
+        XCTAssertTrue(videoView.hitTest(CGPoint(x: 33, y: 238), with: nil) === muteButton)
+        XCTAssertFalse(videoView.hitTest(CGPoint(x: 12, y: 215), with: nil) === muteButton)
+        XCTAssertFalse(videoView.hitTest(CGPoint(x: 35, y: 238), with: nil) === muteButton)
+    }
+
     private func muteButton(in view: UIView) -> UIView? {
         button(labelled: "pbmMute", in: view)
     }
