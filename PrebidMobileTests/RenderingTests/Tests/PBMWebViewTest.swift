@@ -1069,7 +1069,7 @@ class PBMWebViewTest : XCTestCase, WebViewDelegate {
     
     // MARK: - Other
     
-    func testUIApplicationDidChangeStatusBarOrientationNotification() {
+    func testOnInterfaceOrientationChangedUpdatesMaxSize() {
         let webView = makeWebView(frame: CGRect(x: 0.0, y: 0.0, width: 100.0, height: 100.0))
         webView.delegate = self
         
