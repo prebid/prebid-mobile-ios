@@ -108,13 +108,7 @@ class VastAdsBuilder: NSObject {
 
     private func buildAds(_ data: Data, wrapperAd: VastWrapperAd?, completion completionBlock: @escaping WrapperCompletion) {
 
-        if let wrapperAd, wrapperAd.depth > maximumWrapperDepth {
-            reportWrapperLimit(from: wrapperAd)
-            let error = PBMError.error(
-                description: "Wrapper limit reached, as defined by the video player. Too many Wrapper responses have been received with no InLine response.",
-                statusCode: .undefined
-            )
-            completionBlock(error)
+        if failIfWrapperLimitReached(at: wrapperAd, completion: completionBlock) {
             return
         }
 
@@ -135,6 +129,17 @@ class VastAdsBuilder: NSObject {
         serverConnection.get(vastURL, timeout: PrebidConstants.CONNECTION_TIMEOUT_DEFAULT) { serverResponse in
             if let error = serverResponse.error {
                 completion(error)
+                return
+            }
+
+            if serverResponse.statusCode == 204 {
+                // HTTP 204 (No Content) is a VAST response without ads, as an empty `<VAST/>` is:
+                // the Wrapper limit is checked first, then 303 is reported and `fallbackOnNoAd` applies.
+                Log.debug("VAST Wrapper request answered with HTTP 204, no ads")
+                if self.failIfWrapperLimitReached(at: wrapperAd, completion: completion) {
+                    return
+                }
+                self.handleResponse(VastResponse(), forWrapperAd: wrapperAd, completion: completion)
                 return
             }
 
@@ -211,6 +216,22 @@ class VastAdsBuilder: NSObject {
                 }
             }
         }
+    }
+
+    // Fails the load when the response for `wrapperAd` would be nested deeper than the Wrapper limit.
+    // Returns true when the limit was reached, after the Error URIs are requested and `completionBlock` is called.
+    private func failIfWrapperLimitReached(at wrapperAd: VastWrapperAd?, completion completionBlock: WrapperCompletion) -> Bool {
+        guard let wrapperAd, wrapperAd.depth > maximumWrapperDepth else {
+            return false
+        }
+
+        reportWrapperLimit(from: wrapperAd)
+        let error = PBMError.error(
+            description: "Wrapper limit reached, as defined by the video player. Too many Wrapper responses have been received with no InLine response.",
+            statusCode: .undefined
+        )
+        completionBlock(error)
+        return true
     }
 
     // Reports 302 to every Wrapper in the chain that reached the limit (VAST 4.3, section 2.3.5.1).
