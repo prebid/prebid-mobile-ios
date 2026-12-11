@@ -12,8 +12,8 @@ Run from the repo root:
 The Xcode projects pin vendor SDK versions exactly. This command resolves them into
 `.swiftpm-cache/` from the committed workspace `Package.resolved`, and fails if that
 lockfile no longer matches the projects. The native workspace contains no published
-Prebid packages. CocoaPods remains a customer
-distribution channel; there is no development Podfile.
+Prebid packages. There is no Podfile: the SDK is distributed only
+through SPM.
 Open `PrebidMobile.xcworkspace` for native development.
 
 The published consumer is `Example/PrebidDemo/PrebidDemoSPM.xcodeproj`. Open it
