@@ -206,6 +206,7 @@
 		538704272DE06FF4006EA150 /* CLLocation+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538704262DE06FF4006EA150 /* CLLocation+Extensions.swift */; };
 		5387042A2DE0848D006EA150 /* LocationManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538704292DE0848D006EA150 /* LocationManagerProtocol.swift */; };
 		5388F32627F46A7F00319FE4 /* AdViewButtonDecorator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5388F32527F46A7F00319FE4 /* AdViewButtonDecorator.swift */; };
+		55B544FB6E46DF0C0C43D7EA /* TapTargetButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F6C5B1578697AA63FD1A1C /* TapTargetButton.swift */; };
 		5398979E2CE495E90075234B /* BannerViewReloadTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5398979D2CE495E90075234B /* BannerViewReloadTrackerTests.swift */; };
 		539897A12CE498A20075234B /* InterstitialObserverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539897A02CE498A20075234B /* InterstitialObserverTests.swift */; };
 		539D4C7029B5DDFD00B6B30E /* SafariOpenerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539D4C6F29B5DDFD00B6B30E /* SafariOpenerTests.swift */; };
@@ -449,6 +450,7 @@
 		922AFD112737179500732C53 /* AdConfigurationTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD102737179500732C53 /* AdConfigurationTest.swift */; };
 		922AFD13273718B400732C53 /* PBMAdUnitConfigTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD12273718B400732C53 /* PBMAdUnitConfigTest.swift */; };
 		922AFD152737192300732C53 /* AdViewButtonDecoratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD142737192300732C53 /* AdViewButtonDecoratorTests.swift */; };
+		9C8E172C46F2C3434ADBC317 /* TapTargetButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8A921D31DD2AEE3E2AE5994 /* TapTargetButtonTests.swift */; };
 		922AFD1827371A5200732C53 /* AutoRefreshManagerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD1727371A5200732C53 /* AutoRefreshManagerTest.swift */; };
 		922AFD1A27371BCF00732C53 /* PBMCircularProgressBarLayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD1927371BCF00732C53 /* PBMCircularProgressBarLayerTests.swift */; };
 		922AFD1C27371C7F00732C53 /* PBMCircularProgressBarViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD1B27371C7F00732C53 /* PBMCircularProgressBarViewTests.swift */; };
@@ -938,6 +940,7 @@
 		538704262DE06FF4006EA150 /* CLLocation+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CLLocation+Extensions.swift"; sourceTree = "<group>"; };
 		538704292DE0848D006EA150 /* LocationManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManagerProtocol.swift; sourceTree = "<group>"; };
 		5388F32527F46A7F00319FE4 /* AdViewButtonDecorator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdViewButtonDecorator.swift; sourceTree = "<group>"; };
+		67F6C5B1578697AA63FD1A1C /* TapTargetButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapTargetButton.swift; sourceTree = "<group>"; };
 		5398979D2CE495E90075234B /* BannerViewReloadTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannerViewReloadTrackerTests.swift; sourceTree = "<group>"; };
 		539897A02CE498A20075234B /* InterstitialObserverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterstitialObserverTests.swift; sourceTree = "<group>"; };
 		539D4C6F29B5DDFD00B6B30E /* SafariOpenerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariOpenerTests.swift; sourceTree = "<group>"; };
@@ -1200,6 +1203,7 @@
 		922AFD102737179500732C53 /* AdConfigurationTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdConfigurationTest.swift; sourceTree = "<group>"; };
 		922AFD12273718B400732C53 /* PBMAdUnitConfigTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBMAdUnitConfigTest.swift; sourceTree = "<group>"; };
 		922AFD142737192300732C53 /* AdViewButtonDecoratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdViewButtonDecoratorTests.swift; sourceTree = "<group>"; };
+		A8A921D31DD2AEE3E2AE5994 /* TapTargetButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapTargetButtonTests.swift; sourceTree = "<group>"; };
 		922AFD1727371A5200732C53 /* AutoRefreshManagerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoRefreshManagerTest.swift; sourceTree = "<group>"; };
 		922AFD1927371BCF00732C53 /* PBMCircularProgressBarLayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBMCircularProgressBarLayerTests.swift; sourceTree = "<group>"; };
 		922AFD1B27371C7F00732C53 /* PBMCircularProgressBarViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBMCircularProgressBarViewTests.swift; sourceTree = "<group>"; };
@@ -2214,6 +2218,7 @@
 				5BC37745271F1CFE00444D5E /* Modals */,
 				92C3A83727F98B9700DC05E9 /* AdConfiguration.swift */,
 				5388F32527F46A7F00319FE4 /* AdViewButtonDecorator.swift */,
+				67F6C5B1578697AA63FD1A1C /* TapTargetButton.swift */,
 				925A641527317A39009E72F9 /* HiddenWebViewManager.swift */,
 				5ADC1EB82DB9B85C00EA6477 /* AbstractCreative.swift */,
 				5A068F132DB6ED2900DA62F3 /* AdViewManager.swift */,
@@ -2648,6 +2653,7 @@
 				922AFD102737179500732C53 /* AdConfigurationTest.swift */,
 				922AFD12273718B400732C53 /* PBMAdUnitConfigTest.swift */,
 				922AFD142737192300732C53 /* AdViewButtonDecoratorTests.swift */,
+				A8A921D31DD2AEE3E2AE5994 /* TapTargetButtonTests.swift */,
 				922AFD1727371A5200732C53 /* AutoRefreshManagerTest.swift */,
 				922AFD1927371BCF00732C53 /* PBMCircularProgressBarLayerTests.swift */,
 				922AFD1B27371C7F00732C53 /* PBMCircularProgressBarViewTests.swift */,
@@ -3475,6 +3481,7 @@
 				925D5E362737EE8600A8A2B5 /* PBMAdRequestResponseVASTTests.swift in Sources */,
 				922AFCD627353C8000732C53 /* MockServerURLProtocol.m in Sources */,
 				922AFD152737192300732C53 /* AdViewButtonDecoratorTests.swift in Sources */,
+				9C8E172C46F2C3434ADBC317 /* TapTargetButtonTests.swift in Sources */,
 				925D5D932737C0FA00A8A2B5 /* PBMUIWindowTest.swift in Sources */,
 				922AFCE62736FA6200732C53 /* AdViewManagerTest.swift in Sources */,
 				925D5D7C2737B90600A8A2B5 /* PBMVideoViewTest.swift in Sources */,
@@ -3748,6 +3755,7 @@
 				92C85D7027A987260080BAC5 /* NativeEventTrackerResponse.swift in Sources */,
 				53A368EB2AB2E95E00A03B3E /* NativeParameters.swift in Sources */,
 				5388F32627F46A7F00319FE4 /* AdViewButtonDecorator.swift in Sources */,
+				55B544FB6E46DF0C0C43D7EA /* TapTargetButton.swift in Sources */,
 				536469C92D341A8100F50B6D /* PrebidSKAdNetworkAdClickHandler.swift in Sources */,
 				FAEE4D2C262DC2B200AD9966 /* Host.swift in Sources */,
 				5AE4E5DA2DB84C25002C84DF /* VoidBlock.swift in Sources */,

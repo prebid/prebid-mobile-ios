@@ -145,6 +145,26 @@ class AdViewButtonDecoratorTests: XCTestCase {
         XCTAssertEqual(buttonWidthConstraint()?.constant, 28)
     }
 
+    // The 32pt close button in a 320pt window takes taps 6pt around it, 44pt across in all.
+    func testButtonTakesTapsAroundIt() {
+        buttonDecorator.buttonArea = 0.1
+        let window = addButtonToWindow(size: CGSize(width: 320, height: 600))
+        window.layoutIfNeeded()
+
+        // Top right, 16pt in from the edges.
+        let button = buttonDecorator.button
+        XCTAssertEqual(button.frame, CGRect(x: 272, y: 16, width: 32, height: 32))
+
+        guard let view = button.superview else {
+            XCTFail("The button is in no view")
+            return
+        }
+        XCTAssertTrue(view.hitTest(CGPoint(x: 267, y: 32), with: nil) === button)
+        XCTAssertTrue(view.hitTest(CGPoint(x: 288, y: 11), with: nil) === button)
+        XCTAssertTrue(view.hitTest(CGPoint(x: 265, y: 32), with: nil) === view)
+        XCTAssertTrue(view.hitTest(CGPoint(x: 288, y: 9), with: nil) === view)
+    }
+
     @discardableResult
     private func addButtonToWindow(size: CGSize) -> UIWindow {
         let window = UIWindow(frame: CGRect(origin: .zero, size: size))
