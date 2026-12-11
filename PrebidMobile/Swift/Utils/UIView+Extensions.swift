@@ -109,14 +109,10 @@ extension UIView {
             return true
         }
         
-        if inView.superview == inView.window, let siblings = inView.superview?.subviews, siblings.count > 1 {
-            for view in siblings.reversed() {
-                if view === inView {
-                    break
-                }
-                if view.isSubTreeViewVisible() {
-                    return false
-                }
+        if inView.superview == inView.window, let siblings = inView.superview?.subviews {
+            let viewsInFront = Array(siblings.reversed().prefix { $0 !== inView })
+            if isCovered(by: viewsInFront) {
+                return false
             }
         }
         
@@ -128,19 +124,42 @@ extension UIView {
         return false
     }
 
-    @objc
-    private func isSubTreeViewVisible() -> Bool {
-        if !self.isHidden && self.alpha > 0 && !self.bounds.size.equalTo(.zero) {
-            return true
+    /// Whether the given views, together, cover all of this view that its ancestors do not clip.
+    private func isCovered(by viewsInFront: [UIView]) -> Bool {
+        guard !viewsInFront.isEmpty else {
+            return false
         }
-        
-        for view in self.subviews {
-            if view.isSubTreeViewVisible() {
-                return true
+
+        var area = bounds
+        var ancestor = superview
+        while let view = ancestor {
+            if view.clipsToBounds || view === window {
+                area = area.intersection(convert(view.bounds, from: view))
             }
+            ancestor = view.superview
         }
-        
-        return false
+
+        var uncovered = [NSValue(cgRect: area)]
+        viewsInFront.forEach { removeArea(of: $0, from: &uncovered) }
+        return uncovered.isEmpty
+    }
+
+    /// Removes the area of a view and its subviews. UIKit draws nothing below a hidden or fully transparent view.
+    private func removeArea(of view: UIView, from uncovered: inout [NSValue]) {
+        guard !uncovered.isEmpty, !view.isHidden, view.alpha > 0 else {
+            return
+        }
+
+        if !view.bounds.isEmpty {
+            let frame = convert(view.bounds, from: view)
+            var remaining = [NSValue]()
+            uncovered.forEach { ViewExposureChecker.fragmentize($0.cgRectValue, around: frame, into: &remaining) }
+            uncovered = remaining
+        }
+
+        if !view.clipsToBounds {
+            view.subviews.forEach { removeArea(of: $0, from: &uncovered) }
+        }
     }
 }
 
