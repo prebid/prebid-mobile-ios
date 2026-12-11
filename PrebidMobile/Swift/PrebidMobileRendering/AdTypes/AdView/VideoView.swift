@@ -26,6 +26,9 @@ private let watchAgainButtonTitle = "Watch Again"
 
 private let enableOutstreamTapToExpand = false
 private let muteButtonSize = CGSize(width: 24, height: 24)
+// The gap between a top left skip button and the mute button in an interstitial. The mute button's
+// 44pt tap target then ends at the skip button's edge.
+private let muteButtonSpacing = (PrebidConstants.TAP_TARGET_SIZE_MIN - muteButtonSize.width) / 2
 
 // Not final: `MockVideoView` in the test target overrides `requiredVideoDuration()`.
 class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDelegate {
@@ -119,21 +122,6 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
         // The skip button is sized from its window, which it may not have been in when it was added.
         skipButtonDecorator?.updateButtonConstraintsIfNeeded()
-    }
-
-    // MARK: - Hit testing
-
-    /// A tap in a button's frame goes to that button, even where the tap target of a button in front of
-    /// it reaches over it. In an interstitial the 24pt mute controls sit over a top left skip button, and
-    /// their 44pt tap target would otherwise take most of the skip button's taps.
-    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        let hitView = super.hitTest(point, with: event)
-        guard let hitButton = hitView as? TapTargetButton,
-              !hitButton.bounds.contains(convert(point, to: hitButton)) else {
-            return hitView
-        }
-
-        return tapTargetButton(drawnAt: point, with: event) ?? hitButton
     }
 
     // MARK: - Initialization
@@ -479,10 +467,25 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
         addSubview(muteControlsView)
         if adConfiguration?.presentAsInterstitial ?? false {
-            NSLayoutConstraint.activate([
-                muteControlsView.leftAnchor.constraint(equalTo: leftAnchor, constant: 25),
-                muteControlsView.topAnchor.constraint(equalTo: topAnchor, constant: 18)
-            ])
+            let left = muteControlsView.leftAnchor.constraint(equalTo: leftAnchor, constant: 25)
+            let top = muteControlsView.topAnchor.constraint(equalTo: topAnchor, constant: 18)
+            NSLayoutConstraint.activate([left, top])
+
+            // A skip button in the same corner would sit under the mute button, and a tap on it would
+            // toggle the sound. The mute button goes to its right instead and follows it when the
+            // window resizes it. The constraints above take over if the skip button is removed.
+            if canShowSkipButton,
+               let skipButtonDecorator,
+               skipButtonDecorator.buttonPosition == .topLeft,
+               skipButtonDecorator.button.superview === self {
+                left.priority = .defaultLow
+                top.priority = .defaultLow
+                let skipButton = skipButtonDecorator.button
+                NSLayoutConstraint.activate([
+                    muteControlsView.leftAnchor.constraint(equalTo: skipButton.rightAnchor, constant: muteButtonSpacing),
+                    muteControlsView.centerYAnchor.constraint(equalTo: skipButton.centerYAnchor)
+                ])
+            }
         } else {
             NSLayoutConstraint.activate([
                 muteControlsView.leftAnchor.constraint(equalTo: leftAnchor, constant: 0),
@@ -522,6 +525,14 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         }
     }
 
+    /// Whether the skip button can appear: in a video with a companion ad to skip to, unless it is
+    /// rewarded or built-in. It still stays hidden if the skip delay is not shorter than the video.
+    private var canShowSkipButton: Bool {
+        (creative?.creativeModel.hasCompanionAd ?? false) &&
+            !(adConfiguration?.isRewarded ?? false) &&
+            !(adConfiguration?.isBuiltInVideo ?? false)
+    }
+
     private func skipButtonTapped() {
         skipButtonDecorator?.removeButtonFromSuperview()
         avPlayer?.pause()
@@ -533,9 +544,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
             return
         }
 
-        if !(creative?.creativeModel.hasCompanionAd ?? false) ||
-            (adConfiguration?.isRewarded ?? false) ||
-            (adConfiguration?.isBuiltInVideo ?? false) {
+        if !canShowSkipButton {
             return
         }
 

@@ -530,22 +530,10 @@ class PBMVideoViewTest: XCTestCase, CreativeResolutionDelegate, CreativeViewDele
         XCTAssertFalse(videoView.hitTest(CGPoint(x: 35, y: 238), with: nil) === muteButton)
     }
 
-    // In an interstitial the 24pt sound button sits over the corner of the top left skip button. In
-    // the skip button's frame it takes only the taps in its own frame, not those in the larger area
-    // around it, which still takes taps outside the skip button.
-    func testSoundButtonLeavesTheSkipButtonItsTaps() {
-        let adConfig = AdConfiguration()
-        adConfig.isInterstitialAd = true
-        adConfig.videoControlsConfig.isSoundButtonVisible = true
-
-        displayOutstreamCreative(adConfiguration: adConfig)
-        let videoView: VideoView = self.videoCreative.videoView
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
-        adWindow = window
-        videoView.frame = window.bounds
-        window.addSubview(videoView)
-        videoView.layoutIfNeeded()
-        videoView.layoutIfNeeded()
+    // In an interstitial the sound button goes to the right of a top left skip button, so a tap
+    // anywhere on the skip button skips. The sound button's larger tap area ends at its edge.
+    func testSoundButtonSitsBesideATopLeftSkipButton() {
+        let videoView = displayInterstitialVideoWithSoundButton(hasCompanionAd: true)
 
         let skipButton = videoView.skipButtonDecorator.button
         skipButton.isHidden = false
@@ -560,22 +548,58 @@ class PBMVideoViewTest: XCTestCase, CreativeResolutionDelegate, CreativeViewDele
         XCTAssertEqual(skipFrame.minX, 20.1, accuracy: 0.5)
         XCTAssertEqual(skipFrame.minY, 20.1, accuracy: 0.5)
         XCTAssertEqual(skipFrame.width, 40.2, accuracy: 0.5)
+
+        // 10pt to the right of the skip button, centred on it, also rounded to pixels.
         let muteFrame = muteButton.convert(muteButton.bounds, to: videoView)
-        XCTAssertEqual(muteFrame, CGRect(x: 25, y: 18, width: 24, height: 24))
+        XCTAssertEqual(muteFrame.size, CGSize(width: 24, height: 24))
+        XCTAssertEqual(muteFrame.minX, skipFrame.maxX + 10, accuracy: 0.5)
+        XCTAssertEqual(muteFrame.midY, skipFrame.midY, accuracy: 0.5)
+        XCTAssertEqual(muteFrame.minX, 70.3, accuracy: 0.5)
+        XCTAssertEqual(muteFrame.minY, 28.2, accuracy: 0.5)
 
         // The centre of each 1x1pt square in the skip button's frame.
         let points = (20..<60).flatMap { x in
             (20..<60).map { y in CGPoint(x: CGFloat(x) + 0.5, y: CGFloat(y) + 0.5) }
         }
-        let misdirectedTaps = points.filter { point in
-            let expectedButton: UIView = muteFrame.contains(point) ? muteButton : skipButton
-            return videoView.hitTest(point, with: nil) !== expectedButton
-        }
-        XCTAssertEqual(misdirectedTaps, [])
-        XCTAssertEqual(points.filter { muteFrame.contains($0) }.count, 528)
+        XCTAssertEqual(points.filter { videoView.hitTest($0, with: nil) !== skipButton }, [])
 
-        XCTAssertTrue(videoView.hitTest(CGPoint(x: 17, y: 12), with: nil) === muteButton)
-        XCTAssertTrue(videoView.hitTest(CGPoint(x: 61, y: 61), with: nil) === skipButton)
+        // The sound button still takes taps in its frame and up to 10pt around it.
+        XCTAssertTrue(videoView.hitTest(CGPoint(x: muteFrame.midX, y: muteFrame.midY), with: nil) === muteButton)
+        XCTAssertTrue(videoView.hitTest(CGPoint(x: muteFrame.maxX + 9, y: muteFrame.midY), with: nil) === muteButton)
+        XCTAssertTrue(videoView.hitTest(CGPoint(x: muteFrame.midX, y: muteFrame.minY - 9), with: nil) === muteButton)
+    }
+
+    // With no skip button in the top left corner, the sound button keeps its place there.
+    func testSoundButtonStaysInTheCornerWithoutATopLeftSkipButton() {
+        // No companion ad, so no skip button.
+        var videoView = displayInterstitialVideoWithSoundButton(hasCompanionAd: false)
+        XCTAssertEqual(muteButton(in: videoView).map { $0.convert($0.bounds, to: videoView) },
+                       CGRect(x: 25, y: 18, width: 24, height: 24))
+
+        // The skip button is in the other corner.
+        videoView = displayInterstitialVideoWithSoundButton(hasCompanionAd: true, skipButtonPosition: .topRight)
+        XCTAssertEqual(muteButton(in: videoView).map { $0.convert($0.bounds, to: videoView) },
+                       CGRect(x: 25, y: 18, width: 24, height: 24))
+    }
+
+    // A 402x874pt interstitial video with the sound button, laid out in a window.
+    private func displayInterstitialVideoWithSoundButton(hasCompanionAd: Bool,
+                                                         skipButtonPosition: Position = .topLeft) -> VideoView {
+        let adConfig = AdConfiguration()
+        adConfig.isInterstitialAd = true
+        adConfig.videoControlsConfig.isSoundButtonVisible = true
+        adConfig.videoControlsConfig.skipButtonPosition = skipButtonPosition
+
+        displayOutstreamCreative(adConfiguration: adConfig, hasCompanionAd: hasCompanionAd)
+        let videoView: VideoView = self.videoCreative.videoView
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        adWindow = window
+        videoView.frame = window.bounds
+        window.addSubview(videoView)
+        // The first pass sizes the skip button from the window, the second lays out the result.
+        videoView.layoutIfNeeded()
+        videoView.layoutIfNeeded()
+        return videoView
     }
 
     private func muteButton(in view: UIView) -> UIView? {
@@ -594,9 +618,10 @@ class PBMVideoViewTest: XCTestCase, CreativeResolutionDelegate, CreativeViewDele
         return nil
     }
     
-    private func displayOutstreamCreative(adConfiguration: AdConfiguration) {
+    private func displayOutstreamCreative(adConfiguration: AdConfiguration, hasCompanionAd: Bool = false) {
         setupVideoCreative(videoFileURL: "http://get_video/small.mp4", localVideoFileName: "small.mp4", adConfiguration: adConfiguration)
         self.videoCreative.creativeModel.displayDurationInSeconds = 6
+        self.videoCreative.creativeModel.hasCompanionAd = hasCompanionAd
         
         self.expectationCreativeReady = self.expectation(description: "expectationCreativeReady")
         DispatchQueue.main.async {

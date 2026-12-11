@@ -52,26 +52,6 @@ class TapTargetContainerView: UIView {
 
 extension UIView {
 
-    /// The topmost tap target button among this view's descendants whose frame, not the larger area
-    /// around it that also takes taps, contains `point` in this view's coordinates. The subviews are
-    /// searched as hit testing walks them: front to back, past views that take no touches or reject
-    /// the point.
-    func tapTargetButton(drawnAt point: CGPoint, with event: UIEvent?) -> TapTargetButton? {
-        for subview in subviews.reversed() where subview.takesTouches {
-            let subviewPoint = convert(point, to: subview)
-            if let button = subview as? TapTargetButton {
-                if button.bounds.contains(subviewPoint) {
-                    return button
-                }
-            } else if subview.point(inside: subviewPoint, with: event),
-                      let button = subview.tapTargetButton(drawnAt: subviewPoint, with: event) {
-                return button
-            }
-        }
-
-        return nil
-    }
-
     /// Whether hit testing looks at this view at all.
     fileprivate var takesTouches: Bool {
         !isHidden && isUserInteractionEnabled && alpha > 0.01

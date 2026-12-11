@@ -69,9 +69,10 @@ If the full suite is warranted (final PR in a phase, or touching networking):
 - Never log consent strings, IDFA, or EIDs (`ORTBUser.ext`) — this SDK handles all three
 
 **Ad rendering — the SDK draws into someone else's window**
-- SDK-drawn controls (close, skip, mute, Learn More) keep a **≥44×44pt** tap target. Note
-  `AdViewButtonDecorator.getButtonSize()` computes `0.1 × screenWidth`, which is under 44pt on most
-  of the device fleet — don't propagate that pattern.
+- SDK-drawn controls (close, skip, mute, Learn More) keep a **≥44×44pt** tap target. Use
+  `TapTargetButton` for a control drawn smaller than that (and `TapTargetContainerView` for a
+  smaller view that holds one); `AdViewButtonDecorator.getButtonSize()` alone is under 44pt on
+  most of the device fleet.
 - No `UIScreen.main.bounds` for sizing or positioning. The host app's window may be a fraction of
   the screen under Split View, Slide Over, or Stage Manager; size from the containing view's bounds.
   Likewise avoid `UIApplication.statusBarOrientation` (deprecated since iOS 13) — read the trait
