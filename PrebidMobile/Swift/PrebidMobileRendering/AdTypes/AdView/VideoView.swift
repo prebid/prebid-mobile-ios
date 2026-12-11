@@ -827,6 +827,13 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
     private func completeVideoViewDisplay(with trackingEvent: TrackingEvent) {
         if playbackState != .finished {
             playbackState = .finished
+
+            // The video played to its end, or to the VAST duration when the media is longer. A `progress` offset
+            // within that time was reached, also one that the last periodic time event came too early for.
+            if trackingEvent == .complete {
+                creative?.creativeModel.eventTracker?.trackVastProgress(playedTime: TimeInterval(requiredVideoDuration()))
+            }
+
             eventManager?.trackEvent(trackingEvent)
         }
 
@@ -900,6 +907,8 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         }
 
         let playingTime = CGFloat(CMTimeGetSeconds(currentTime))
+        creative?.creativeModel.eventTracker?.trackVastProgress(playedTime: TimeInterval(playingTime))
+
         let remainingTime = CGFloat(progressBarDuration.doubleValue) - playingTime
 
         if shouldShowProgressBar() {

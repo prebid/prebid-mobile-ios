@@ -318,7 +318,219 @@ class CreativeModelCollectionMakerVASTTests: XCTestCase {
         }
     }
 
+    // MARK: - Linear tracking events
+
+    // The player reports a skip and the close of the video under `TrackingEvent` keys. VAST 3 and 4
+    // name these events `skip` and `closeLinear`, so their URLs were never requested.
+    func testMakeModels_skipAndCloseLinearURLsUnderPlayerKeys() throws {
+        let model = try makeLinearModel(trackingEvents: """
+            <Tracking event="skip"><![CDATA[https://example.com/skip]]></Tracking>
+            <Tracking event="close"><![CDATA[https://example.com/close]]></Tracking>
+            <Tracking event="closeLinear"><![CDATA[https://example.com/closeLinear]]></Tracking>
+            """)
+
+        XCTAssertEqual(model.trackingURLs[TrackingEvent.skip.description], ["https://example.com/skip"])
+        // VAST 3.0 lists `close` for Linear creatives next to `closeLinear`, so both are requested.
+        XCTAssertEqual(model.trackingURLs[TrackingEvent.closeLinear.description],
+                       ["https://example.com/closeLinear", "https://example.com/close"])
+    }
+
+    func testMakeModels_urlUnderCloseAndCloseLinearIsRequestedOnce() throws {
+        let model = try makeLinearModel(trackingEvents: """
+            <Tracking event="close"><![CDATA[https://example.com/close]]></Tracking>
+            <Tracking event="closeLinear"><![CDATA[https://example.com/close]]></Tracking>
+            """)
+
+        XCTAssertEqual(model.trackingURLs[TrackingEvent.closeLinear.description], ["https://example.com/close"])
+    }
+
+    // The URLs of the InLine ad, then those of the Wrapper that led to it.
+    func testMakeModels_skipAndCloseLinearURLsOfInlineAdAndWrapper() throws {
+        MockServer.shared.reset()
+        defer { MockServer.shared.reset() }
+
+        mockResponses([
+            "example.com/inline.xml": Self.vast(ads: [
+                Self.inlineAd(id: "1", creatives: [
+                    Self.linear(mimeType: "video/mp4", mediaURL: "https://example.com/video.mp4", trackingEvents: """
+                        <Tracking event="skip"><![CDATA[https://example.com/skip/inline]]></Tracking>
+                        <Tracking event="closeLinear"><![CDATA[https://example.com/closeLinear/inline]]></Tracking>
+                        """)
+                ])
+            ]),
+        ])
+
+        let wrapperXML = Self.vast(ads: [
+            Self.wrapperAd(vastAdTagURI: "https://example.com/inline.xml", trackingEvents: """
+                <Tracking event="skip"><![CDATA[https://example.com/skip/wrapper]]></Tracking>
+                <Tracking event="closeLinear"><![CDATA[https://example.com/closeLinear/wrapper]]></Tracking>
+                """)
+        ])
+
+        let model = try XCTUnwrap(makeModels(fromVAST: wrapperXML).get().first)
+
+        XCTAssertEqual(model.trackingURLs[TrackingEvent.skip.description],
+                       ["https://example.com/skip/inline", "https://example.com/skip/wrapper"])
+        XCTAssertEqual(model.trackingURLs[TrackingEvent.closeLinear.description],
+                       ["https://example.com/closeLinear/inline", "https://example.com/closeLinear/wrapper"])
+    }
+
+    // VAST 4.3, section 3.13: the close of an end card is reported as the close of the Linear creative.
+    func testMakeModels_endCardHasCloseLinearURLsOfTheLinearCreative() throws {
+        let models = try makeModels(fromVAST: Self.vast(ads: [
+            Self.inlineAd(id: "1", creatives: [
+                Self.linear(mimeType: "video/mp4", mediaURL: "https://example.com/video.mp4", trackingEvents: """
+                    <Tracking event="closeLinear"><![CDATA[https://example.com/closeLinear]]></Tracking>
+                    """),
+                Self.companion(imageURL: "https://example.com/companion.png"),
+            ])
+        ])).get()
+
+        XCTAssertEqual(models.count, 2)
+        XCTAssertEqual(models.last?.isCompanionAd, true)
+        XCTAssertEqual(models.last?.trackingURLs[TrackingEvent.closeLinear.description], ["https://example.com/closeLinear"])
+    }
+
+    func testMakeModels_vast2CloseURL() throws {
+        let model = try makeLinearModel(trackingEvents: """
+            <Tracking event="close"><![CDATA[https://example.com/close]]></Tracking>
+            """)
+
+        XCTAssertEqual(model.trackingURLs[TrackingEvent.closeLinear.description], ["https://example.com/close"])
+        XCTAssertNil(model.trackingURLs[TrackingEvent.skip.description])
+    }
+
+    // The tracker requests the URLs stored under the player's key.
+    func testMakeModels_skipEventRequestsVastSkipURL() throws {
+        let model = try makeLinearModel(trackingEvents: """
+            <Tracking event="skip"><![CDATA[https://example.com/skip]]></Tracking>
+            """)
+
+        var requestedURLs: [String] = []
+        let connection = MockServerConnection(onFireAndForget: [{ requestedURLs.append($0) }])
+        AdModelEventTracker(creativeModel: model, serverConnection: connection).trackEvent(.skip)
+
+        XCTAssertEqual(requestedURLs, ["https://example.com/skip"])
+    }
+
+    func testMakeModels_skipOffsetPercentageOfDuration() throws {
+        let model = try makeLinearModel(duration: "00:00:20", skipOffset: "25%")
+
+        XCTAssertEqual(model.skipOffset, 5)
+    }
+
+    // Offsets in seconds, ordered by offset. URLs with the same offset keep their order: the InLine ad's,
+    // then the Wrapper's. A tracker without an offset is left out.
+    func testMakeModels_progressURLsOfInlineAdAndWrapper() throws {
+        MockServer.shared.reset()
+        defer { MockServer.shared.reset() }
+
+        let inlineXML = Self.vast(ads: [
+            Self.inlineAd(id: "1", creatives: [
+                Self.linear(mimeType: "video/mp4", mediaURL: "https://example.com/video.mp4", duration: "00:00:20", trackingEvents: """
+                    <Tracking event="progress" offset="100%"><![CDATA[https://example.com/progress/inline-100]]></Tracking>
+                    <Tracking event="progress" offset="50%"><![CDATA[https://example.com/progress/inline-50]]></Tracking>
+                    <Tracking event="progress" offset="00:00:05"><![CDATA[https://example.com/progress/inline-5s]]></Tracking>
+                    <Tracking event="progress"><![CDATA[https://example.com/progress/inline-no-offset]]></Tracking>
+                    """)
+            ])
+        ])
+        mockResponses(["example.com/inline.xml": inlineXML])
+
+        let wrapperXML = Self.vast(ads: [
+            Self.wrapperAd(vastAdTagURI: "https://example.com/inline.xml", trackingEvents: """
+                <Tracking event="progress" offset="25%"><![CDATA[https://example.com/progress/wrapper-25]]></Tracking>
+                <Tracking event="progress" offset="00:00:10.000"><![CDATA[https://example.com/progress/wrapper-10s]]></Tracking>
+                """)
+        ])
+
+        let model = try XCTUnwrap(makeModels(fromVAST: wrapperXML).get().first)
+
+        XCTAssertEqual(model.progressTrackingURLs.map(\.offset), [5, 5, 10, 10, 20])
+        XCTAssertEqual(model.progressTrackingURLs.map(\.url), [
+            "https://example.com/progress/inline-5s",
+            "https://example.com/progress/wrapper-25",
+            "https://example.com/progress/inline-50",
+            "https://example.com/progress/wrapper-10s",
+            "https://example.com/progress/inline-100",
+        ])
+    }
+
+    // MARK: - ClickThrough
+
+    // An InLine ad without a ClickThrough takes the one of the closest Wrapper (VAST 4.3, section 2.3.5.2).
+    func testMakeModels_clickThroughOfClosestWrapper() throws {
+        MockServer.shared.reset()
+        defer { MockServer.shared.reset() }
+
+        mockResponses([
+            "example.com/inline.xml": Self.vast(ads: [
+                Self.inlineAd(id: "1", creatives: [
+                    Self.linear(mimeType: "video/mp4", mediaURL: "https://example.com/video.mp4")
+                ])
+            ]),
+            "example.com/inner-wrapper.xml": Self.vast(ads: [
+                Self.wrapperAd(vastAdTagURI: "https://example.com/inline.xml", clickThrough: "https://example.com/click/inner-wrapper")
+            ]),
+        ])
+
+        let outerWrapperXML = Self.vast(ads: [
+            Self.wrapperAd(vastAdTagURI: "https://example.com/inner-wrapper.xml", clickThrough: "https://example.com/click/outer-wrapper")
+        ])
+
+        let model = try XCTUnwrap(makeModels(fromVAST: outerWrapperXML).get().first)
+
+        XCTAssertEqual(model.clickThroughURL, "https://example.com/click/inner-wrapper")
+    }
+
+    func testMakeModels_inlineClickThroughWinsOverWrapper() throws {
+        MockServer.shared.reset()
+        defer { MockServer.shared.reset() }
+
+        mockResponses([
+            "example.com/inline.xml": Self.vast(ads: [
+                Self.inlineAd(id: "1", creatives: [
+                    Self.linear(mimeType: "video/mp4", mediaURL: "https://example.com/video.mp4", clickThrough: "https://example.com/click/inline")
+                ])
+            ]),
+        ])
+
+        let wrapperXML = Self.vast(ads: [
+            Self.wrapperAd(vastAdTagURI: "https://example.com/inline.xml", clickThrough: "https://example.com/click/wrapper")
+        ])
+
+        let model = try XCTUnwrap(makeModels(fromVAST: wrapperXML).get().first)
+
+        XCTAssertEqual(model.clickThroughURL, "https://example.com/click/inline")
+    }
+
     // MARK: - Helpers
+
+    /// The Linear creative model of an InLine response with one Linear creative.
+    private func makeLinearModel(duration: String = "00:00:15",
+                                 skipOffset: String? = nil,
+                                 trackingEvents: String = "") throws -> CreativeModel {
+        let xml = Self.vast(ads: [
+            Self.inlineAd(id: "1", creatives: [
+                Self.linear(mimeType: "video/mp4",
+                            mediaURL: "https://example.com/video.mp4",
+                            duration: duration,
+                            skipOffset: skipOffset,
+                            trackingEvents: trackingEvents)
+            ])
+        ])
+        return try XCTUnwrap(makeModels(fromVAST: xml).get().first)
+    }
+
+    /// Serves each VAST document at the URL that contains its key.
+    private func mockResponses(_ responses: [String: String]) {
+        MockServer.shared.resetRules(responses.map { urlNeedle, xml in
+            MockServerRule(urlNeedle: urlNeedle,
+                           mimeType: MockServerMimeType.XML.rawValue,
+                           connectionID: connection.internalID,
+                           strResponse: xml)
+        })
+    }
 
     /// Parses and validates VAST with `AdRequesterVAST`, the first step of `AdLoadManagerVAST`.
     private func loadResponse(fromVAST data: Data) -> Result<AdRequestResponseVAST, NSError> {
@@ -407,16 +619,44 @@ class CreativeModelCollectionMakerVASTTests: XCTestCase {
         return "<AdVerifications>\(verifications.joined())</AdVerifications>"
     }
 
-    private static func linear(mimeType: String, mediaURL: String, duration: String = "00:00:15") -> String {
+    private static func linear(mimeType: String,
+                               mediaURL: String,
+                               duration: String = "00:00:15",
+                               skipOffset: String? = nil,
+                               trackingEvents: String = "",
+                               clickThrough: String? = nil) -> String {
         """
         <Creative>
-          <Linear>
+          <Linear\(skipOffset.map { " skipoffset=\"\($0)\"" } ?? "")>
             <Duration>\(duration)</Duration>
+            <TrackingEvents>\(trackingEvents)</TrackingEvents>
+            \(clickThrough.map { "<VideoClicks><ClickThrough><![CDATA[\($0)]]></ClickThrough></VideoClicks>" } ?? "")
             <MediaFiles>
               <MediaFile delivery="progressive" type="\(mimeType)" width="640" height="480"><![CDATA[\(mediaURL)]]></MediaFile>
             </MediaFiles>
           </Linear>
         </Creative>
+        """
+    }
+
+    // A Wrapper whose Linear creative adds tracking to, or a ClickThrough for, the ad it leads to.
+    private static func wrapperAd(vastAdTagURI: String, trackingEvents: String = "", clickThrough: String? = nil) -> String {
+        """
+        <Ad id="wrapper">
+          <Wrapper>
+            <AdSystem>test</AdSystem>
+            <VASTAdTagURI><![CDATA[\(vastAdTagURI)]]></VASTAdTagURI>
+            <Impression><![CDATA[https://example.com/imp/wrapper]]></Impression>
+            <Creatives>
+              <Creative>
+                <Linear>
+                  <TrackingEvents>\(trackingEvents)</TrackingEvents>
+                  \(clickThrough.map { "<VideoClicks><ClickThrough><![CDATA[\($0)]]></ClickThrough></VideoClicks>" } ?? "")
+                </Linear>
+              </Creative>
+            </Creatives>
+          </Wrapper>
+        </Ad>
         """
     }
 
