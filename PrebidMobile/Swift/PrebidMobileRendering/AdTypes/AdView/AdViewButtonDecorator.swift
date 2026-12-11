@@ -67,12 +67,23 @@ class AdViewButtonDecorator: NSObject {
     
     func updateButtonConstraints() {
         button.superview?.removeConstraints(activeConstraints ?? [])
+        constraintsShortestSide = shortestSide
         activeConstraints = createButtonConstraints()
         button.superview?.addConstraints(activeConstraints ?? [])
     }
     
+    /// Rebuilds the constraints if the side the button is sized from has changed since they were
+    /// made: the button has moved into a window, or its window was resized under Split View,
+    /// Slide Over or Stage Manager. Cheap when nothing changed, so it can run on every layout pass.
+    func updateButtonConstraintsIfNeeded() {
+        guard button.superview != nil, constraintsShortestSide != shortestSide else {
+            return
+        }
+
+        updateButtonConstraints()
+    }
+    
     func getButtonConstraintConstant() -> CGFloat {
-        let shortestSide = Functions.shortestScreenSide
         var btnConstraintConstant = (shortestSide * buttonArea) / 2
         
         if btnConstraintConstant > 30 || btnConstraintConstant < 5 {
@@ -82,9 +93,10 @@ class AdViewButtonDecorator: NSObject {
         return isMRAID ? 0 : btnConstraintConstant
     }
     
+    /// `buttonArea` of the shorter window side, but never under `BUTTON_SIZE_MIN`, so a small area
+    /// or a narrow Split View or Slide Over window still leaves a button that can be tapped.
     func getButtonSize() -> CGSize {
-        let shortestSide = Functions.shortestScreenSide
-        let btnSizeValue = shortestSide * buttonArea
+        let btnSizeValue = max(shortestSide * buttonArea, PrebidConstants.BUTTON_SIZE_MIN)
         return CGSize(width: btnSizeValue, height: btnSizeValue)
     }
     
@@ -148,4 +160,17 @@ class AdViewButtonDecorator: NSObject {
     private weak var displayView: UIView?
     private var buttonImage: UIImage?
     private var activeConstraints: [NSLayoutConstraint]?
+    private var constraintsShortestSide: CGFloat?
+
+    /// The shorter side of the window the button is shown in, or of the screen while it is in no
+    /// window. Under Split View, Slide Over or Stage Manager the app's window can be a fraction of
+    /// the screen, and rotating swaps the sides without changing the shorter one.
+    private var shortestSide: CGFloat {
+        if let size = (button.window ?? displayView?.window)?.bounds.size,
+           size.width > 0, size.height > 0 {
+            return min(size.width, size.height)
+        }
+
+        return Functions.shortestScreenSide
+    }
 }

@@ -43,29 +43,121 @@ class AdViewButtonDecoratorTests: XCTestCase {
     
     func testGetButtonSize() {
         //There is no image by default
-        let constant = 0.25
         XCTAssertNil(buttonDecorator.button.currentImage)
-        buttonDecorator.buttonArea = constant
-        let sizeValue: CGFloat = min(UIScreen.main.bounds.width, UIScreen.main.bounds.height) * constant
-        let buttonSize = CGSize(width: sizeValue, height: sizeValue)
-        let resultButtonSize = buttonDecorator.getButtonSize()
-        
-        XCTAssertEqual(resultButtonSize, buttonSize)
-        
+        buttonDecorator.buttonArea = 0.25
+
+        // In a window the button is sized from the window's shorter side, whichever way round it is.
+        let window = addButtonToWindow(size: CGSize(width: 300, height: 600))
+        XCTAssertEqual(buttonDecorator.getButtonSize(), CGSize(width: 75, height: 75))
+
+        window.frame = CGRect(x: 0, y: 0, width: 600, height: 300)
+        XCTAssertEqual(buttonDecorator.getButtonSize(), CGSize(width: 75, height: 75))
+
         let image = PrebidImagesRepository.closeButton.base64DecodedImage
         buttonDecorator.setImage(image!)
         XCTAssertEqual(buttonDecorator.button.currentImage?.pngData(), image?.pngData())
     }
-    
+
+    // Before the button is in a window there is nothing but the screen to size it from.
+    func testGetButtonSizeWithoutWindow() {
+        buttonDecorator.buttonArea = 0.25
+
+        let sizeValue = Functions.shortestScreenSide * 0.25
+        XCTAssertEqual(buttonDecorator.getButtonSize(), CGSize(width: sizeValue, height: sizeValue))
+    }
+
+    // A small area or a narrow window does not shrink the button below 25pt.
+    func testGetButtonSizeMinimum() {
+        let window = addButtonToWindow(size: CGSize(width: 320, height: 600))
+        let minimum = CGSize(width: 25, height: 25)
+
+        // 10% of a 320pt Slide Over window is 32pt, above the minimum.
+        buttonDecorator.buttonArea = 0.1
+        XCTAssertEqual(buttonDecorator.getButtonSize(), CGSize(width: 32, height: 32))
+
+        buttonDecorator.buttonArea = 0.05
+        XCTAssertEqual(buttonDecorator.getButtonSize(), minimum)
+
+        buttonDecorator.buttonArea = 0
+        XCTAssertEqual(buttonDecorator.getButtonSize(), minimum)
+
+        buttonDecorator.buttonArea = 0.1
+        window.frame = CGRect(x: 0, y: 0, width: 200, height: 600)
+        XCTAssertEqual(buttonDecorator.getButtonSize(), minimum)
+
+        buttonDecorator.updateButtonConstraintsIfNeeded()
+        XCTAssertEqual(buttonWidthConstraint()?.constant, 25)
+    }
+
     func testGetButtonConstraintConstant() {
-        let constant = 0.1
         XCTAssertNil(buttonDecorator.button.currentImage)
-        buttonDecorator.buttonArea = constant
-        
-        let shortestSide = min(UIScreen.main.bounds.width, UIScreen.main.bounds.height)
-        let expectedConstraintConstant = (shortestSide * constant) / 2
-        let buttonConstraint = buttonDecorator.getButtonConstraintConstant()
-        XCTAssertTrue(expectedConstraintConstant == buttonConstraint || buttonConstraint == PrebidConstants.BUTTON_CONSTRAINT.doubleValue)
+        buttonDecorator.buttonArea = 0.1
+        addButtonToWindow(size: CGSize(width: 300, height: 600))
+
+        // Half of the 30pt button.
+        XCTAssertEqual(buttonDecorator.getButtonConstraintConstant(), 15)
+
+        // Outside 5...30 the default margin applies.
+        buttonDecorator.buttonArea = 0.25
+        XCTAssertEqual(buttonDecorator.getButtonConstraintConstant(), CGFloat(PrebidConstants.BUTTON_CONSTRAINT.doubleValue))
+
+        buttonDecorator.buttonArea = 0.02
+        XCTAssertEqual(buttonDecorator.getButtonConstraintConstant(), CGFloat(PrebidConstants.BUTTON_CONSTRAINT.doubleValue))
+
+        // MRAID creatives draw their own margin.
+        buttonDecorator.buttonArea = 0.1
+        buttonDecorator.isMRAID = true
+        XCTAssertEqual(buttonDecorator.getButtonConstraintConstant(), 0)
+    }
+
+    // A window resized under Split View, Slide Over or Stage Manager resizes the button on the
+    // next layout pass; a pass with nothing changed keeps the constraints it has.
+    func testUpdateButtonConstraintsIfNeeded() {
+        buttonDecorator.buttonArea = 0.1
+        let window = addButtonToWindow(size: CGSize(width: 300, height: 600))
+        XCTAssertEqual(buttonWidthConstraint()?.constant, 30)
+
+        let constraint = buttonWidthConstraint()
+        buttonDecorator.updateButtonConstraintsIfNeeded()
+        XCTAssertTrue(buttonWidthConstraint() === constraint)
+
+        // Rotating swaps the sides without changing the shorter one.
+        window.frame = CGRect(x: 0, y: 0, width: 600, height: 300)
+        buttonDecorator.updateButtonConstraintsIfNeeded()
+        XCTAssertTrue(buttonWidthConstraint() === constraint)
+
+        window.frame = CGRect(x: 0, y: 0, width: 280, height: 600)
+        buttonDecorator.updateButtonConstraintsIfNeeded()
+        XCTAssertEqual(buttonWidthConstraint()?.constant, 28)
+    }
+
+    // A button added before its view is in a window is sized from the screen, then from the
+    // window once a layout pass runs there.
+    func testUpdateButtonConstraintsIfNeededAfterMovingIntoWindow() {
+        buttonDecorator.buttonArea = 0.1
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 280, height: 560))
+        buttonDecorator.addButton(to: view, displayView: view)
+        XCTAssertEqual(buttonWidthConstraint()?.constant, Functions.shortestScreenSide * 0.1)
+
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 280, height: 560))
+        window.addSubview(view)
+        buttonDecorator.updateButtonConstraintsIfNeeded()
+        XCTAssertEqual(buttonWidthConstraint()?.constant, 28)
+    }
+
+    @discardableResult
+    private func addButtonToWindow(size: CGSize) -> UIWindow {
+        let window = UIWindow(frame: CGRect(origin: .zero, size: size))
+        let view = UIView(frame: window.bounds)
+        window.addSubview(view)
+        buttonDecorator.addButton(to: view, displayView: view)
+        return window
+    }
+
+    private func buttonWidthConstraint() -> NSLayoutConstraint? {
+        buttonDecorator.button.superview?.constraints.first {
+            $0.firstItem === buttonDecorator.button && $0.firstAttribute == .width
+        }
     }
     
     func testAddButtonToView() {

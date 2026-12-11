@@ -139,6 +139,8 @@ public class PrebidConstants: NSObject {
     static let BUTTON_AREA_DEFAULT: NSNumber                                         = 0.1
     static let SKIP_DELAY_DEFAULT: NSNumber                                          = 10
     static let BUTTON_CONSTRAINT: NSNumber                                           = 15
+    // The smallest close or skip button, whatever its area and window. Android's floor is 25dp.
+    static let BUTTON_SIZE_MIN: CGFloat                                              = 25
 
     static let APP_STORE_URL_SCHEME                                                  = "url"
     static let OPEN_RTB_SCHEME                                                       = "openrtb"

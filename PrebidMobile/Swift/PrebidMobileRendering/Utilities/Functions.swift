@@ -284,12 +284,13 @@ class Functions: NSObject {
         return statusBarHeight(application: application)
     }
 
+    /// The status bar's height, 0 when it is hidden.
+    ///
+    /// The frame is in the scene's coordinates, which follow the interface orientation, so its
+    /// height is the bar's thickness in every orientation; in landscape its width is the length
+    /// of the bar, not its height.
     static func statusBarHeight(application: PBMUIApplicationProtocol) -> CGFloat {
-        guard !application.isStatusBarHidden else { return 0 }
-        if application.pbmInterfaceOrientation.isPortrait {
-            return application.statusBarFrame.size.height
-        }
-        return application.statusBarFrame.size.width
+        application.pbmStatusBarFrame.height
     }
 
     // MARK: - ObjC bridge (PBMFunctions+Private — Device Info)
