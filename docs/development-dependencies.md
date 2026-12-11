@@ -22,15 +22,20 @@ projects fails instead of being rewritten. This workspace contains only native
 projects and vendor packages, so published Prebid requirements cannot block a
 native vendor-major upgrade.
 
-The published consumer lives in the standalone
-`Example/PrebidDemo/PrebidDemoSPM.xcodeproj`. Open it separately from the native
-workspace. It retains the adapters' `main` branch requirement and gets the core,
-GoogleMobileAds, and AppLovinSDK products transitively through that graph. It does
-not impose separate Google/AppLovin version requirements; candidate adapter
-manifests can therefore change their supported major versions before publication.
-Its project lockfile stays ignored, like every lockfile Xcode writes when a single
-`.xcodeproj` is opened on its own. Existing local checkouts can use Xcode's Update to
-Latest Package Versions command.
+The demo apps, PrebidDemoSwift and PrebidDemoObjectiveC, are the published consumer.
+They live in the standalone `Example/PrebidDemo/PrebidDemo.xcodeproj`; open it
+separately from the native workspace. They show a publisher's integration: they
+require `prebid-mobile-ios-sdk` and `prebid-mobile-ios-adapters` with Up to Next Major
+Version, as the packages' READMEs recommend, so they resolve the latest published
+release and never build the SDK from this checkout. Demo code can therefore use only
+released API; raise the minimum version when a demo change starts using API from a
+newer release. GoogleMobileAds and AppLovinSDK come transitively through the adapters
+package. The demo imposes no separate Google/AppLovin version requirements; candidate
+adapter manifests can therefore change their supported major versions before
+publication. GoogleInteractiveMediaAds, which only the instream video examples use, is
+pinned exactly. The project lockfile stays ignored, like every lockfile Xcode writes
+when a single `.xcodeproj` is opened on its own. Existing local checkouts can use
+Xcode's Update to Latest Package Versions command.
 
 The root `Package.swift` retains its consumer version ranges. Its committed
 `Package.resolved` selects the same tested vendor versions for the local package
@@ -45,11 +50,11 @@ Scripts keep checkouts and binary artifacts in `.swiftpm-cache/`, outside
 `generated/`, so archive builds can delete their output without deleting the cache.
 CI keys that cache by Xcode version and the workspace lockfile, through the
 `.github/actions/cache-swift-packages` composite action. Xcode opened interactively
-can use its default package cache. Standalone consumer builds use
+can use its default package cache. Demo app builds use
 `.swiftpm-spm-demo-cache/` and `.build/spm-demo/`. Separate package directories keep
 one graph's checkout or binary artifact from replacing another graph's vendor
 version. Xcode's default DerivedData also separates the native workspace from the
-standalone consumer project.
+demo project.
 
 To update a vendor dependency deliberately, change its exact requirement in the
 three projects, resolve the workspace without the frozen-lockfile flag, and refresh
@@ -63,38 +68,48 @@ swift package update <package identity>
 
 Commit the project requirements together with both lockfiles, so the bump is visible
 in review. The release verifier creates a temporary workspace referencing the
-consumer project, with its own lockfile, package cache, and DerivedData; it never
-modifies the committed lockfiles. PR checks build this consumer against locally
-staged candidate packages before publication; release checks also build against the
-published packages afterward.
+demo project, with its own lockfile, package cache, and DerivedData; it never
+modifies the committed lockfiles. PR checks build the demo apps against locally
+staged candidate packages and against the published packages; release checks build
+them against the candidates before publication and against the published packages
+afterward.
 
 ## Targets and linking
 
 GAM/AdMob frameworks and their unit tests depend on GoogleMobileAds. MAX frameworks
-and tests depend on AppLovinSDK. Both native demo apps, the SPM demo, and both
-InternalTestApp variants depend on all three vendor SDKs. The adapter unit tests run
-without a host app and link GoogleMobileAds explicitly. `InternalTestAppTests` and
-`PrebidDemoTests` import it but do not link it: they run inside their host app and use
-its copy, so a test run has one SDK state. They also leave out `-ObjC`, so even a
-compiler that autolinks the imported framework into them takes nothing from it: the
-linker resolves those symbols against the host app. UI tests obtain their dependencies through
+and tests depend on AppLovinSDK. Both demo apps and both InternalTestApp variants
+depend on all three vendor SDKs. The adapter unit tests run without a host app and
+link GoogleMobileAds explicitly. `InternalTestAppTests` imports it but does not link
+it: it runs inside its host app and uses its copy, so a test run has one SDK state. It
+also leaves out `-ObjC`, so even a compiler that autolinks the imported framework into
+it takes nothing from it: the linker resolves those symbols against the host app. UI tests obtain their dependencies through
 the tested app. OpenXMockServer and its tests use only system frameworks.
 
 Native and published Prebid products share module/framework names. Keeping the
-consumer in a separate project gives both command-line and Xcode builds separate
+demo apps in a separate project gives both command-line and Xcode builds separate
 package graphs and default product directories. Native projects use standard Xcode
 product paths. When switching from an earlier shared-container layout, use
 Product > Clean Build Folder once in the native workspace to discard any previously
 mixed native/published modules.
 
-`verifyDevelopmentApps.sh` builds five native app/test configurations. Its optional
-`--with-spm-demo` flag also calls `buildPrebidSPM.sh` for the standalone published
-consumer, using separate caches/products. PR CI omits that flag because demo changes
-may use SDK APIs that have not been published. A separate PR job runs `verifySPM.sh`
-against candidate package sources, so those API changes can still be verified before
-release. `verifyDependencyIsolation.sh` checks that the committed workspace lockfile
-pins no published Prebid package, and that the consumer takes Google Mobile Ads and
-AppLovin from the adapters package.
+`verifyDevelopmentApps.sh` builds InternalTestApp with its test targets and
+InternalTestApp-Skadn. Its `--with-spm-demo` flag, which PR CI passes, also calls
+`buildPrebidSPM.sh` to build the demo apps against the published packages, using
+separate caches/products, so a demo change that needs SDK API no release has shipped
+fails. A separate PR job runs `verifySPM.sh`, which builds the demo apps against
+candidate package sources, so packaging changes are verified before release.
+`verifyDependencyIsolation.sh` checks that the native workspace does not contain the
+demo project, that its committed lockfile pins no published Prebid package, and that
+the demo apps take Google Mobile Ads and AppLovin from the adapters package.
+
+`PrebidMobile.framework` loads `OMSDK_Prebidorg.framework` through `@rpath`, so every
+app has to embed it. Xcode and `xcodebuild test` run an app with the build products
+folder on the dyld search path, where the framework always is, so an app that does not
+embed it builds, runs and passes its tests there, and stops at launch only when it is
+installed on its own (`simctl install`, a device, an archive). `verifyDevelopmentApps.sh`
+therefore fails unless InternalTestApp and InternalTestApp-Skadn contain
+`Frameworks/OMSDK_Prebidorg.framework`, and `buildPrebidSPM.sh` checks the same for
+both demo apps, which get it from the core package's binary target.
 
 All three adapter targets are built as static frameworks in Debug and Release
 (`MACH_O_TYPE = $(PREBID_ADAPTER_MACH_O_TYPE)`, which defaults to `staticlib`). The
@@ -117,9 +132,9 @@ projects no longer disable Xcode's package diamond diagnostic. While the MAX ada
 was dynamic, that diagnostic moved AppLovinSDK into a synthesized dynamic wrapper,
 and `PrebidDemoObjectiveC`, which uses AppLovin classes directly, failed to link.
 Each Google/AppLovin consumer explicitly retains `-ObjC`. None of this
-changes the linking requirements of the published adapters. The standalone SPM
-consumer links each package product once, into the app, so it keeps Xcode's
-defaults, as a customer app would.
+changes the linking requirements of the published adapters. The demo apps get the
+adapters from the published packages, which link each package product once, into the
+app, as in a customer app.
 
 The XCFramework interface verifier searches `Frameworks/`, the built XCFrameworks,
 and `.swiftpm-cache/artifacts/`. A different SourcePackages location can be passed
@@ -152,8 +167,8 @@ host keeps its self-signed-certificate exception; other hosts use default trust.
 ```bash
 ./scripts/buildPrebidMobile.sh       # four XCFrameworks and textual interfaces
 ./scripts/buildPrebidMobilePackage.sh
-./scripts/verifyDevelopmentApps.sh  # native demos, internal/Skadn, test targets
-./scripts/buildPrebidSPM.sh          # standalone published-package consumer
+./scripts/verifyDevelopmentApps.sh  # internal/Skadn apps and test targets
+./scripts/buildPrebidSPM.sh          # demo apps against the published packages
 ./scripts/verifyDependencyIsolation.sh
 ./scripts/testDevelopmentSupport.sh # deterministic form and mock-client tests
 ./scripts/testPrebidMobile.sh --latest --quick

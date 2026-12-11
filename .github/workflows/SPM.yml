@@ -78,7 +78,7 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "should_run=true" >> "$GITHUB_OUTPUT"
 
-  ### Builds the SPM demo against local copies of both packages.
+  ### Builds the demo apps against local copies of both packages.
   ### Nothing is pushed to the SPM repos unless this job passes.
   verify:
     name: Verify SPM packages before publishing
@@ -90,7 +90,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Select Xcode
         uses: ./.github/actions/select-xcode
-      - name: Build Prebid SPM Demo against the local packages
+      - name: Build the demo apps against the local packages
         run: ./scripts/verifySPM.sh "${{ needs.resolve_version.outputs.version }}"
 
   sync_core:
@@ -299,9 +299,9 @@ jobs:
           else
             gh release create "$TAG" --repo "$ADAPTERS_REPO" --title "$TAG" --notes-file release_notes.md
           fi
-  ### Builds the SPM demo against the packages that were just published.
+  ### Builds the demo apps against the packages that were just published.
   build:
-    name: Build PrebidMobile SPM demo
+    name: Build the demo apps from the published packages
     needs: [sync_adapters]
     runs-on: macos-26
     steps:
@@ -309,7 +309,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Select Xcode
         uses: ./.github/actions/select-xcode
-      - name: Build Prebid SPM Demo
+      - name: Build the demo apps
         run: ./scripts/buildPrebidSPM.sh
       - name: Upload logs on failure
         if: ${{ failure() }}

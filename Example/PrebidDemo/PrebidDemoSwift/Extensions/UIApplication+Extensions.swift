@@ -16,21 +16,7 @@
 import UIKit
 
 extension UIApplication {
-    
-    func getKeyWindow() -> UIWindow? {
-        for scene in UIApplication.shared.connectedScenes {
-            if let windowScene = scene as? UIWindowScene {
-                for window in windowScene.windows {
-                    if window.isKeyWindow {
-                        return window
-                    }
-                }
-            }
-        }
-        
-        return nil
-    }
-    
+
     var topViewController: UIViewController? {
         guard let keyWindow = connectedScenes
             .compactMap({ $0 as? UIWindowScene })

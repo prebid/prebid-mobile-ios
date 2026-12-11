@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1B0FD5CB0A8F9E0436ED5E67 /* GoogleInteractiveMediaAds in Frameworks */ = {isa = PBXBuildFile; productRef = 86A774D4599F511B374CCE16 /* GoogleInteractiveMediaAds */; };
+		1C9451C0D0B77BBAAB0CF6BF /* SmokeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10F0C5CDFAF99CB3911A50CB /* SmokeUITests.swift */; };
 		1CDE283BF25950719D556F64 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96C50DFCB7B91A257FE1FCF1 /* SceneDelegate.swift */; };
 		23A64395284FA606F2B1F3F7 /* AppLovinSDK in Frameworks */ = {isa = PBXBuildFile; productRef = C5FC8C2A03F14C95056A62E7 /* AppLovinSDK */; };
 		34215B0F25C4598E00C74A09 /* ProcessArgumentsParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34215B0E25C4598E00C74A09 /* ProcessArgumentsParser.swift */; };
@@ -27,6 +28,7 @@
 		34E5698A237DB96900B47B01 /* UtilitiesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34E56989237DB96900B47B01 /* UtilitiesViewController.swift */; };
 		34FC0CF424ADD3A80045553E /* PrebidInterstitialController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34FC0CF324ADD3A80045553E /* PrebidInterstitialController.swift */; };
 		34FC0CF624ADD5640045553E /* PrebidGAMRewardedController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34FC0CF524ADD5640045553E /* PrebidGAMRewardedController.swift */; };
+		3C25626772293A539E224ABA /* SampleExtendedIdProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA5A33743225EA9E8C111DA6 /* SampleExtendedIdProvider.swift */; };
 		4F3A0501548B422A41406C28 /* GoogleInteractiveMediaAds in Frameworks */ = {isa = PBXBuildFile; productRef = 247F56042C9EA72FFBDF455C /* GoogleInteractiveMediaAds */; };
 		530E722C292FACB20025B44D /* UIImageView+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 530E722B292FACB20025B44D /* UIImageView+Extensions.swift */; };
 		5324614B2FFE9D1200E3FDFD /* OMSDK_Prebidorg.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5A0F10002E30000100C0DEAA /* OMSDK_Prebidorg.xcframework */; };
@@ -163,6 +165,7 @@
 		53ED303B29798104007D13EE /* OpenXMockServer.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = D086806B2398088A00E70E60 /* OpenXMockServer.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		53ED303C29798104007D13EE /* PrebidMobile.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5BCCF236273420690046CCFC /* PrebidMobile.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		53ED305229798DBC007D13EE /* Info-Skadn.plist in Resources */ = {isa = PBXBuildFile; fileRef = 53ED305129798DBC007D13EE /* Info-Skadn.plist */; };
+		57231D6253A3BE6D24DC5BDD /* PrebidGMASDKTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140AC8503FAA116D9A95D355 /* PrebidGMASDKTests.swift */; };
 		5A0F10012E30000100C0DEAA /* OMSDK_Prebidorg.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5A0F10002E30000100C0DEAA /* OMSDK_Prebidorg.xcframework */; };
 		5A0F10032E30000100C0DEAA /* OMSDK_Prebidorg.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5A0F10002E30000100C0DEAA /* OMSDK_Prebidorg.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		5B03D44624F5455F002F2B35 /* PBMGAMBannerEventHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B03D44524F5455F002F2B35 /* PBMGAMBannerEventHandlerTests.swift */; };
@@ -208,6 +211,7 @@
 		73008896A05CE31F8793C346 /* DevelopmentFormsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01984F00B644494D237486C2 /* DevelopmentFormsTests.swift */; };
 		73E0BB62CBA21855C1996A43 /* FormTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345F7BA086AE46BEC7F039CC /* FormTableViewController.swift */; };
 		74820299859E869B5D2CC0B5 /* AppLovinSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 83A58D0A50BB5AC1452D8FCD /* AppLovinSDK */; };
+		8BDA5BDD038DE1A019D729D2 /* ExtendedIdProviderBannerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CD09FDEA8B4D04BB640D6AF /* ExtendedIdProviderBannerController.swift */; };
 		92102C6127B0F2FE003F12B2 /* PrebidGAMNativeAdController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34C7961A25DD0C830072A898 /* PrebidGAMNativeAdController.swift */; };
 		92102C6227B0FBEB003F12B2 /* UnifiedNativeAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3459DF7B25E8E467004EC761 /* UnifiedNativeAdView.swift */; };
 		92102C6327B0FDF7003F12B2 /* PrebidGAMNativeAdFeedController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC812BE42600CEC000370A33 /* PrebidGAMNativeAdFeedController.swift */; };
@@ -257,12 +261,14 @@
 		92F9A5D027A15BB6007B0B17 /* NativeAdViewBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3461835425A6020500783A2C /* NativeAdViewBox.swift */; };
 		92F9A5D127A15BD1007B0B17 /* NativeAdViewBoxProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4F254A25E0112C0095C601 /* NativeAdViewBoxProtocol.swift */; };
 		92F9A5D227A15D04007B0B17 /* NativeAdViewBoxLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4F253825DFF6300095C601 /* NativeAdViewBoxLinks.swift */; };
+		A5CDD1A65CA958F98ACEEEA5 /* LoggerHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E0186C1DC0FE65A6BE610AA /* LoggerHelper.swift */; };
 		AC27E9E624D9A69A000CD7EC /* FeedAdTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AC27E9E524D9A69A000CD7EC /* FeedAdTableViewCell.xib */; };
 		AC812BF52600E5E400370A33 /* FeedGAMAdTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AC812BF42600E5E400370A33 /* FeedGAMAdTableViewCell.xib */; };
 		ACAF055724D8384B0089DFB1 /* PrebidFeedTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACAF055624D8384B0089DFB1 /* PrebidFeedTableViewController.swift */; };
 		ACBBDF852397E10F006D5FE6 /* CommandArgsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACBBDF842397E10E006D5FE6 /* CommandArgsViewController.swift */; };
 		ACC2BDEACF0A6497823235D1 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 6F87A02AFC9356C17759B076 /* GoogleMobileAds */; };
 		ACC36671253068600051D8E8 /* PrebidPresentationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACC366702530685F0051D8E8 /* PrebidPresentationViewController.swift */; };
+		B79F43F1B97035212109B7E7 /* SampleExtendedIdProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA5A33743225EA9E8C111DA6 /* SampleExtendedIdProvider.swift */; };
 		C088AEE54D0167A4E539ABC0 /* FormTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345F7BA086AE46BEC7F039CC /* FormTableViewController.swift */; };
 		D08680742398088A00E70E60 /* OpenXMockServer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D086806B2398088A00E70E60 /* OpenXMockServer.framework */; };
 		D086807B2398088A00E70E60 /* OpenXMockServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D086807A2398088A00E70E60 /* OpenXMockServerTests.swift */; };
@@ -277,6 +283,8 @@
 		D551B96F21491AAA00FFF51D /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = D551B96E21491AAA00FFF51D /* AppConfiguration.swift */; };
 		D551B9712149207500FFF51D /* TabNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D551B9702149207500FFF51D /* TabNavigationController.swift */; };
 		E365D4F2C3254344724E29FD /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96C50DFCB7B91A257FE1FCF1 /* SceneDelegate.swift */; };
+		E704F19D6086E18641A823B2 /* GMAApiAvailabilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1DEAABDA710DEAA14A3CCD /* GMAApiAvailabilityTests.swift */; };
+		F58195A34B4191209922C74E /* ExtendedIdProviderBannerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CD09FDEA8B4D04BB640D6AF /* ExtendedIdProviderBannerController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -355,6 +363,8 @@
 
 /* Begin PBXFileReference section */
 		01984F00B644494D237486C2 /* DevelopmentFormsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevelopmentFormsTests.swift; sourceTree = "<group>"; };
+		10F0C5CDFAF99CB3911A50CB /* SmokeUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SmokeUITests.swift; sourceTree = "<group>"; };
+		140AC8503FAA116D9A95D355 /* PrebidGMASDKTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrebidGMASDKTests.swift; sourceTree = "<group>"; };
 		34215B0E25C4598E00C74A09 /* ProcessArgumentsParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessArgumentsParser.swift; sourceTree = "<group>"; };
 		3459DF0725E8D3FB004EC761 /* UnifiedNativeAdView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = UnifiedNativeAdView.xib; sourceTree = "<group>"; };
 		3459DF7B25E8E467004EC761 /* UnifiedNativeAdView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedNativeAdView.swift; sourceTree = "<group>"; };
@@ -379,6 +389,7 @@
 		34FC0CF524ADD5640045553E /* PrebidGAMRewardedController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrebidGAMRewardedController.swift; sourceTree = "<group>"; };
 		35F94D131F93F85D00CF46DB /* InternalTestAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InternalTestAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		35F94D171F93F85D00CF46DB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4F1DEAABDA710DEAA14A3CCD /* GMAApiAvailabilityTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GMAApiAvailabilityTests.swift; sourceTree = "<group>"; };
 		530E722B292FACB20025B44D /* UIImageView+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIImageView+Extensions.swift"; sourceTree = "<group>"; };
 		53514CD82D08416B00A480C0 /* SampleAdView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleAdView.swift; sourceTree = "<group>"; };
 		53514CD92D08416B00A480C0 /* SampleRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleRenderer.swift; sourceTree = "<group>"; };
@@ -450,6 +461,7 @@
 		5BCCF239273420710046CCFC /* PrebidMobileGAMEventHandlers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileGAMEventHandlers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5BCCF23C2734207A0046CCFC /* PrebidMobileMoPubAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileMoPubAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5BD84734252F23E70092AF74 /* CoreServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreServices.framework; path = System/Library/Frameworks/CoreServices.framework; sourceTree = SDKROOT; };
+		8CD09FDEA8B4D04BB640D6AF /* ExtendedIdProviderBannerController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExtendedIdProviderBannerController.swift; sourceTree = "<group>"; };
 		92221CE02804AF5B005DF671 /* PrebidMAXInterstitialController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrebidMAXInterstitialController.swift; sourceTree = "<group>"; };
 		92221CE42804BBB6005DF671 /* PrebidMAXRewardedController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrebidMAXRewardedController.swift; sourceTree = "<group>"; };
 		924F662E27FECD9000C8DAF7 /* PrebidMobileMAXAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileMAXAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -490,6 +502,7 @@
 		92F438B62768953100FDC950 /* PrebidMobileAdMobAdapters.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = PrebidMobileAdMobAdapters.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		93FED9C31A376EFE009A6E9F /* InternalTestApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = InternalTestApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		96C50DFCB7B91A257FE1FCF1 /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		9E0186C1DC0FE65A6BE610AA /* LoggerHelper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LoggerHelper.swift; sourceTree = "<group>"; };
 		AC23A0CC251B932000983ABF /* PrebidBannerConfigurationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrebidBannerConfigurationController.swift; sourceTree = "<group>"; };
 		AC27E9E124D9A51B000CD7EC /* FeedAdTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedAdTableViewCell.swift; sourceTree = "<group>"; };
 		AC27E9E524D9A69A000CD7EC /* FeedAdTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = FeedAdTableViewCell.xib; sourceTree = "<group>"; };
@@ -518,6 +531,7 @@
 		D08680A223980B7300E70E60 /* Result.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Result.swift; sourceTree = "<group>"; };
 		D551B96E21491AAA00FFF51D /* AppConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
 		D551B9702149207500FFF51D /* TabNavigationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabNavigationController.swift; sourceTree = "<group>"; };
+		FA5A33743225EA9E8C111DA6 /* SampleExtendedIdProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SampleExtendedIdProvider.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -661,6 +675,7 @@
 				ACC366702530685F0051D8E8 /* PrebidPresentationViewController.swift */,
 				3461834325A5EA6800783A2C /* PrebidNativeAdController.swift */,
 				ACF3557F25CD8C3000B9C8E5 /* PrebidNativeAdFeedController.swift */,
+				BF6281BE0A8617F750CB0AD4 /* ExtendedIdProvider */,
 			);
 			path = OpenX;
 			sourceTree = "<group>";
@@ -860,6 +875,9 @@
 				5B3621E42122CC4F0030F196 /* TestCaseTagTest.swift */,
 				5B03D44524F5455F002F2B35 /* PBMGAMBannerEventHandlerTests.swift */,
 				01984F00B644494D237486C2 /* DevelopmentFormsTests.swift */,
+				4F1DEAABDA710DEAA14A3CCD /* GMAApiAvailabilityTests.swift */,
+				140AC8503FAA116D9A95D355 /* PrebidGMASDKTests.swift */,
+				9E0186C1DC0FE65A6BE610AA /* LoggerHelper.swift */,
 			);
 			path = PrebidMobileDemoRenderingTests;
 			sourceTree = "<group>";
@@ -901,6 +919,7 @@
 				92700C6C273C029F0006E9FA /* XCTestCase+Throwing.m */,
 				92700C68273C029F0006E9FA /* XCTestCaseExt.swift */,
 				92700C71273C029F0006E9FA /* XCUIElementExt.swift */,
+				10F0C5CDFAF99CB3911A50CB /* SmokeUITests.swift */,
 			);
 			path = UITests;
 			sourceTree = "<group>";
@@ -962,6 +981,16 @@
 				53ED304329798104007D13EE /* InternalTestApp-Skadn.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		BF6281BE0A8617F750CB0AD4 /* ExtendedIdProvider */ = {
+			isa = PBXGroup;
+			children = (
+				FA5A33743225EA9E8C111DA6 /* SampleExtendedIdProvider.swift */,
+				8CD09FDEA8B4D04BB640D6AF /* ExtendedIdProviderBannerController.swift */,
+			);
+			name = ExtendedIdProvider;
+			path = ExtendedIdProvider;
 			sourceTree = "<group>";
 		};
 		D086806C2398088A00E70E60 /* OpenXMockServer */ = {
@@ -1085,8 +1114,6 @@
 				5B6EB0152122CAA400C5B072 /* PBXTargetDependency */,
 			);
 			name = InternalTestAppTests;
-			packageProductDependencies = (
-			);
 			productName = OpenXInternalTestAppTests;
 			productReference = 5B6EB00F2122CAA400C5B072 /* InternalTestAppTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -1312,6 +1339,7 @@
 				92700C81273C029F0006E9FA /* PrebidMRAIDFullScreenUITest.swift in Sources */,
 				92700C85273C029F0006E9FA /* PrebidServerUITests.swift in Sources */,
 				92700C8E273C029F0006E9FA /* RepeatedUITestCase.swift in Sources */,
+				1C9451C0D0B77BBAAB0CF6BF /* SmokeUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1401,6 +1429,8 @@
 				539F960C29DEF0B90061E7A5 /* PrebidOriginalAPIMultiformatBannerController.swift in Sources */,
 				C088AEE54D0167A4E539ABC0 /* FormTableViewController.swift in Sources */,
 				1CDE283BF25950719D556F64 /* SceneDelegate.swift in Sources */,
+				3C25626772293A539E224ABA /* SampleExtendedIdProvider.swift in Sources */,
+				F58195A34B4191209922C74E /* ExtendedIdProviderBannerController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1413,6 +1443,9 @@
 				5BCBEBAE27FB1BB200EE1B06 /* TestCase.swift in Sources */,
 				5B03D44624F5455F002F2B35 /* PBMGAMBannerEventHandlerTests.swift in Sources */,
 				73008896A05CE31F8793C346 /* DevelopmentFormsTests.swift in Sources */,
+				E704F19D6086E18641A823B2 /* GMAApiAvailabilityTests.swift in Sources */,
+				57231D6253A3BE6D24DC5BDD /* PrebidGMASDKTests.swift in Sources */,
+				A5CDD1A65CA958F98ACEEEA5 /* LoggerHelper.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1502,6 +1535,8 @@
 				539F960B29DEF0B90061E7A5 /* PrebidOriginalAPIMultiformatBannerController.swift in Sources */,
 				73E0BB62CBA21855C1996A43 /* FormTableViewController.swift in Sources */,
 				E365D4F2C3254344724E29FD /* SceneDelegate.swift in Sources */,
+				B79F43F1B97035212109B7E7 /* SampleExtendedIdProvider.swift in Sources */,
+				8BDA5BDD038DE1A019D729D2 /* ExtendedIdProviderBannerController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
