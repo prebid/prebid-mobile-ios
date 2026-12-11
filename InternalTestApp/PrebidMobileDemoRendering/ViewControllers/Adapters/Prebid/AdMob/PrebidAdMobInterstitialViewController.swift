@@ -58,6 +58,7 @@ class PrebidAdMobInterstitialViewController:
     var skipButtonArea: Double?
     var skipButtonPosition: Position?
     var skipDelay: Double?
+    var isVideoProgressIndicatorVisible: Bool?
     
     required init(rootController: AdapterViewController) {
         self.adapterViewController = rootController
@@ -112,6 +113,10 @@ class PrebidAdMobInterstitialViewController:
         
         if let skipDelay = skipDelay {
             adUnit?.skipDelay = skipDelay
+        }
+        
+        if let isVideoProgressIndicatorVisible {
+            adUnit?.isVideoProgressIndicatorVisible = isVideoProgressIndicatorVisible
         }
         
         if let adFormats = adFormats {

@@ -24,6 +24,9 @@ class PrebidGAMRewardedController: NSObject, AdaptedController, PrebidConfigurab
 
     var gamAdUnitId = ""
     
+    // Custom video configuration
+    var isVideoProgressIndicatorVisible: Bool?
+    
     private var rewardedAdController : RewardedAdUnit?
     
     private weak var adapterViewController: AdapterViewController?
@@ -58,6 +61,10 @@ class PrebidGAMRewardedController: NSObject, AdaptedController, PrebidConfigurab
         let eventHandler = GAMRewardedAdEventHandler(adUnitID: gamAdUnitId)
         rewardedAdController = RewardedAdUnit(configID: prebidConfigId, eventHandler: eventHandler)
         rewardedAdController?.delegate = self
+        
+        if let isVideoProgressIndicatorVisible {
+            rewardedAdController?.isVideoProgressIndicatorVisible = isVideoProgressIndicatorVisible
+        }
         
         rewardedAdController?.loadAd()
     }

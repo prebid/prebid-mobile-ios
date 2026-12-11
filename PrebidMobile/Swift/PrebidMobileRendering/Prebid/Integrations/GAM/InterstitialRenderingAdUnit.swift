@@ -122,6 +122,16 @@ public class InterstitialRenderingAdUnit: NSObject, BaseInterstitialAdUnitProtoc
         get { adUnitConfig.adConfiguration.videoControlsConfig.isAutoCloseOnCompletionEnabled }
         set { adUnitConfig.adConfiguration.videoControlsConfig.isAutoCloseOnCompletionEnabled = newValue }
     }
+
+    /// Whether a video ad shows the remaining-time countdown. Defaults to `false`.
+    ///
+    /// Read when each ad is loaded, so a change after loading applies to the next ad. A server-side
+    /// `isvideoprogressindicatorvisible` in the bid response (`ext.prebid.passthrough[].adconfiguration`)
+    /// overrides this value for that ad only. Has no effect on HTML ads.
+    public var isVideoProgressIndicatorVisible: Bool {
+        get { adUnitConfig.adConfiguration.isVideoProgressIndicatorVisible }
+        set { adUnitConfig.adConfiguration.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = newValue }
+    }
     
     // MARK: Private properties
     

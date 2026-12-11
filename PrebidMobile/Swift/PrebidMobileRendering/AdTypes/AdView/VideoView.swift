@@ -368,10 +368,13 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         learnMoreButton.PBMAddBottomRightConstraintsWithMarginSize(CGSize(width: -25.0, height: -25.0))
     }
 
-    private func updateProgressBar() {
+    // Internal, not private, so tests can build the countdown for a given ad configuration
+    // without starting playback.
+    func updateProgressBar() {
         progressBar?.removeFromSuperview()
+        progressBar = nil
 
-        if !(adConfiguration?.isRewarded ?? false) {
+        if !shouldShowProgressBar() {
             return
         }
 
@@ -393,6 +396,15 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
                                                 marginSize: CGSize(width: 25.0, height: -25.0))
 
         self.progressBar = progressBar
+    }
+
+    private func shouldShowProgressBar() -> Bool {
+        // Outstream video never shows the countdown.
+        guard let adConfiguration, adConfiguration.isRewarded || adConfiguration.presentAsInterstitial else {
+            return false
+        }
+
+        return adConfiguration.isVideoProgressIndicatorVisible
     }
 
     private func updateWatchAgainButton() {
@@ -575,6 +587,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
         btnWatchAgain?.removeFromSuperview()
         btnWatchAgain = nil
+        progressBar?.isHidden = false
 
         trackStartPlaybackEvents()
         notifyVideoDidStart()
@@ -653,7 +666,7 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
             }
         }
 
-        if adConfiguration?.isRewarded ?? false {
+        if shouldShowProgressBar() {
             progressBar?.duration = CGFloat(progressBarDuration.doubleValue)
         }
     }
@@ -819,9 +832,8 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
 
         videoViewDelegate?.videoViewCompletedDisplay()
 
-        if adConfiguration?.isRewarded ?? false {
-            progressBar?.isHidden = true
-        }
+        // Playback usually stops with about 0 s left, which the countdown would keep showing.
+        progressBar?.isHidden = true
 
         let isBuiltInVideo = adConfiguration?.isBuiltInVideo ?? false
         let presentAsInterstitial = adConfiguration?.presentAsInterstitial ?? false
@@ -890,15 +902,15 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         let playingTime = CGFloat(CMTimeGetSeconds(currentTime))
         let remainingTime = CGFloat(progressBarDuration.doubleValue) - playingTime
 
-        if adConfiguration?.isRewarded ?? false {
+        if shouldShowProgressBar() {
 
             // Update progress bar
             if remainingTime >= 0 {
                 progressBar?.updateProgress(remainingTime)
             } else {
-                if progressBar?.superview != nil {
-                    progressBar?.removeFromSuperview()
-                }
+                // Hidden, not removed: the media file often runs past `progressBarDuration`,
+                // and Watch Again shows the same ring again for the replay.
+                progressBar?.isHidden = true
             }
         }
 

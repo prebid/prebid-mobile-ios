@@ -1475,6 +1475,26 @@ struct TestCaseManager {
                         
                 setupCustomParams(for: interstitialController.prebidConfigId)
             }),
+            
+            TestCase(title: "Video Interstitial 320x480 With Countdown API (In-App)",
+                     tags: [.video, .inapp, .server],
+                     exampleVCStoryboardID: "AdapterViewController",
+                     configurationClosure: { vc in
+                guard let adapterVC = vc as? AdapterViewController else {
+                    return
+                }
+                
+                let interstitialController = PrebidInterstitialController(rootController: adapterVC)
+                interstitialController.prebidConfigId = "prebid-ita-video-interstitial-320-480"
+                interstitialController.adFormats = [.video]
+                
+                // Interstitials hide the countdown unless the app turns it on
+                interstitialController.isVideoProgressIndicatorVisible = true
+                
+                adapterVC.setup(adapter: interstitialController)
+                
+                setupCustomParams(for: interstitialController.prebidConfigId)
+            }),
 
             TestCase(title: "Video Interstitial 320x480 (In-App) [noBids]",
                      tags: [.video, .inapp, .server],
@@ -1810,6 +1830,27 @@ struct TestCaseManager {
                          
                 adapterVC.setup(adapter: gamInterstitialController)
                         
+                setupCustomParams(for: gamInterstitialController.prebidConfigId)
+            }),
+            
+            TestCase(title: "Video Interstitial 320x480 With Countdown API (GAM) [OK, AppEvent]",
+                     tags: [.video, .gam, .server],
+                     exampleVCStoryboardID: "AdapterViewController",
+                     configurationClosure: { vc in
+                guard let adapterVC = vc as? AdapterViewController else {
+                    return
+                }
+                
+                let gamInterstitialController = PrebidGAMInterstitialController(rootController: adapterVC)
+                gamInterstitialController.prebidConfigId = "prebid-ita-video-interstitial-320-480"
+                gamInterstitialController.adFormats = [.video]
+                gamInterstitialController.gamAdUnitId = "/21808260008/prebid_oxb_interstitial_video"
+                
+                // Interstitials hide the countdown unless the app turns it on
+                gamInterstitialController.isVideoProgressIndicatorVisible = true
+                
+                adapterVC.setup(adapter: gamInterstitialController)
+                
                 setupCustomParams(for: gamInterstitialController.prebidConfigId)
             }),
             
@@ -2357,6 +2398,25 @@ struct TestCaseManager {
                 setupCustomParams(for: rewardedAdController.prebidConfigId)
             }),
             
+            TestCase(title: "Video Rewarded Time 320x480 Without Countdown API (In-App)",
+                     tags: [.interstitial, .video, .inapp, .server],
+                     exampleVCStoryboardID: "AdapterViewController",
+                     configurationClosure: { vc in
+                guard let adapterVC = vc as? AdapterViewController else {
+                    return
+                }
+                
+                let rewardedAdController = PrebidRewardedController(rootController: adapterVC)
+                rewardedAdController.prebidConfigId = "prebid-demo-video-rewarded-time"
+                
+                // Rewarded ads show the countdown unless the app turns it off
+                rewardedAdController.isVideoProgressIndicatorVisible = false
+                
+                adapterVC.setup(adapter: rewardedAdController)
+                
+                setupCustomParams(for: rewardedAdController.prebidConfigId)
+            }),
+            
             TestCase(title: "Video Rewarded Endcard Default 320x480 (In-App)",
                      tags: [.interstitial, .video, .inapp, .server],
                      exampleVCStoryboardID: "AdapterViewController",
@@ -2493,6 +2553,26 @@ struct TestCaseManager {
                 gamRewardedAdController.gamAdUnitId = "/21808260008/prebid_oxb_rewarded_video_test"
                 gamRewardedAdController.prebidConfigId = "prebid-demo-video-rewarded-time-ad-config"
                 adapterVC.setup(adapter: gamRewardedAdController)
+                setupCustomParams(for: gamRewardedAdController.prebidConfigId)
+            }),
+            
+            TestCase(title: "Video Rewarded Time 320x480 Without Countdown API (GAM) [OK, Metadata]",
+                     tags: [.interstitial, .video, .gam, .server],
+                     exampleVCStoryboardID: "AdapterViewController",
+                     configurationClosure: { vc in
+                guard let adapterVC = vc as? AdapterViewController else {
+                    return
+                }
+                
+                let gamRewardedAdController = PrebidGAMRewardedController(rootController: adapterVC)
+                gamRewardedAdController.prebidConfigId = "prebid-demo-video-rewarded-time"
+                gamRewardedAdController.gamAdUnitId = "/21808260008/prebid_oxb_rewarded_video_test"
+                
+                // Rewarded ads show the countdown unless the app turns it off
+                gamRewardedAdController.isVideoProgressIndicatorVisible = false
+                
+                adapterVC.setup(adapter: gamRewardedAdController)
+                
                 setupCustomParams(for: gamRewardedAdController.prebidConfigId)
             }),
             
@@ -3068,6 +3148,27 @@ struct TestCaseManager {
                 setupCustomParams(for: admobInterstitialController.prebidConfigId)
             }),
             
+            TestCase(title: "Video Interstitial 320x480 With Countdown API (AdMob) [OK, OXB Adapter]",
+                     tags: [.video, .admob, .server],
+                     exampleVCStoryboardID: "AdapterViewController",
+                     configurationClosure: { vc in
+                guard let adapterVC = vc as? AdapterViewController else {
+                    return
+                }
+                
+                let admobInterstitialController = PrebidAdMobInterstitialViewController(rootController: adapterVC)
+                admobInterstitialController.prebidConfigId = "prebid-ita-video-interstitial-320-480"
+                admobInterstitialController.adFormats = [.video]
+                admobInterstitialController.adMobAdUnitId = "ca-app-pub-5922967660082475/4527792002"
+                
+                // Interstitials hide the countdown unless the app turns it on
+                admobInterstitialController.isVideoProgressIndicatorVisible = true
+                
+                adapterVC.setup(adapter: admobInterstitialController)
+                
+                setupCustomParams(for: admobInterstitialController.prebidConfigId)
+            }),
+            
             TestCase(title: "Video Interstitial With Ad Configuration With End Card 320x480 API (AdMob) [OK, OXB Adapter]",
                      tags: [.video, .admob, .server],
                      exampleVCStoryboardID: "AdapterViewController",
@@ -3225,6 +3326,26 @@ struct TestCaseManager {
                 admobRewardedAdController.prebidConfigId = "prebid-demo-video-rewarded-time"
                 admobRewardedAdController.adMobAdUnitId = "ca-app-pub-5922967660082475/5628505938"
                 adapterVC.setup(adapter: admobRewardedAdController)
+                setupCustomParams(for: admobRewardedAdController.prebidConfigId)
+            }),
+            
+            TestCase(title: "Video Rewarded Time 320x480 Without Countdown API (AdMob) [OK, OXB Adapter]",
+                     tags: [.interstitial, .video, .admob, .server],
+                     exampleVCStoryboardID: "AdapterViewController",
+                     configurationClosure: { vc in
+                guard let adapterVC = vc as? AdapterViewController else {
+                    return
+                }
+                
+                let admobRewardedAdController = PrebidAdMobRewardedViewController(rootController: adapterVC)
+                admobRewardedAdController.prebidConfigId = "prebid-demo-video-rewarded-time"
+                admobRewardedAdController.adMobAdUnitId = "ca-app-pub-5922967660082475/5628505938"
+                
+                // Rewarded ads show the countdown unless the app turns it off
+                admobRewardedAdController.isVideoProgressIndicatorVisible = false
+                
+                adapterVC.setup(adapter: admobRewardedAdController)
+                
                 setupCustomParams(for: admobRewardedAdController.prebidConfigId)
             }),
             
@@ -3872,6 +3993,27 @@ struct TestCaseManager {
                 setupCustomParams(for: maxInterstitialController.prebidConfigId)
             }),
             
+            TestCase(title: "Video Interstitial 320x480 With Countdown API (MAX) [OK, OXB Adapter]",
+                     tags: [.video, .max, .server],
+                     exampleVCStoryboardID: "AdapterViewController",
+                     configurationClosure: { vc in
+                guard let adapterVC = vc as? AdapterViewController else {
+                    return
+                }
+                
+                let maxInterstitialController = PrebidMAXInterstitialController(rootController: adapterVC)
+                maxInterstitialController.prebidConfigId = "prebid-ita-video-interstitial-320-480"
+                maxInterstitialController.adFormats = [.video]
+                maxInterstitialController.maxAdUnitId = "78f9d445b8a1add7"
+                
+                // Interstitials hide the countdown unless the app turns it on
+                maxInterstitialController.isVideoProgressIndicatorVisible = true
+                
+                adapterVC.setup(adapter: maxInterstitialController)
+                
+                setupCustomParams(for: maxInterstitialController.prebidConfigId)
+            }),
+            
             TestCase(title: "Video Interstitial With Ad Configuration With End Card 320x480 API (MAX) [OK, OXB Adapter]",
                      tags: [.video, .max, .server],
                      exampleVCStoryboardID: "AdapterViewController",
@@ -4030,6 +4172,26 @@ struct TestCaseManager {
                 maxRewardedAdController.prebidConfigId = "prebid-demo-video-rewarded-time"
                 adapterVC.setup(adapter: maxRewardedAdController)
                         
+                setupCustomParams(for: maxRewardedAdController.prebidConfigId)
+            }),
+            
+            TestCase(title: "Video Rewarded Time 320x480 Without Countdown API (MAX) [OK, OXB Adapter]",
+                     tags: [.interstitial, .video, .max, .server],
+                     exampleVCStoryboardID: "AdapterViewController",
+                     configurationClosure: { vc in
+                guard let adapterVC = vc as? AdapterViewController else {
+                    return
+                }
+                
+                let maxRewardedAdController = PrebidMAXRewardedController(rootController: adapterVC)
+                maxRewardedAdController.prebidConfigId = "prebid-demo-video-rewarded-time"
+                maxRewardedAdController.maxAdUnitId = "8c68716a67d5a5af"
+                
+                // Rewarded ads show the countdown unless the app turns it off
+                maxRewardedAdController.isVideoProgressIndicatorVisible = false
+                
+                adapterVC.setup(adapter: maxRewardedAdController)
+                
                 setupCustomParams(for: maxRewardedAdController.prebidConfigId)
             }),
             

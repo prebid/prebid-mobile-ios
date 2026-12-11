@@ -35,6 +35,34 @@ class VideoControlsConfigTests: XCTestCase {
         XCTAssertFalse(adConfiguration.isAutoCloseOnCompletionEnabled)
     }
 
+    func testVideoProgressIndicatorVisibilityOverride() {
+        let videoControls = VideoControlsConfiguration()
+        XCTAssertNil(videoControls.isVideoProgressIndicatorVisibleOverride, "Unset leaves the ad type's default")
+        XCTAssertNil((videoControls.copy() as? VideoControlsConfiguration)?.isVideoProgressIndicatorVisibleOverride)
+
+        videoControls.isVideoProgressIndicatorVisibleOverride = false
+        XCTAssertEqual((videoControls.copy() as? VideoControlsConfiguration)?.isVideoProgressIndicatorVisibleOverride, false)
+
+        videoControls.initialize(with: ORTBAdConfiguration())
+        XCTAssertEqual(videoControls.isVideoProgressIndicatorVisibleOverride, false,
+                       "A bid without the field keeps the app's value")
+    }
+
+    func testVideoProgressIndicatorVisibilityFollowsTheAdTypeUntilSet() {
+        let interstitial = AdConfiguration()
+        interstitial.isInterstitialAd = true
+        XCTAssertFalse(interstitial.isVideoProgressIndicatorVisible)
+        interstitial.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = true
+        XCTAssertTrue(interstitial.isVideoProgressIndicatorVisible)
+
+        let rewarded = AdConfiguration()
+        rewarded.isInterstitialAd = true
+        rewarded.isRewarded = true
+        XCTAssertTrue(rewarded.isVideoProgressIndicatorVisible)
+        rewarded.videoControlsConfig.isVideoProgressIndicatorVisibleOverride = false
+        XCTAssertFalse(rewarded.isVideoProgressIndicatorVisible)
+    }
+
     func testCloseButtonArea() {
         let adConfiguration = VideoControlsConfiguration()
         XCTAssertEqual(adConfiguration.closeButtonArea, PrebidConstants.BUTTON_AREA_DEFAULT.doubleValue)
@@ -71,9 +99,10 @@ class VideoControlsConfigTests: XCTestCase {
         ortbAdConfig.closeButtonArea = 0.3
         ortbAdConfig.closeButtonPosition = "topleft"
         ortbAdConfig.isAutoCloseOnCompletionEnabled = false
-        
+        ortbAdConfig.isVideoProgressIndicatorVisible = true
+
         adConfiguration.initialize(with: ortbAdConfig)
-        
+
         XCTAssertEqual(adConfiguration.isMuted, false)
         XCTAssertEqual(adConfiguration.maxVideoDuration?.doubleValue, 40)
         XCTAssertEqual(adConfiguration.skipButtonArea, 0.3)
@@ -81,6 +110,7 @@ class VideoControlsConfigTests: XCTestCase {
         XCTAssertEqual(adConfiguration.closeButtonArea, 0.3)
         XCTAssertEqual(adConfiguration.closeButtonPosition, .topLeft)
         XCTAssertFalse(adConfiguration.isAutoCloseOnCompletionEnabled)
-        
+        XCTAssertEqual(adConfiguration.isVideoProgressIndicatorVisibleOverride, true)
+
     }
 }
