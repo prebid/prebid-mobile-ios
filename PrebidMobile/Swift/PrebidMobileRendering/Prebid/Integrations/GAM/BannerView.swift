@@ -221,7 +221,9 @@ public class BannerView:
                 self?.mayRefreshNow ?? false
             },
             refreshBlock: { [weak self] in
-                self?.adLoadFlowController?.refresh()
+                // Checks `isRefreshStopped` on the ad load flow queue, so a tick that was
+                // already in flight when `stopRefresh()` was called does not start a load.
+                self?.adLoadFlowController?.enqueueNextStepAttempt()
             })
     }
     
@@ -312,9 +314,15 @@ public class BannerView:
     }
     
     /// Stops the auto-refresh of the ad.
+    ///
+    /// A load that is already under way still finishes and still reports to the delegate.
+    /// Call `loadAd()` to load again, which also turns auto-refresh back on.
     public func stopRefresh() {
         adLoadFlowController?.enqueueGatedBlock { [weak self] in
             self?.isRefreshStopped = true
+            // A refresh scheduled for the ad on screen would otherwise still run,
+            // and starting that load clears `isRefreshStopped` again.
+            self?.autoRefreshManager?.cancelRefreshTimer()
         }
     }
     
@@ -525,10 +533,16 @@ extension BannerView : AdLoadFlowControllerDelegate, BannerAdLoaderDelegate {
     }
     
     func adLoadFlowControllerWillRequestPrimaryAd(_ adLoadFlowController: AdLoadFlowController) {
-        autoRefreshManager?.setupRefreshTimer()
+        // `stopRefresh()` can land while the bid request is out. The load still finishes,
+        // but it must not arm the next refresh.
+        if !isRefreshStopped {
+            autoRefreshManager?.setupRefreshTimer()
+        }
         eventHandler?.interactionDelegate = self
     }
     
+    /// Gates an auto-refresh tick only. A load already under way advances regardless, so
+    /// stopping refresh mid-load cannot leave the banner blank and silent.
     func adLoadFlowControllerShouldContinue(_ adLoadFlowController: AdLoadFlowController) -> Bool {
         !isRefreshStopped
     }
