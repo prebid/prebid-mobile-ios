@@ -180,6 +180,14 @@ class VastResponse: NSObject {
                        let wrapperLinear = wrapperCreative as? VastCreativeLinear {
                         inlineLinear.clickTrackingURIs.append(contentsOf: Array(wrapperLinear.clickTrackingURIs))
                         inlineLinear.vastTrackingEvents.addTrackingEvents(wrapperLinear.vastTrackingEvents)
+
+                        // An InLine ad without a ClickThrough takes the one of the closest Wrapper that has one
+                        // (VAST 4.3, section 2.3.5.2). Nested Wrappers are flattened first, so a ClickThrough
+                        // copied here is never replaced by one from a Wrapper further away.
+                        if inlineLinear.clickThroughURI?.isEmpty ?? true,
+                           let wrapperClickThrough = wrapperLinear.clickThroughURI, !wrapperClickThrough.isEmpty {
+                            inlineLinear.clickThroughURI = wrapperClickThrough
+                        }
                     } else if let inlineNonLinearAds = inlineAdCreative as? VastCreativeNonLinearAds,
                               let wrapperNonLinearAds = wrapperCreative as? VastCreativeNonLinearAds {
                         inlineNonLinearAds.copyTracking(fromNonLinearAds: wrapperNonLinearAds)
