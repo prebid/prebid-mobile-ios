@@ -7,7 +7,7 @@ set -euo pipefail
 # duration of the build.
 #
 # Usage: ./scripts/verifySPM.sh [version]
-# The version defaults to the one in PrebidMobile.podspec.
+# The version defaults to PREBID_VERSION in PrebidMobile/Swift/Constants.swift.
 #
 # Meant for CI runners. SwiftPM records the local commit of each version in its
 # fingerprint store (~/.swiftpm/security/fingerprints) and then refuses that
@@ -20,7 +20,7 @@ CORE_URL="https://github.com/prebid/prebid-mobile-ios-sdk.git"
 ADAPTERS_URL="https://github.com/prebid/prebid-mobile-ios-adapters.git"
 TARGET_BRANCH="main"
 
-VERSION="${1:-$(sed -n 's/^ *s\.version *= *"\(.*\)"/\1/p' PrebidMobile.podspec)}"
+VERSION="${1:-$(sed -n 's/^ *static let PREBID_VERSION *= *"\(.*\)".*/\1/p' PrebidMobile/Swift/Constants.swift)}"
 
 if [[ -z "$VERSION" ]]; then
   echo "🔴 Could not determine the version."

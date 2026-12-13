@@ -1,8 +1,9 @@
 # Development dependencies
 
-The repository's Xcode workspace uses Swift Package Manager. CocoaPods remains a
-customer distribution option through the core and adapter podspecs. Building this
-repository does not require CocoaPods, a Podfile, or a generated Pods project.
+The repository's Xcode workspace uses Swift Package Manager, which is also the only
+distribution channel for the SDK and adapters: CocoaPods and Carthage stopped at
+3.4.1. Building this repository does not require CocoaPods, a Podfile, or a
+generated Pods project.
 
 ## Versions and resolution
 
@@ -34,8 +35,8 @@ Latest Package Versions command.
 
 The root `Package.swift` retains its consumer version ranges. Its committed
 `Package.resolved` selects the same tested vendor versions for the local package
-build, which uses `--force-resolved-versions`. Published package manifests and
-podspecs retain their customer-facing requirements.
+build, which uses `--force-resolved-versions`. Published package manifests
+retain their customer-facing requirements.
 
 ```bash
 ./scripts/resolveDependencies.sh

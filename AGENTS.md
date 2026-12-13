@@ -5,7 +5,7 @@ read this file directly; Claude Code reaches it via the `@AGENTS.md` import in `
 
 ## Overview
 
-Prebid Mobile iOS SDK — an open-source header bidding SDK that integrates with Prebid Server to increase ad yield. Version 3.3.0, supports iOS 15+, Swift 5.0+. Distributed via CocoaPods, SPM, and Carthage.
+Prebid Mobile iOS SDK — an open-source header bidding SDK that integrates with Prebid Server to increase ad yield. Version 3.3.0, supports iOS 15+, Swift 5.0+. Distributed via SPM; CocoaPods and Carthage stopped at 3.4.1 (#1379).
 
 ## Agent runbooks (`agents/`)
 
@@ -160,11 +160,9 @@ Thin wrappers that bridge Prebid bids into third-party ad SDKs:
 
 Each adapter has its own test target (`*Tests/`).
 
-### SPM vs CocoaPods layout
+### SPM layout
 
-**SPM**: root `Package.swift` builds local core and adapter products with consumer version ranges; its lockfile selects the development versions. `PrebidMobile/Package.swift` and `EventHandlers/Package.swift` are the published package manifests; their consumer version ranges are independent. The core depends on the bundled `Frameworks/OMSDK_Prebidorg.xcframework`.
-
-**CocoaPods** (PrebidMobile.podspec): Single `core` subspec pulls all `PrebidMobile/**/*.{h,m,swift}` except Package.swift.
+Root `Package.swift` builds local core and adapter products with consumer version ranges; its lockfile selects the development versions. `PrebidMobile/Package.swift` and `EventHandlers/Package.swift` are the published package manifests; their consumer version ranges are independent. The core depends on the bundled `Frameworks/OMSDK_Prebidorg.xcframework`.
 
 ### Build schemes
 
@@ -179,7 +177,7 @@ GitHub Actions (macOS 26, with the Xcode version in `.xcode-version`, selected b
 
 ## Test seams
 
-`DEBUG` does not mean "our tests". `#if DEBUG` is conditional compilation: the code exists only in builds where the `DEBUG` compilation condition is set. CocoaPods and SwiftPM compile the SDK from source with the app's own build configuration. Their standard Debug configuration defines `DEBUG` for the SDK target, so a publisher's Debug build compiles the SDK's `#if DEBUG` code in and their Release build leaves it out, and publishers would be debugging code that does not ship. With custom configurations it depends on the SDK target's effective compiler flags. Rules for code that exists so tests can reach into `PrebidMobile/` or `EventHandlers/`:
+`DEBUG` does not mean "our tests". `#if DEBUG` is conditional compilation: the code exists only in builds where the `DEBUG` compilation condition is set. SwiftPM compiles the SDK from source with the app's own build configuration, as CocoaPods did through 3.4.1. Its standard Debug configuration defines `DEBUG` for the SDK target, so a publisher's Debug build compiles the SDK's `#if DEBUG` code in and their Release build leaves it out, and publishers would be debugging code that does not ship. With custom configurations it depends on the SDK target's effective compiler flags. Rules for code that exists so tests can reach into `PrebidMobile/` or `EventHandlers/`:
 
 - No `#if DEBUG` that changes runtime behavior or the public API. `#if DEBUG` is for logging and test-only factory functions.
 - No global mutable state or `UserDefaults` flags as test seams.

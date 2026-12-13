@@ -6,7 +6,6 @@ on:
       - 'PrebidMobile/**'
       - 'PrebidMobile.xcodeproj/**'
       - 'Frameworks/**'
-      - '*.podspec'
       - 'tools/TestUtils/**'
       - 'EventHandlers/**'
       - 'scripts/**'
