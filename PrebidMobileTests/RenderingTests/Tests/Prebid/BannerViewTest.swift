@@ -33,6 +33,41 @@ private class MockBannerViewWithCustomRenderer: BannerView {
     }
 }
 
+// Records the success and failure callbacks a banner delivers to the app.
+private class RecordingBannerDelegate: NSObject, BannerViewDelegate {
+    var onReceive: (() -> Void)?
+    var failCount = 0
+
+    func bannerViewPresentationController() -> UIViewController? { nil }
+
+    func bannerView(_ bannerView: BannerView, didReceiveAdWithAdSize adSize: CGSize) {
+        onReceive?()
+    }
+
+    func bannerView(_ bannerView: BannerView, didFailToReceiveAdWith error: Error) {
+        failCount += 1
+    }
+}
+
+// The primary ad server wins every request with the given creative.
+private class AdServerWinningEventHandler: NSObject, BannerEventHandler {
+    weak var loadingDelegate: BannerEventLoadingDelegate?
+    weak var interactionDelegate: BannerEventInteractionDelegate?
+    
+    let adView: UIView
+    var adSizes: [CGSize] { [adView.bounds.size] }
+    
+    init(adView: UIView) {
+        self.adView = adView
+    }
+    
+    func requestAd(with bidResponse: BidResponse?) {
+        loadingDelegate?.adServerDidWin(adView, adSize: adView.bounds.size)
+    }
+    
+    func trackImpression() {}
+}
+
 // Returns a bid response whose winning bid is of the given format (banner or video).
 private class MockBannerViewWithBidFormat: BannerView {
     var mockBidFormat = "banner"
@@ -469,6 +504,95 @@ class BannerViewTest: XCTestCase {
         XCTAssertNotNil(bannerView.autoRefreshManager?.delayedBlock, "An HTML banner keeps the configured auto-refresh")
     }
     
+    // A refresh is already scheduled while an ad is on screen. If `stopRefresh()` leaves it in
+    // place, the tick runs, the new load clears `isRefreshStopped` and refreshing never stops.
+    func testStopRefreshCancelsTheScheduledRefresh() {
+        let bannerView = makeBannerView(bidFormat: "banner")
+        armRefreshTimer(bannerView)
+        
+        bannerView.stopRefresh()
+        
+        // `stopRefresh()` is applied on the ad load flow queue
+        let applied = expectation(description: "stopRefresh applied")
+        bannerView.adLoadFlowController?.enqueueGatedBlock { applied.fulfill() }
+        wait(for: [applied], timeout: 1)
+        
+        XCTAssertTrue(bannerView.isRefreshStopped)
+        XCTAssertNil(bannerView.autoRefreshManager?.delayedBlock, "A stopped banner must not keep a scheduled refresh")
+    }
+    
+    // A tick can already be in flight when `stopRefresh()` is called: the timer has run on the
+    // ad load flow queue and holds `mutationLock`, and its main-queue callback is still pending.
+    // The refresh that callback enqueues lands behind the stop and must not start a load.
+    func testStopRefreshWinsOverRefreshTickInFlight() {
+        let bannerView = makeBannerView(bidFormat: "banner")
+        guard let controller = bannerView.adLoadFlowController else {
+            return XCTFail("BannerView must own an AdLoadFlowController")
+        }
+        
+        // The timer takes the lock before it hops to the main queue
+        controller.mutationLock.lock()
+        bannerView.stopRefresh()
+        // The tick's main-queue callback
+        bannerView.autoRefreshManager?.refreshBlock()
+        controller.mutationLock.unlock()
+        
+        let drained = expectation(description: "ad load flow queue drained")
+        controller.enqueueGatedBlock { drained.fulfill() }
+        wait(for: [drained], timeout: 1)
+        
+        XCTAssertTrue(bannerView.isRefreshStopped, "The tick must not clear the stop")
+        XCTAssertEqual(controller.flowState, .idle, "A stopped banner must not start a new load")
+    }
+    
+    // Stopping auto-refresh must not strand a load that is already in flight, and must not let
+    // that load arm the next refresh. The real sequence: `loadAd()`, then `stopRefresh()` while
+    // the bid request is out, then the bid response and the ad server's ad. The ad must still
+    // deploy and the app must still get its callback; otherwise the banner stays blank with no
+    // `didReceiveAd` and no `didFailToReceiveAd`. Requesting the primary ad arms the refresh
+    // timer, which a stopped banner must skip: its ticks would be refused, but while the banner
+    // is hidden the timer re-arms itself every interval.
+    func testStopRefreshDuringALoadStillDeploysTheAd() throws {
+        let adSize = CGSize(width: 320, height: 50)
+        let adView = UIView(frame: CGRect(origin: .zero, size: adSize))
+        let bannerView = BannerView(frame: CGRect(origin: .zero, size: adSize),
+                                    configID: "configID",
+                                    adSize: adSize,
+                                    eventHandler: AdServerWinningEventHandler(adView: adView))
+        let delegate = RecordingBannerDelegate()
+        bannerView.delegate = delegate
+        
+        // Holds the bid response until the test releases it
+        let bidRequester = MockDeferredBidRequester()
+        let controller = AdLoadFlowController(bidRequesterFactory: { _ in bidRequester },
+                                              adLoader: BannerAdLoader(delegate: bannerView),
+                                              adUnitConfig: bannerView.adUnitConfig,
+                                              delegate: bannerView,
+                                              configValidationBlock: { _, _ in true })
+        bannerView.adLoadFlowController = controller
+        defer { bannerView.autoRefreshManager?.cancelRefreshTimer() }
+        
+        bannerView.loadAd()
+        drainFlowQueue(of: controller)
+        XCTAssertTrue(bidRequester.hasPendingRequest, "Sanity: the bid request is out")
+        
+        // The app stops auto-refresh while the bid request is in flight
+        bannerView.stopRefresh()
+        drainFlowQueue(of: controller)
+        
+        // The bids come back and the ad server returns its own ad
+        let received = expectation(description: "didReceiveAd")
+        delegate.onReceive = { received.fulfill() }
+        let bidResponse = try BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
+        bidRequester.respond(with: bidResponse, error: nil)
+        wait(for: [received], timeout: 2)
+        waitForDeploy(of: adView, in: bannerView)
+        
+        XCTAssertEqual(delegate.failCount, 0, "A stopped banner must not report a failure for an ad it received")
+        XCTAssertTrue(bannerView.isRefreshStopped, "Finishing the load must not restart auto-refresh")
+        XCTAssertNil(bannerView.autoRefreshManager?.delayedBlock, "A stopped banner must not arm another refresh")
+    }
+    
     // The gate is driven by the creative's own playback callbacks, evaluated on every tick,
     // so it self-recovers once playback ends and protects a replay ("watch again") too.
     func testRefreshIsSkippedWhileVideoIsPlaying() {
@@ -513,6 +637,13 @@ class BannerViewTest: XCTestCase {
         window.addSubview(bannerView)
         window.isHidden = false
         return window
+    }
+    
+    // Returns once everything already queued on the ad load flow queue has run.
+    private func drainFlowQueue(of controller: AdLoadFlowController) {
+        let drained = expectation(description: "ad load flow queue drained")
+        controller.enqueueGatedBlock { drained.fulfill() }
+        wait(for: [drained], timeout: 1)
     }
     
     // `deployView` installs the view on the main queue asynchronously.

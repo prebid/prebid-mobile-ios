@@ -74,10 +74,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                 let bidResponse = try! BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
                 completion(bidResponse, nil)
             })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
-            })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
                 XCTAssertIdentical(loader, flowController)
             })),
@@ -92,10 +88,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                                         loadedPrimaryAd: fakeAd!,
                                         adSize: fakeAdSize)
             }),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
-            })),
             .adLoader(call: .reportSuccess(handler: { (ad, size) in
                 XCTAssertIdentical(ad, fakeAd)
                 XCTAssertEqual(size, fakeAdSize)
@@ -152,10 +144,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                 let bidResponse = try! BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
                 completion(bidResponse, nil)
             })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
-            })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
                 XCTAssertIdentical(loader, flowController)
             })),
@@ -177,10 +165,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                     fakeAdSize = NSValue(cgSize: bid.size)
                     flowController.adLoaderLoadedPrebidAd(compositeMock.mockAdLoader)
                 }
-            })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
             })),
             .adLoader(call: .reportSuccess(handler: { (ad, size) in
                 XCTAssertIdentical(ad, fakeAd)
@@ -237,10 +221,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                 }
                 completion(bidResponse, nil)
             })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
-            })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
                 XCTAssertIdentical(loader, flowController)
             })),
@@ -255,10 +235,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                                           loadedPrimaryAd: fakeAd!,
                                           adSize: fakeAdSize)
             }),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
-            })),
             .adLoader(call: .reportSuccess(handler: { (ad, size) in
                 XCTAssertEqual(ad as? NSObject, fakeAd)
                 XCTAssertEqual(size, fakeAdSize)
@@ -309,10 +285,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                     return
                 }
                 completion(bidResponse, nil)
-            })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
             })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
                 XCTAssertIdentical(loader, flowController)
@@ -366,10 +338,6 @@ class AdLoadFlowControllerTest: XCTestCase {
             .bidRequester(call: (requesterOffset: 0, { completion in
                 let bidResponse = try! BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
                 completion(bidResponse, nil)
-            })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
             })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
                 XCTAssertIdentical(loader, flowController)
@@ -437,10 +405,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                 let bidResponse = try! BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
                 completion(bidResponse, nil)
             })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
-            })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
                 XCTAssertIdentical(loader, flowController)
             })),
@@ -464,10 +428,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                     fakeAdSize = NSValue(cgSize: bid.size)
                     flowController.adLoaderLoadedPrebidAd(compositeMock.mockAdLoader)
                 }
-            })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
             })),
             .adLoader(call: .reportSuccess(handler: { (ad, size) in
                 XCTAssertEqual(ad as? NSObject, fakeAd)
@@ -519,10 +479,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                     return
                 }
                 completion(bidResponse, nil)
-            })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
             })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
                 XCTAssertIdentical(loader, flowController)
@@ -613,10 +569,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                 let bidResponse = try! BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
                 completion(bidResponse, nil)
             })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
-            })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
                 XCTAssertIdentical(loader, flowController)
             })),
@@ -673,10 +625,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                 let bidResponse = try! BidResponseTransformer.transform(BidResponseTransformer
                                                                             .noWinningBidResponse)
                 completion(bidResponse, nil)
-            })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                XCTAssertIdentical(loader, flowController)
-                return true
             })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
                 XCTAssertIdentical(loader, flowController)
@@ -737,9 +685,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                 let bidResponse = try! BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
                 completion(bidResponse, nil)
             })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                return true
-            })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
                 flowController.refresh()
             })),
@@ -767,9 +712,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                     flowController.adLoaderLoadedPrebidAd(compositeMock.mockAdLoader)
                 }
             })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                return true
-            })),
             .adLoader(call: .reportSuccess(handler: { (ad, size) in
                 XCTAssertEqual(ad as? NSObject, fakeAd)
                 XCTAssertEqual(size, fakeAdSize)
@@ -791,91 +733,105 @@ class AdLoadFlowControllerTest: XCTestCase {
         compositeMock.checkIsFinished()
     }
     
-    func testPrebidAd_happyPath_freezeOnShouldContinue() {
+    // An auto-refresh tick goes through `enqueueNextStepAttempt()`, which the delegate may
+    // refuse (a banner whose refresh was stopped). A refused tick must not start a load.
+    func testNextStepAttemptRefusedFromIdleLeavesControllerIdle() {
         let adUnitConfig = AdUnitConfig(configId: "configID")
         
         var flowController: AdLoadFlowController!
-        var fakeAd: NSObject?
-        var fakeAdSize: NSValue?
-        var compositeMock: CompositeMock!
         
-        var nextShouldContinueExpectation: XCTestExpectation!
-        var successReportedExpectation: XCTestExpectation!
+        let tickRefused = expectation(description: "tick refused")
         
-        compositeMock = CompositeMock(expectedCalls: [
-            .configValidation(call: { (adConfig, renderWithPrebid) in true }),
-            .flowControllerDelegate(call: .willSendBidRequest(handler: { loader in })),
-            .makeBidRequester(handler: { config, mockRequester in mockRequester }),
-            .bidRequester(call: (requesterOffset: 0, { completion in
-                flowController.refresh()
-                let bidResponse = try! BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
-                completion(bidResponse, nil)
-            })),
+        let compositeMock = CompositeMock(expectedCalls: [
             .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                nextShouldContinueExpectation.fulfill()
+                XCTAssertIdentical(loader, flowController)
+                tickRefused.fulfill()
                 return false
-            })),
-            .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in })),
-            .adLoader(call: .setFlowDelegate(handler: { delegate in })),
-            .adLoader(call: .primaryAdRequester(provider: { compositeMock.mockPrimaryAdRequester })),
-            .primaryAdRequester(call: { bidResponse in
-                flowController.adLoaderDidWinPrebid(compositeMock.mockAdLoader)
-            }),
-            .configValidation(call: { (adConfig, renderWithPrebid) in true }),
-            .adLoader(call: .createPrebidAd(handler: { (bid, config, adSaver, adLoadHandler) in
-                flowController.refresh()
-                fakeAd = NSObject()
-                adSaver(fakeAd!)
-                adLoadHandler {
-                    fakeAdSize = NSValue(cgSize: bid.size)
-                    flowController.adLoaderLoadedPrebidAd(compositeMock.mockAdLoader)
-                }
-            })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
-                nextShouldContinueExpectation.fulfill()
-                return false
-            })),
-            .adLoader(call: .reportSuccess(handler: { (ad, size) in
-                XCTAssertEqual(ad as? NSObject, fakeAd)
-                XCTAssertEqual(size, fakeAdSize)
-                successReportedExpectation.fulfill()
             })),
         ])
         
         flowController = AdLoadFlowController(bidRequesterFactory: compositeMock.mockRequesterFactory,
-                                                      adLoader: compositeMock.mockAdLoader,
-                                                      adUnitConfig: adUnitConfig,
-                                                      delegate: compositeMock.mockFlowControllerDelegate,
-                                                      configValidationBlock: compositeMock.mockConfigValidator)
+                                              adLoader: compositeMock.mockAdLoader,
+                                              adUnitConfig: adUnitConfig,
+                                              delegate: compositeMock.mockFlowControllerDelegate,
+                                              configValidationBlock: compositeMock.mockConfigValidator)
         
-        nextShouldContinueExpectation = expectation(description: "First 'shouldContinue' reached")
-        let firstTimeout = expectation(description: "first timeout")
-        firstTimeout.isInverted = true
+        flowController.enqueueNextStepAttempt()
+        wait(for: [tickRefused], timeout: 1)
         
-        flowController.refresh()
-        waitForExpectations(timeout: 1)
+        // The tick finishes on the flow queue after the delegate answers
+        let drained = expectation(description: "flow queue drained")
+        flowController.enqueueGatedBlock { drained.fulfill() }
+        wait(for: [drained], timeout: 1)
         
-        XCTAssertEqual(flowController.flowState, .demandReceived)
-        XCTAssertEqual(compositeMock.getProgress().done, 5)
+        XCTAssertEqual(flowController.flowState, .idle)
+        XCTAssertFalse(flowController.hasFailedLoading)
+        compositeMock.checkIsFinished()
+    }
+    
+    // A load that has started runs to completion: the delegate is not consulted between its
+    // steps, so a banner that stops refresh mid-load still gets its ad and its callback. Here
+    // a refresh tick lands while the bid request is out and the delegate refuses it; the
+    // load still reaches `reportSuccess` and the delegate is not asked again.
+    func testLoadInProgressReachesSuccessWithoutConsultingDelegate() {
+        let adUnitConfig = AdUnitConfig(configId: "configID")
         
-        nextShouldContinueExpectation = expectation(description: "Second 'shouldContinue' reached")
-        let secondTimeout = expectation(description: "first timeout")
-        secondTimeout.isInverted = true
+        var flowController: AdLoadFlowController!
+        var compositeMock: CompositeMock!
+        let fakeAd = NSObject()
+        let fakeAdSize = NSValue(cgSize: CGSize(width: 320, height: 50))
         
-        flowController.refresh()
-        waitForExpectations(timeout: 1)
+        let successReported = expectation(description: "success reported")
         
-        XCTAssertEqual(flowController.flowState, .readyToDeploy)
-        XCTAssertEqual(compositeMock.getProgress().done, 12)
+        compositeMock = CompositeMock(expectedCalls: [
+            .configValidation(call: { (adConfig, renderWithPrebid) in
+                XCTAssertFalse(renderWithPrebid)
+                return true
+            }),
+            .flowControllerDelegate(call: .willSendBidRequest(handler: { loader in
+                XCTAssertIdentical(loader, flowController)
+            })),
+            .makeBidRequester(handler: { config, mockRequester in mockRequester }),
+            .bidRequester(call: (requesterOffset: 0, { completion in
+                // The tick is queued ahead of the bid response
+                flowController.enqueueNextStepAttempt()
+                let bidResponse = try! BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
+                completion(bidResponse, nil)
+            })),
+            .flowControllerDelegate(call: .shouldContinue(handler: { loader in
+                XCTAssertIdentical(loader, flowController)
+                return false
+            })),
+            .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { loader in
+                XCTAssertIdentical(loader, flowController)
+            })),
+            .adLoader(call: .setFlowDelegate(handler: { delegate in
+                XCTAssertIdentical(delegate, flowController)
+            })),
+            .adLoader(call: .primaryAdRequester(provider: { compositeMock.mockPrimaryAdRequester })),
+            .primaryAdRequester(call: { bidResponse in
+                flowController.adLoader(compositeMock.mockAdLoader,
+                                        loadedPrimaryAd: fakeAd,
+                                        adSize: fakeAdSize)
+            }),
+            .adLoader(call: .reportSuccess(handler: { (ad, size) in
+                XCTAssertIdentical(ad, fakeAd)
+                XCTAssertEqual(size, fakeAdSize)
+                successReported.fulfill()
+            })),
+        ])
         
-        successReportedExpectation = expectation(description: "success reported")
+        flowController = AdLoadFlowController(bidRequesterFactory: compositeMock.mockRequesterFactory,
+                                              adLoader: compositeMock.mockAdLoader,
+                                              adUnitConfig: adUnitConfig,
+                                              delegate: compositeMock.mockFlowControllerDelegate,
+                                              configValidationBlock: compositeMock.mockConfigValidator)
         
         flowController.refresh()
         waitForExpectations(timeout: 1)
         
         XCTAssertFalse(flowController.hasFailedLoading)
         XCTAssertEqual(flowController.flowState, .idle)
-        XCTAssertEqual(compositeMock.getProgress().done, 13)
         compositeMock.checkIsFinished()
     }
     
@@ -903,14 +859,12 @@ class AdLoadFlowControllerTest: XCTestCase {
             .bidRequester(call: (requesterOffset: 0, { completion in
                 completion(try! BidResponseTransformer.transform(BidResponseTransformer.someValidResponse), nil)
             })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { _ in true })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { _ in })),
             .adLoader(call: .setFlowDelegate(handler: { _ in })),
             .adLoader(call: .primaryAdRequester(provider: { compositeMock.mockPrimaryAdRequester })),
             .primaryAdRequester(call: { _ in
                 flowController.adLoader(compositeMock.mockAdLoader, loadedPrimaryAd: primaryAd, adSize: nil)
             }),
-            .flowControllerDelegate(call: .shouldContinue(handler: { _ in true })),
             .adLoader(call: .reportSuccess(handler: { ad, _ in
                 XCTAssertIdentical(ad, primaryAd)
                 firstReported.fulfill()
@@ -926,7 +880,6 @@ class AdLoadFlowControllerTest: XCTestCase {
             .bidRequester(call: (requesterOffset: 1, { completion in
                 completion(try! BidResponseTransformer.transform(BidResponseTransformer.someValidResponse), nil)
             })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { _ in true })),
             .flowControllerDelegate(call: .willRequestPrimaryAd(handler: { _ in })),
             .adLoader(call: .setFlowDelegate(handler: { _ in })),
             .adLoader(call: .primaryAdRequester(provider: { compositeMock.mockPrimaryAdRequester })),
@@ -943,7 +896,6 @@ class AdLoadFlowControllerTest: XCTestCase {
                     flowController.adLoaderLoadedPrebidAd(compositeMock.mockAdLoader)
                 }
             })),
-            .flowControllerDelegate(call: .shouldContinue(handler: { _ in true })),
             .adLoader(call: .reportSuccess(handler: { ad, _ in
                 secondReported = ad
                 secondReportedExpectation.fulfill()
