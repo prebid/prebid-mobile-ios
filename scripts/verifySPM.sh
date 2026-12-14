@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds the SPM demo against the packages as they would be published from this
+# Builds the demo apps against the packages as they would be published from this
 # checkout, without pushing anything. It clones the two SPM repos, syncs the
 # local sources into the clones, tags them and points git at the clones for the
 # duration of the build.
@@ -32,9 +32,9 @@ WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
 
 # A temporary workspace owns candidate resolution. Neither the native workspace
-# nor the standalone consumer project's generated pins need to be changed.
-SPM_WORKSPACE="$WORKDIR/PrebidDemoSPM.xcworkspace"
-PROJECT="$(cd "$(dirname "$0")/../Example/PrebidDemo" && pwd)/PrebidDemoSPM.xcodeproj"
+# nor the demo project's generated pins need to be changed.
+SPM_WORKSPACE="$WORKDIR/PrebidDemo.xcworkspace"
+PROJECT="$(cd "$(dirname "$0")/../Example/PrebidDemo" && pwd)/PrebidDemo.xcodeproj"
 python3 - "$SPM_WORKSPACE" "$PROJECT" <<'PYWORKSPACE'
 import sys
 from pathlib import Path
@@ -94,4 +94,4 @@ for repo in "$CORE" "$ADAPTERS"; do
   fi
 done
 
-echo "✅ The SPM demo builds against the local packages for ${VERSION}"
+echo "✅ The demo apps build against the local packages for ${VERSION}"

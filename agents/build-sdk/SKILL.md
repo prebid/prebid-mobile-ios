@@ -49,14 +49,14 @@ The SPM release is run by `.github/workflows/SPM.yml` on version tags. It uses t
 scripts, in this order:
 
 ```bash
-./scripts/verifySPM.sh      # build the SPM demo against local copies of both packages; pushes nothing
+./scripts/verifySPM.sh      # build the demo apps against local copies of both packages; pushes nothing
 ./scripts/syncSPM.sh        # copy the package sources into a checkout of an SPM repo
 ./scripts/publishSPM.sh     # commit, push and tag that checkout
-./scripts/buildPrebidSPM.sh # build the SPM demo against the published packages
+./scripts/buildPrebidSPM.sh # build the demo apps against the published packages
 ```
 
-The consumer lives in `Example/PrebidDemo/PrebidDemoSPM.xcodeproj`, outside the native
-workspace. `buildPrebidSPM.sh` uses `.build/spm-demo/` and `.swiftpm-spm-demo-cache/`.
+The demo apps, which consume the published packages, live in
+`Example/PrebidDemo/PrebidDemo.xcodeproj`, outside the native workspace. `buildPrebidSPM.sh` uses `.build/spm-demo/` and `.swiftpm-spm-demo-cache/`.
 `verifySPM.sh` instead creates a temporary workspace referencing that project, with
 its own pins, package cache, and DerivedData. It never edits normal lockfiles.
 PR checks also run this candidate verification, so a vendor-major update can be

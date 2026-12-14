@@ -13,11 +13,11 @@ on:
         type: boolean
         default: false            
       smoke_ui_tests:
-        description: 'Run Smoke UI Tests - Swift Demo App'
+        description: 'Run Smoke UI Tests - Internal Test App'
         type: boolean
         default: false
       integration_tests:
-        description: 'Run Integration Tests'
+        description: 'Run GMA Integration Tests - Internal Test App'
         type: boolean
         default: false
       all:
@@ -55,19 +55,25 @@ jobs:
         uses: ./.github/actions/upload-simulator-diagnostics
 
   smoke_ui_tests:
-    name: Run Smoke UI Tests - Swift Demo App
+    name: Run Smoke UI Tests - Internal Test App
     if: ${{ inputs.all || inputs.smoke_ui_tests }}
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/select-xcode
-      - run: ./scripts/testPrebidDemo.sh -ui -l
+      - run: ./scripts/testInternalTestApp.sh --smoke-ui
+      - name: Upload simulator diagnostics
+        if: ${{ failure() }}
+        uses: ./.github/actions/upload-simulator-diagnostics
 
   integration_tests:
-    name: Run Integration Tests - Swift Demo App
+    name: Run GMA Integration Tests - Internal Test App
     if: ${{ inputs.all || inputs.integration_tests }}
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/select-xcode
-      - run: ./scripts/testPrebidDemo.sh -l
+      - run: ./scripts/testInternalTestApp.sh --gma
+      - name: Upload simulator diagnostics
+        if: ${{ failure() }}
+        uses: ./.github/actions/upload-simulator-diagnostics

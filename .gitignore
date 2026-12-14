@@ -132,6 +132,6 @@ EventHandlers/Package.resolved
 .swiftpm-cache/
 
 # Lockfiles written when a project is opened on its own; the workspace lockfile is the
-# source of truth. The SPM demo's must stay ignored: it follows the adapters' main branch.
-*.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+# source of truth. The demo apps' must stay ignored: they resolve the latest published release.
+**/*.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 .swiftpm-spm-demo-cache/

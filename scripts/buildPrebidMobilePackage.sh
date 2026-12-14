@@ -8,7 +8,7 @@ echo -e "\n\n${GREEN}BUILD LOCAL SPM PACKAGE${NC}\n\n"
 
 # Why this exists, separately from buildPrebidSPM.sh:
 #
-# buildPrebidSPM.sh builds the PrebidDemoSPM app, which consumes the *published*
+# buildPrebidSPM.sh builds the demo apps, which consume the *published*
 # package via XCRemoteSwiftPackageReference — it never compiles this working tree.
 # buildPrebidMobile.sh builds the Xcode framework targets, where the generated
 # PrebidMobile-Swift.h transitively re-exports umbrella headers that SPM does not.
