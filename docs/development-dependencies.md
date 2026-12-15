@@ -9,9 +9,9 @@ generated Pods project.
 
 | Package product | Exact version |
 | --- | --- |
-| GoogleMobileAds | 13.12.0 |
-| GoogleInteractiveMediaAds | 3.33.0 |
-| AppLovinSDK | 13.6.4 |
+| GoogleMobileAds | 13.13.0 |
+| GoogleInteractiveMediaAds | 3.34.1 |
+| AppLovinSDK | 13.7.1 |
 | GoogleUserMessagingPlatform (Google dependency) | 3.1.0 |
 
 These match the previous development Podfile.lock. Each Xcode project has exact

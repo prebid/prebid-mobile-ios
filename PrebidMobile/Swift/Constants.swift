@@ -120,7 +120,7 @@ public class PrebidConstants: NSObject {
         """
     }
     
-    static let PREBID_VERSION                                                        = "3.4.1"
+    static let PREBID_VERSION                                                        = "3.5.0"
     static let SDK_NAME                                                              = "prebid-mobile-sdk"
     
     static let DOMAIN_KEY                                                            = "domain"

@@ -841,7 +841,7 @@
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-interactive-media-ads-ios.git";
 			requirement = {
 				kind = exactVersion;
-				version = 3.33.0;
+				version = 3.34.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
