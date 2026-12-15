@@ -712,6 +712,51 @@ class PBMBidRequesterTest: XCTestCase {
 
         XCTAssertEqual(finalCount, 1, "Completion should be called exactly once even with concurrent callbacks, but was called \(finalCount) times")
     }
+
+    // MARK: - Bids without a size
+
+    private func winningBidSize(
+        size: CGSize = CGSize(width: 300, height: 250),
+        bidType: String = "banner",
+        sizeFragment: String = "",
+        configure: (AdUnitConfig) -> Void = { _ in }
+    ) -> CGSize? {
+        let adUnitConfig = AdUnitConfig(configId: "b6260e2b-bc4c-4d10-bdb5-f7bdd62f5ed4", size: size)
+        configure(adUnitConfig)
+        let validResponse = BidResponseTransformer.makeValidResponse(bidPrice: 0.1, bidType: bidType)
+        let body = String(decoding: validResponse.rawData ?? Data(), as: UTF8.self)
+            .replacingOccurrences(of: "\"w\":300,\"h\":250,", with: sizeFragment)
+        let connection = MockServerConnection(onPost: [{ (_, _, _, callback) in
+            callback(BidResponseTransformer.buildResponse(body))
+        }])
+        let requester = Factory.createBidRequester(connection: connection,
+                                                   sdkConfiguration: sdkConfiguration,
+                                                   targeting: targeting,
+                                                   adUnitConfiguration: adUnitConfig)
+        var bidSize: CGSize?
+        let exp = expectation(description: "bid response")
+        requester.requestBids { bidResponse, _ in
+            bidSize = bidResponse?.winningBid?.size
+            exp.fulfill()
+        }
+        waitForExpectations(timeout: 5)
+        return bidSize
+    }
+
+    func testBannerBidWithoutSize_UsesTheAdUnitSize() {
+        XCTAssertEqual(winningBidSize(), CGSize(width: 300, height: 250))
+        XCTAssertEqual(winningBidSize(sizeFragment: "\"w\":0,\"h\":0,"), CGSize(width: 300, height: 250))
+    }
+
+    func testBannerBidWithSize_KeepsItsSize() {
+        XCTAssertEqual(winningBidSize(sizeFragment: "\"w\":320,\"h\":50,"), CGSize(width: 320, height: 50))
+    }
+
+    func testBidWithoutSize_IsUnchangedOutsideRenderedBanners() {
+        XCTAssertEqual(winningBidSize(bidType: "video"), .zero)
+        XCTAssertEqual(winningBidSize { $0.adConfiguration.isInterstitialAd = true }, .zero)
+        XCTAssertEqual(winningBidSize { $0.adConfiguration.isOriginalAPI = true }, .zero)
+    }
 }
 
 /// Counts completion calls, which can arrive on any thread.
