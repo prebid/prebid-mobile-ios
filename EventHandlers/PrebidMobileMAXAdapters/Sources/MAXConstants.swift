@@ -17,5 +17,5 @@ import Foundation
 
 @objcMembers
 public class MAXConstants: NSObject {
-    public static let PrebidMAXAdapterVersion = "3.4.1"
+    public static let PrebidMAXAdapterVersion = "3.5.0"
 }
