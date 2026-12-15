@@ -71,9 +71,88 @@ class UIViewExtensionsTest: XCTestCase {
         root2.isHidden = true
         XCTAssertTrue(view.isVisible(inViewLegacy: view.superview))
         
-        //the invisible above view but with a visible suvbiew
+        //a subview of the invisible above view is not drawn either
         root2.addSubview(UIView(frame: CGRect(x: 0, y: 0, width: 200, height: 200)))
-        XCTAssertFalse(view.isVisible(inViewLegacy: view.superview))
+        XCTAssertTrue(view.isVisible(inViewLegacy: view.superview))
     }
-    
+
+    // MARK: - Views in front of the ad at window level
+
+    private func makeAdInWindow() -> (window: UIWindow, ad: UIView) {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        let root = UIView(frame: window.bounds)
+        let adView = UIView(frame: CGRect(x: 50, y: 100, width: 300, height: 250))
+        root.addSubview(adView)
+        window.addSubview(root)
+        return (window, adView)
+    }
+
+    func testViewInFrontOutsideTheAdDoesNotHideIt() {
+        let (window, adView) = makeAdInWindow()
+        window.addSubview(UIView(frame: CGRect(x: 0, y: 0, width: 1, height: 1)))
+        window.addSubview(UIView(frame: CGRect(x: 320, y: 720, width: 60, height: 60)))
+        XCTAssertTrue(adView.isVisible())
+    }
+
+    func testViewInFrontCoveringPartOfTheAdDoesNotHideIt() {
+        let (window, adView) = makeAdInWindow()
+        window.addSubview(UIView(frame: CGRect(x: 0, y: 100, width: 400, height: 125)))
+        XCTAssertTrue(adView.isVisible())
+    }
+
+    func testViewInFrontCoveringTheAdHidesIt() {
+        let (window, adView) = makeAdInWindow()
+        window.addSubview(UIView(frame: window.bounds))
+        XCTAssertFalse(adView.isVisible())
+    }
+
+    func testTransparentViewInFrontCoveringTheAdStillHidesIt() {
+        let (window, adView) = makeAdInWindow()
+        let overlay = UIView(frame: window.bounds)
+        overlay.backgroundColor = .clear
+        window.addSubview(overlay)
+        XCTAssertFalse(adView.isVisible())
+    }
+
+    func testViewsInFrontCoveringTheAdTogetherHideIt() {
+        let (window, adView) = makeAdInWindow()
+        window.addSubview(UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 225)))
+        window.addSubview(UIView(frame: CGRect(x: 0, y: 225, width: 400, height: 575)))
+        XCTAssertFalse(adView.isVisible())
+    }
+
+    func testSubviewOfZeroSizeViewInFrontCoveringTheAdHidesIt() {
+        let (window, adView) = makeAdInWindow()
+        let container = UIView(frame: .zero)
+        container.addSubview(UIView(frame: window.bounds))
+        window.addSubview(container)
+        XCTAssertFalse(adView.isVisible())
+    }
+
+    func testViewInFrontCoveringTheUnclippedPartOfTheAdHidesIt() {
+        let (window, adView) = makeAdInWindow()
+        // Only the top 50 points of the ad are inside the clipping container.
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 150))
+        container.clipsToBounds = true
+        adView.superview?.addSubview(container)
+        container.addSubview(adView)
+        XCTAssertTrue(adView.isVisible())
+
+        window.addSubview(UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 150)))
+        XCTAssertFalse(adView.isVisible())
+    }
+
+    func testHiddenViewInFrontWithSubviewsDoesNotHideTheAd() {
+        let (window, adView) = makeAdInWindow()
+        let overlay = UIView(frame: window.bounds)
+        overlay.addSubview(UIView(frame: window.bounds))
+        window.addSubview(overlay)
+
+        overlay.isHidden = true
+        XCTAssertTrue(adView.isVisible())
+
+        overlay.isHidden = false
+        overlay.alpha = 0
+        XCTAssertTrue(adView.isVisible())
+    }
 }
