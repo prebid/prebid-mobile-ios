@@ -17,7 +17,7 @@
     <a title="AdUnit Class Reference"></a>
     <header>
       <div class="content-wrapper">
-        <p><a href="../index.html">PrebidMobile 3.4.1 Docs</a> (84% documented)</p>
+        <p><a href="../index.html"> Docs</a> (100% documented)</p>
         <div class="header-right">
           <form role="search" action="../search.json">
             <input type="text" placeholder="Search documentation" data-typeahead>
@@ -27,11 +27,11 @@
     </header>
     <div class="content-wrapper">
       <p id="breadcrumbs">
-        <a href="../index.html">PrebidMobile</a>
+        <a href="../index.html">Index</a>
         <img id="carat" src="../img/carat.png" alt=""/>
         <a href="../Classes.html">Classes</a>
         <img id="carat" src="../img/carat.png" alt=""/>
-        AdUnit Class Reference
+        PrebidMobile.AdUnit Class Reference
       </p>
     </div>
     <div class="content-wrapper">
@@ -65,13 +65,13 @@
                 <a href="../Classes/ContextType.html">ContextType</a>
               </li>
               <li class="nav-group-task">
-                <a href="../Classes/DefaultPluginEventDelegate.html">DefaultPluginEventDelegate</a>
-              </li>
-              <li class="nav-group-task">
                 <a href="../Classes/EventTracking.html">EventTracking</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Classes/EventType.html">EventType</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/ExtendedIdProviderInfo.html">ExtendedIdProviderInfo</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Classes/ExternalUserId.html">ExternalUserId</a>
@@ -161,6 +161,9 @@
                 <a href="../Classes/PlacementType.html">PlacementType</a>
               </li>
               <li class="nav-group-task">
+                <a href="../Classes/PluginCapability.html">PluginCapability</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="../Classes/PluginRendererFactory.html">PluginRendererFactory</a>
               </li>
               <li class="nav-group-task">
@@ -170,13 +173,16 @@
                 <a href="../Classes/PrebidAdUnit.html">PrebidAdUnit</a>
               </li>
               <li class="nav-group-task">
-                <a href="../Classes/PrebidMobilePluginRegister.html">PrebidMobilePluginRegister</a>
+                <a href="../Classes/PrebidPluginInfo.html">PrebidPluginInfo</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Classes/PrebidRequest.html">PrebidRequest</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Classes/PrebidReward.html">PrebidReward</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/RawExtendedId.html">RawExtendedId</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Classes/RewardedAdUnit.html">RewardedAdUnit</a>
@@ -186,9 +192,6 @@
               </li>
               <li class="nav-group-task">
                 <a href="../Classes/RewardedVideoAdUnit.html">RewardedVideoAdUnit</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="../Classes/SKOverlayManager.html">SKOverlayManager</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Classes/Signals.html">Signals</a>
@@ -229,9 +232,6 @@
               <li class="nav-group-task">
                 <a href="../Classes/VideoParameters.html">VideoParameters</a>
               </li>
-              <li class="nav-group-task">
-                <a href="../Classes/WeakTimerTargetBox.html">WeakTimerTargetBox</a>
-              </li>
             </ul>
           </li>
           <li class="nav-group-name">
@@ -270,22 +270,7 @@
             <a href="../Extensions.html">Extensions</a>
             <ul class="nav-group-tasks">
               <li class="nav-group-task">
-                <a href="../Extensions/NSDictionary.html">NSDictionary</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="../Extensions/NSException.html">NSException</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="../Extensions/NSMutableDictionary.html">NSMutableDictionary</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="../Extensions/NSString.html">NSString</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="../Extensions/NSURL.html">NSURL</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="../Extensions/Timer.html">Timer</a>
+                <a href="../Extensions.html#/c:objc(cs)NSTimer">Timer</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Extensions/UIView.html">UIView</a>
@@ -306,6 +291,12 @@
               </li>
               <li class="nav-group-task">
                 <a href="../Protocols/BannerViewVideoPlaybackDelegate.html">BannerViewVideoPlaybackDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/ExtendedId.html">ExtendedId</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/ExtendedIdProvider.html">ExtendedIdProvider</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Protocols/InterstitialAd.html">InterstitialAd</a>
@@ -517,7 +508,7 @@
                         <h4>Declaration</h4>
                         <div class="language">
                           <p class="aside-title">Swift</p>
-                          <pre class="highlight swift"><code><span class="kd">dynamic</span> <span class="kd">public</span> <span class="kd">func</span> <span class="nf">fetchDemand</span><span class="p">(</span><span class="nv">completionBidInfo</span><span class="p">:</span> <span class="kd">@escaping</span> <span class="p">(</span><span class="n">_</span> <span class="nv">bidInfo</span><span class="p">:</span> <span class="kt"><a href="../Classes/BidInfo.html">BidInfo</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt">Void</span><span class="p">)</span></code></pre>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">func</span> <span class="nf">fetchDemand</span><span class="p">(</span><span class="nv">completionBidInfo</span><span class="p">:</span> <span class="kd">@escaping</span> <span class="p">(</span><span class="n">_</span> <span class="nv">bidInfo</span><span class="p">:</span> <span class="kt"><a href="../Classes/BidInfo.html">BidInfo</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt">Void</span><span class="p">)</span></code></pre>
 
                         </div>
                       </div>
@@ -563,7 +554,7 @@
                         <h4>Declaration</h4>
                         <div class="language">
                           <p class="aside-title">Swift</p>
-                          <pre class="highlight swift"><code><span class="kd">dynamic</span> <span class="kd">public</span> <span class="kd">func</span> <span class="nf">fetchDemand</span><span class="p">(</span>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">func</span> <span class="nf">fetchDemand</span><span class="p">(</span>
     <span class="nv">adObject</span><span class="p">:</span> <span class="kt">AnyObject</span><span class="p">,</span>
     <span class="nv">completion</span><span class="p">:</span> <span class="kd">@escaping</span><span class="p">(</span><span class="n">_</span> <span class="nv">result</span><span class="p">:</span> <span class="kt"><a href="../Enums/ResultCode.html">ResultCode</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt">Void</span>
 <span class="p">)</span></code></pre>
@@ -595,6 +586,70 @@
                               <td>
                                 <div>
                                   <p>A closure called with the result code indicating the outcome of the demand fetch.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)AdUnit(im)fetchDemandBidInfoWithAdObject:completion:"></a>
+                    <a name="//apple_ref/swift/Method/fetchDemandBidInfo(adObject:completion:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)AdUnit(im)fetchDemandBidInfoWithAdObject:completion:">fetchDemandBidInfo(adObject:<wbr>completion:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Makes a bid request for a specific ad object and provides the full <code><a href="../Classes/BidInfo.html">BidInfo</a></code>. Like
+<code><a href="../Classes/AdUnit.html#/c:@M@PrebidMobile@objc(cs)AdUnit(im)fetchDemandWithAdObject:completion:">fetchDemand(adObject:completion:)</a></code> it sets up the Prebid targeting keywords into <code>adObject</code>
+for ad serving, but returns the full <code><a href="../Classes/BidInfo.html">BidInfo</a></code> (including the winning-bid economics) instead
+of only the result code.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">func</span> <span class="nf">fetchDemandBidInfo</span><span class="p">(</span>
+    <span class="nv">adObject</span><span class="p">:</span> <span class="kt">AnyObject</span><span class="p">,</span>
+    <span class="nv">completion</span><span class="p">:</span> <span class="kd">@escaping</span> <span class="p">(</span><span class="n">_</span> <span class="nv">bidInfo</span><span class="p">:</span> <span class="kt"><a href="../Classes/BidInfo.html">BidInfo</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt">Void</span>
+<span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>adObject</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The ad object for which demand is being fetched.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>completion</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>A closure called with a <code><a href="../Classes/BidInfo.html">BidInfo</a></code> object representing the fetched demand.</p>
                                 </div>
                               </td>
                             </tr>
@@ -971,7 +1026,7 @@
           </section>
         </section>
         <section id="footer">
-          <p>&copy; 2026 <a class="link" href="https://www.prebid.org" target="_blank" rel="external noopener">Prebid</a>. All rights reserved. (Last updated: 2026-10-06)</p>
+          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener">Prebid</a>. All rights reserved. (Last updated: 2026-12-15)</p>
           <p>Generated by <a class="link" href="https://github.com/realm/jazzy" target="_blank" rel="external noopener">jazzy ♪♫ v0.15.5</a>, a <a class="link" href="https://realm.io" target="_blank" rel="external noopener">Realm</a> project.</p>
         </section>
       </article>

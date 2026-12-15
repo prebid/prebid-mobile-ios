@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>BannerView Class Reference</title>
+    <link rel="stylesheet" type="text/css" href="../css/jazzy.css" />
+    <link rel="stylesheet" type="text/css" href="../css/highlight.css" />
+    <meta charset='utf-8'>
+    <script src="../js/jquery.min.js" defer></script>
+    <script src="../js/jazzy.js" defer></script>
+    
+    <script src="../js/lunr.min.js" defer></script>
+    <script src="../js/typeahead.jquery.js" defer></script>
+    <script src="../js/jazzy.search.js" defer></script>
+  </head>
+  <body>
+    <a name="//apple_ref/swift/Class/BannerView" class="dashAnchor"></a>
+    <a title="BannerView Class Reference"></a>
+    <header>
+      <div class="content-wrapper">
+        <p><a href="../index.html"> Docs</a> (100% documented)</p>
+        <div class="header-right">
+          <form role="search" action="../search.json">
+            <input type="text" placeholder="Search documentation" data-typeahead>
+          </form>
+        </div>
+      </div>
+    </header>
+    <div class="content-wrapper">
+      <p id="breadcrumbs">
+        <a href="../index.html">Index</a>
+        <img id="carat" src="../img/carat.png" alt=""/>
+        <a href="../Classes.html">Classes</a>
+        <img id="carat" src="../img/carat.png" alt=""/>
+        PrebidMobile.BannerView Class Reference
+      </p>
+    </div>
+    <div class="content-wrapper">
+      <nav class="sidebar">
+        <ul class="nav-groups">
+          <li class="nav-group-name">
+            <a href="../Classes.html">Classes</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Classes/AdFormat.html">AdFormat</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/AdUnit.html">AdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/BannerAdUnit.html">BannerAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/BannerParameters.html">BannerParameters</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/BannerView.html">BannerView</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/BidInfo.html">BidInfo</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/ContextSubType.html">ContextSubType</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/ContextType.html">ContextType</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/EventTracking.html">EventTracking</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/EventType.html">EventType</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/ExtendedIdProviderInfo.html">ExtendedIdProviderInfo</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/ExternalUserId.html">ExternalUserId</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Host.html">Host</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/ImageAsset.html">ImageAsset</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/InstreamVideoAdUnit.html">InstreamVideoAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/InterstitialAdUnit.html">InterstitialAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/InterstitialRenderingAdUnit.html">InterstitialRenderingAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/MediationBannerAdUnit.html">MediationBannerAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/MediationBaseInterstitialAdUnit.html">MediationBaseInterstitialAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/MediationInterstitialAdUnit.html">MediationInterstitialAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/MediationNativeAdUnit.html">MediationNativeAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/MediationRewardedAdUnit.html">MediationRewardedAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeAd.html">NativeAd</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeAdConfiguration.html">NativeAdConfiguration</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeAdMarkup.html">NativeAdMarkup</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeAdMarkupAsset.html">NativeAdMarkupAsset</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeAsset.html">NativeAsset</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeAssetData.html">NativeAssetData</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeAssetImage.html">NativeAssetImage</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeAssetTitle.html">NativeAssetTitle</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeData.html">NativeData</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeEventTracker.html">NativeEventTracker</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeEventTrackerResponse.html">NativeEventTrackerResponse</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeImage.html">NativeImage</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeLink.html">NativeLink</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeMarkupRequestObject.html">NativeMarkupRequestObject</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeParameters.html">NativeParameters</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeRequest.html">NativeRequest</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/NativeTitle.html">NativeTitle</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/PlacementType.html">PlacementType</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/PluginCapability.html">PluginCapability</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/PluginRendererFactory.html">PluginRendererFactory</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Prebid.html">Prebid</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/PrebidAdUnit.html">PrebidAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/PrebidPluginInfo.html">PrebidPluginInfo</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/PrebidRequest.html">PrebidRequest</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/PrebidReward.html">PrebidReward</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/RawExtendedId.html">RawExtendedId</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/RewardedAdUnit.html">RewardedAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/RewardedConfig.html">RewardedConfig</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/RewardedVideoAdUnit.html">RewardedVideoAdUnit</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Signals.html">Signals</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Signals/Api.html">– Api</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Signals/PlaybackMethod.html">– PlaybackMethod</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Signals/Protocols.html">– Protocols</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Signals/StartDelay.html">– StartDelay</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Signals/Placement.html">– Placement</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Signals/Plcmnt.html">– Plcmnt</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Signals/CreativeAttribute.html">– CreativeAttribute</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/SingleContainerInt.html">SingleContainerInt</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/Targeting.html">Targeting</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/UserUniqueID.html">UserUniqueID</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/VideoControlsConfiguration.html">VideoControlsConfiguration</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Classes/VideoParameters.html">VideoParameters</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-group-name">
+            <a href="../Enums.html">Enumerations</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Enums/AdPosition.html">AdPosition</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/DataAsset.html">DataAsset</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/EidsPlacement.html">EidsPlacement</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/NativeDataAssetType.html">NativeDataAssetType</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/NativeImageAssetType.html">NativeImageAssetType</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/Position.html">Position</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/PrebidInitializationStatus.html">PrebidInitializationStatus</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/ResultCode.html">ResultCode</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/TrackingEvent.html">TrackingEvent</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-group-name">
+            <a href="../Extensions.html">Extensions</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Extensions.html#/c:objc(cs)NSTimer">Timer</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Extensions/UIView.html">UIView</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Extensions/UIWindow.html">UIWindow</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-group-name">
+            <a href="../Protocols.html">Protocols</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Protocols/BannerEventHandler.html">BannerEventHandler</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/BannerViewDelegate.html">BannerViewDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/BannerViewVideoPlaybackDelegate.html">BannerViewVideoPlaybackDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/ExtendedId.html">ExtendedId</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/ExtendedIdProvider.html">ExtendedIdProvider</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/InterstitialAd.html">InterstitialAd</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/InterstitialAdUnitDelegate.html">InterstitialAdUnitDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/NativeAdDelegate.html">NativeAdDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/NativeAdEventDelegate.html">NativeAdEventDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/PluginEventDelegate.html">PluginEventDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/PrebidEventDelegate.html">PrebidEventDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/PrebidMediationDelegate.html">PrebidMediationDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/PrebidMobilePluginRenderer.html">PrebidMobilePluginRenderer</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/PrimaryAdRequesterProtocol.html">PrimaryAdRequesterProtocol</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/RewardedAdUnitDelegate.html">RewardedAdUnitDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/RewardedEventHandlerProtocol.html">RewardedEventHandlerProtocol</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/TimerInterface.html">TimerInterface</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-group-name">
+            <a href="../Typealiases.html">Type Aliases</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Typealiases.html#/s:12PrebidMobile0A22InitializationCallbacka">PrebidInitializationCallback</a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+      <article class="main-content">
+        <section>
+          <section class="section">
+            <h1>BannerView</h1>
+              <div class="declaration">
+                <div class="language">
+                  
+                  <pre class="highlight swift"><code><span class="kd">@objcMembers</span>
+<span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="kt">BannerView</span><span class="p">:</span>
+    <span class="kt">UIView</span><span class="p">,</span>
+    <span class="kt">BannerEventInteractionDelegate</span><span class="p">,</span>
+    <span class="kt">DisplayViewInteractionDelegate</span></code></pre>
+<pre class="highlight swift"><code><span class="kd">extension</span> <span class="kt">BannerView</span> <span class="p">:</span> <span class="kt">AdLoadFlowControllerDelegate</span><span class="p">,</span> <span class="kt">BannerAdLoaderDelegate</span></code></pre>
+<pre class="highlight swift"><code><span class="kd">extension</span> <span class="kt">BannerView</span><span class="p">:</span> <span class="kt">DisplayViewVideoPlaybackDelegate</span></code></pre>
+
+                </div>
+              </div>
+            <p>The view that will display the particular banner ad. Built for rendering type of integration.</p>
+
+          </section>
+          <section class="section task-group-section">
+            <div class="task-group">
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)adUnitConfig"></a>
+                    <a name="//apple_ref/swift/Property/adUnitConfig" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)adUnitConfig">adUnitConfig</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>The ad unit configuration.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">let</span> <span class="nv">adUnitConfig</span><span class="p">:</span> <span class="kt">AdUnitConfig</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)eventHandler"></a>
+                    <a name="//apple_ref/swift/Property/eventHandler" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)eventHandler">eventHandler</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>The event handler for banner view events.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">let</span> <span class="nv">eventHandler</span><span class="p">:</span> <span class="kt"><a href="../Protocols/BannerEventHandler.html">BannerEventHandler</a></span><span class="p">?</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/Public%20Properties"></a>
+                <a name="//apple_ref/swift/Section/Public Properties" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/Public%20Properties"></a>
+                  <h3 class="section-name"><span>Public Properties</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)bannerParameters"></a>
+                    <a name="//apple_ref/swift/Property/bannerParameters" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)bannerParameters">bannerParameters</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Banner-specific parameters.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">bannerParameters</span><span class="p">:</span> <span class="kt"><a href="../Classes/BannerParameters.html">BannerParameters</a></span> <span class="p">{</span> <span class="k">get</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)videoParameters"></a>
+                    <a name="//apple_ref/swift/Property/videoParameters" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)videoParameters">videoParameters</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Video-specific parameters.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">videoParameters</span><span class="p">:</span> <span class="kt"><a href="../Classes/VideoParameters.html">VideoParameters</a></span> <span class="p">{</span> <span class="k">get</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)lastBidResponse"></a>
+                    <a name="//apple_ref/swift/Property/lastBidResponse" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)lastBidResponse">lastBidResponse</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>The last bid response received.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">lastBidResponse</span><span class="p">:</span> <span class="kt">BidResponse</span><span class="p">?</span> <span class="p">{</span> <span class="k">get</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)configID"></a>
+                    <a name="//apple_ref/swift/Property/configID" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)configID">configID</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>ID of Stored Impression on the Prebid server</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">configID</span><span class="p">:</span> <span class="kt">String</span> <span class="p">{</span> <span class="k">get</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)refreshInterval"></a>
+                    <a name="//apple_ref/swift/Property/refreshInterval" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)refreshInterval">refreshInterval</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>The interval for refreshing the ad.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">refreshInterval</span><span class="p">:</span> <span class="kt">TimeInterval</span> <span class="p">{</span> <span class="k">get</span> <span class="k">set</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)additionalSizes"></a>
+                    <a name="//apple_ref/swift/Property/additionalSizes" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)additionalSizes">additionalSizes</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Additional sizes for the ad.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">additionalSizes</span><span class="p">:</span> <span class="p">[</span><span class="kt">CGSize</span><span class="p">]?</span> <span class="p">{</span> <span class="k">get</span> <span class="k">set</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)adFormats"></a>
+                    <a name="//apple_ref/swift/Property/adFormats" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)adFormats">adFormats</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>The set of ad formats requested for this ad unit.</p>
+
+<p>Defaults to <code>[.banner]</code>. Set <code>[.video]</code> for an outstream video banner, or
+<code>[.banner, .video]</code> for a multiformat request.</p>
+
+<p>Only <code>.banner</code> and <code>.video</code> can be rendered by <code>BannerView</code>.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">adFormats</span><span class="p">:</span> <span class="kt">Set</span><span class="o">&lt;</span><span class="kt"><a href="../Classes/AdFormat.html">AdFormat</a></span><span class="o">&gt;</span> <span class="p">{</span> <span class="k">get</span> <span class="k">set</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)adFormat"></a>
+                    <a name="//apple_ref/swift/Property/adFormat" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)adFormat">adFormat</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>The ad format (e.g., banner, video).</p>
+<div class="aside aside-note">
+    <p class="aside-title">Note</p>
+    Deprecated. Use <code><a href="../Classes/BannerView.html#/c:@M@PrebidMobile@objc(cs)BannerView(py)adFormats">adFormats</a></code> instead, which supports multiformat requests.
+Assigning goes through <code><a href="../Classes/BannerView.html#/c:@M@PrebidMobile@objc(cs)BannerView(py)adFormats">adFormats</a></code>, so unsupported values such as <code>.native</code>
+are ignored with a warning.
+
+</div>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@available</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">deprecated</span><span class="p">,</span> <span class="nv">message</span><span class="p">:</span> <span class="s">"Use `adFormats` instead."</span><span class="p">)</span>
+<span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">adFormat</span><span class="p">:</span> <span class="kt"><a href="../Classes/AdFormat.html">AdFormat</a></span> <span class="p">{</span> <span class="k">get</span> <span class="k">set</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)adPosition"></a>
+                    <a name="//apple_ref/swift/Property/adPosition" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)adPosition">adPosition</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>The position of the ad on the screen.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">adPosition</span><span class="p">:</span> <span class="kt"><a href="../Enums/AdPosition.html">AdPosition</a></span> <span class="p">{</span> <span class="k">get</span> <span class="k">set</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)isMuted"></a>
+                    <a name="//apple_ref/swift/Property/isMuted" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)isMuted">isMuted</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Whether an outstream video creative starts muted. Defaults to <code>false</code>.</p>
+
+<p>Read when each ad is loaded, so the value also applies to auto-refreshed ads. The user can
+still unmute the creative on screen; that does not change this setting. A server-side
+<code>ismuted</code> in the bid response (<code>ext.prebid.passthrough[].adconfiguration</code>) overrides this
+value for that ad only. Has no effect on HTML banners.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">isMuted</span><span class="p">:</span> <span class="kt">Bool</span> <span class="p">{</span> <span class="k">get</span> <span class="k">set</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)isSoundButtonVisible"></a>
+                    <a name="//apple_ref/swift/Property/isSoundButtonVisible" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)isSoundButtonVisible">isSoundButtonVisible</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Whether an outstream video creative shows a mute/unmute button. Defaults to <code>false</code>.</p>
+
+<p>Read when each video creative is created, so the value also applies to auto-refreshed
+ads. Has no effect on HTML banners.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">isSoundButtonVisible</span><span class="p">:</span> <span class="kt">Bool</span> <span class="p">{</span> <span class="k">get</span> <span class="k">set</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)delegate"></a>
+                    <a name="//apple_ref/swift/Property/delegate" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)delegate">delegate</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">weak</span> <span class="k">var</span> <span class="nv">delegate</span><span class="p">:</span> <span class="kt"><a href="../Protocols/BannerViewDelegate.html">BannerViewDelegate</a></span><span class="p">?</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)videoPlaybackDelegate"></a>
+                    <a name="//apple_ref/swift/Property/videoPlaybackDelegate" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)videoPlaybackDelegate">videoPlaybackDelegate</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">weak</span> <span class="k">var</span> <span class="nv">videoPlaybackDelegate</span><span class="p">:</span> <span class="kt"><a href="../Protocols/BannerViewVideoPlaybackDelegate.html">BannerViewVideoPlaybackDelegate</a></span><span class="p">?</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/Public%20Methods"></a>
+                <a name="//apple_ref/swift/Section/Public Methods" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/Public%20Methods"></a>
+                  <h3 class="section-name"><span>Public Methods</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)initWithFrame:configID:adSize:eventHandler:"></a>
+                    <a name="//apple_ref/swift/Method/init(frame:configID:adSize:eventHandler:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)initWithFrame:configID:adSize:eventHandler:">init(frame:<wbr>configID:<wbr>adSize:<wbr>eventHandler:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Initializes a new <code>BannerView</code>.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="nf">init</span><span class="p">(</span>
+    <span class="nv">frame</span><span class="p">:</span> <span class="kt">CGRect</span><span class="p">,</span>
+    <span class="nv">configID</span><span class="p">:</span> <span class="kt">String</span><span class="p">,</span>
+    <span class="nv">adSize</span><span class="p">:</span> <span class="kt">CGSize</span><span class="p">,</span>
+    <span class="nv">eventHandler</span><span class="p">:</span> <span class="kt"><a href="../Protocols/BannerEventHandler.html">BannerEventHandler</a></span>
+<span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>frame</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The frame rectangle for the view.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>configID</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The configuration ID for the ad unit.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>adSize</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The size of the ad.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>eventHandler</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The event handler for the banner view.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)initWithConfigID:eventHandler:"></a>
+                    <a name="//apple_ref/swift/Method/init(configID:eventHandler:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)initWithConfigID:eventHandler:">init(configID:<wbr>eventHandler:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Convenience initializer for creating a <code>BannerView</code> with a configuration ID and event handler.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">convenience</span> <span class="nf">init</span><span class="p">(</span>
+    <span class="nv">configID</span><span class="p">:</span> <span class="kt">String</span><span class="p">,</span>
+    <span class="nv">eventHandler</span><span class="p">:</span> <span class="kt"><a href="../Protocols/BannerEventHandler.html">BannerEventHandler</a></span>
+<span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>configID</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The configuration ID for the ad unit.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>eventHandler</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The event handler for the banner view.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)initWithFrame:configID:adSize:"></a>
+                    <a name="//apple_ref/swift/Method/init(frame:configID:adSize:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)initWithFrame:configID:adSize:">init(frame:<wbr>configID:<wbr>adSize:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Convenience initializer for creating a <code>BannerView</code> with a frame, configuration ID, and ad size.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">convenience</span> <span class="nf">init</span><span class="p">(</span>
+    <span class="nv">frame</span><span class="p">:</span> <span class="kt">CGRect</span><span class="p">,</span>
+    <span class="nv">configID</span><span class="p">:</span> <span class="kt">String</span><span class="p">,</span>
+    <span class="nv">adSize</span><span class="p">:</span> <span class="kt">CGSize</span>
+<span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>frame</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The frame rectangle for the view.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>configID</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The configuration ID for the ad unit.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>adSize</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The size of the ad.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)loadAd"></a>
+                    <a name="//apple_ref/swift/Method/loadAd()" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)loadAd">loadAd()</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Loads the ad for the banner view.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">loadAd</span><span class="p">()</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)setStoredAuctionResponseWithStoredAuction:"></a>
+                    <a name="//apple_ref/swift/Method/setStoredAuctionResponse(storedAuction:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)setStoredAuctionResponseWithStoredAuction:">setStoredAuctionResponse(storedAuction:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Sets the stored auction response.</p>
+
+<p>This writes the SDK-wide <code>Prebid.shared.storedAuctionResponse</code>, so it applies to every ad unit
+and stays set after this banner is released. Set <code>Prebid.shared.storedAuctionResponse</code> to <code>nil</code>
+to stop using it.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">setStoredAuctionResponse</span><span class="p">(</span><span class="nv">storedAuction</span><span class="p">:</span> <span class="kt">String</span><span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>storedAuction</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The stored auction response string.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/Arbitrary%20ORTB%20Configuration"></a>
+                <a name="//apple_ref/swift/Section/Arbitrary ORTB Configuration" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/Arbitrary%20ORTB%20Configuration"></a>
+                  <h3 class="section-name"><span>Arbitrary ORTB Configuration</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)setImpORTBConfig:"></a>
+                    <a name="//apple_ref/swift/Method/setImpORTBConfig(_:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)setImpORTBConfig:">setImpORTBConfig(_:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Sets the impression-level OpenRTB configuration string for the ad unit.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@objc</span>
+<span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">setImpORTBConfig</span><span class="p">(</span><span class="n">_</span> <span class="nv">ortbConfig</span><span class="p">:</span> <span class="kt">String</span><span class="p">?)</span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>ortbConfig</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The  impression-level OpenRTB configuration string to set. Can be <code>nil</code> to clear the configuration.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)getImpORTBConfig"></a>
+                    <a name="//apple_ref/swift/Method/getImpORTBConfig()" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)getImpORTBConfig">getImpORTBConfig()</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Returns the impression-level OpenRTB configuration string.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@objc</span>
+<span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">getImpORTBConfig</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kt">String</span><span class="p">?</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)setGlobalORTBConfig:"></a>
+                    <a name="//apple_ref/swift/Method/setGlobalORTBConfig(_:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)setGlobalORTBConfig:">setGlobalORTBConfig(_:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Sets the global OpenRTB configuration string for the ad unit. It takes precedence over <code>Targeting.setGlobalOrtbConfig</code>.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">setGlobalORTBConfig</span><span class="p">(</span><span class="n">_</span> <span class="nv">ortbConfig</span><span class="p">:</span> <span class="kt">String</span><span class="p">?)</span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>ortbConfig</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The global OpenRTB configuration string to set. Can be <code>nil</code> to clear the configuration.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)getGlobalORTBConfig"></a>
+                    <a name="//apple_ref/swift/Method/getGlobalORTBConfig()" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)getGlobalORTBConfig">getGlobalORTBConfig()</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Returns the global OpenRTB configuration string.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">getGlobalORTBConfig</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kt">String</span><span class="p">?</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)stopRefresh"></a>
+                    <a name="//apple_ref/swift/Method/stopRefresh()" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)stopRefresh">stopRefresh()</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Stops the auto-refresh of the ad.</p>
+
+<p>A load that is already under way still finishes and still reports to the delegate.
+Call <code><a href="../Classes/BannerView.html#/c:@M@PrebidMobile@objc(cs)BannerView(im)loadAd">loadAd()</a></code> to load again, which also turns auto-refresh back on.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">stopRefresh</span><span class="p">()</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/Custom%20Renderer"></a>
+                <a name="//apple_ref/swift/Section/Custom Renderer" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/Custom%20Renderer"></a>
+                  <h3 class="section-name"><span>Custom Renderer</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)setPluginEventDelegate:"></a>
+                    <a name="//apple_ref/swift/Method/setPluginEventDelegate(_:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)setPluginEventDelegate:">setPluginEventDelegate(_:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Subscribe to plugin renderer events</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">setPluginEventDelegate</span><span class="p">(</span><span class="n">_</span> <span class="nv">pluginEventDelegate</span><span class="p">:</span> <span class="kt"><a href="../Protocols/PluginEventDelegate.html">PluginEventDelegate</a></span><span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/DisplayViewInteractionDelegate"></a>
+                <a name="//apple_ref/swift/Section/DisplayViewInteractionDelegate" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/DisplayViewInteractionDelegate"></a>
+                  <h3 class="section-name"><span>DisplayViewInteractionDelegate</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(pl)DisplayViewInteractionDelegate(im)trackImpressionForDisplayView:"></a>
+                    <a name="//apple_ref/swift/Method/trackImpression(forDisplayView:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(pl)DisplayViewInteractionDelegate(im)trackImpressionForDisplayView:">trackImpression(forDisplayView:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">trackImpression</span><span class="p">(</span><span class="nv">forDisplayView</span><span class="p">:</span> <span class="kt">UIView</span><span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(pl)DisplayViewInteractionDelegate(im)viewControllerForModalPresentationFromDisplayView:"></a>
+                    <a name="//apple_ref/swift/Method/viewControllerForModalPresentation(fromDisplayView:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(pl)DisplayViewInteractionDelegate(im)viewControllerForModalPresentationFromDisplayView:">viewControllerForModalPresentation(fromDisplayView:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">viewControllerForModalPresentation</span><span class="p">(</span>
+    <span class="nv">fromDisplayView</span><span class="p">:</span> <span class="kt">UIView</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kt">UIViewController</span><span class="p">?</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(pl)DisplayViewInteractionDelegate(im)didLeaveAppFrom:"></a>
+                    <a name="//apple_ref/swift/Method/didLeaveApp(from:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(pl)DisplayViewInteractionDelegate(im)didLeaveAppFrom:">didLeaveApp(from:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">didLeaveApp</span><span class="p">(</span><span class="n">from</span> <span class="nv">displayView</span><span class="p">:</span> <span class="kt">UIView</span><span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(pl)DisplayViewInteractionDelegate(im)willPresentModalFrom:"></a>
+                    <a name="//apple_ref/swift/Method/willPresentModal(from:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(pl)DisplayViewInteractionDelegate(im)willPresentModalFrom:">willPresentModal(from:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">willPresentModal</span><span class="p">(</span><span class="n">from</span> <span class="nv">displayView</span><span class="p">:</span> <span class="kt">UIView</span><span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(pl)DisplayViewInteractionDelegate(im)didDismissModalFrom:"></a>
+                    <a name="//apple_ref/swift/Method/didDismissModal(from:)" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(pl)DisplayViewInteractionDelegate(im)didDismissModalFrom:">didDismissModal(from:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">didDismissModal</span><span class="p">(</span><span class="n">from</span> <span class="nv">displayView</span><span class="p">:</span> <span class="kt">UIView</span><span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/BannerEventInteractionDelegate"></a>
+                <a name="//apple_ref/swift/Section/BannerEventInteractionDelegate" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/BannerEventInteractionDelegate"></a>
+                  <h3 class="section-name"><span>BannerEventInteractionDelegate</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)willPresentModal"></a>
+                    <a name="//apple_ref/swift/Method/willPresentModal()" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)willPresentModal">willPresentModal()</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">willPresentModal</span><span class="p">()</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)didDismissModal"></a>
+                    <a name="//apple_ref/swift/Method/didDismissModal()" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)didDismissModal">didDismissModal()</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">didDismissModal</span><span class="p">()</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)willLeaveApp"></a>
+                    <a name="//apple_ref/swift/Method/willLeaveApp()" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)willLeaveApp">willLeaveApp()</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">willLeaveApp</span><span class="p">()</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(im)didDisplayAd"></a>
+                    <a name="//apple_ref/swift/Method/didDisplayAd()" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(im)didDisplayAd">didDisplayAd()</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="kd">func</span> <span class="nf">didDisplayAd</span><span class="p">()</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)BannerView(py)viewControllerForPresentingModal"></a>
+                    <a name="//apple_ref/swift/Property/viewControllerForPresentingModal" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)BannerView(py)viewControllerForPresentingModal">viewControllerForPresentingModal</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@MainActor</span>
+<span class="kd">public</span> <span class="k">var</span> <span class="nv">viewControllerForPresentingModal</span><span class="p">:</span> <span class="kt">UIViewController</span><span class="p">?</span> <span class="p">{</span> <span class="k">get</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </section>
+        </section>
+        <section id="footer">
+          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener">Prebid</a>. All rights reserved. (Last updated: 2026-12-15)</p>
+          <p>Generated by <a class="link" href="https://github.com/realm/jazzy" target="_blank" rel="external noopener">jazzy ♪♫ v0.15.5</a>, a <a class="link" href="https://realm.io" target="_blank" rel="external noopener">Realm</a> project.</p>
+        </section>
+      </article>
+    </div>
+  </body>
+</html>

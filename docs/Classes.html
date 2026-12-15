@@ -17,7 +17,7 @@
     <a title="Classes  Reference"></a>
     <header>
       <div class="content-wrapper">
-        <p><a href="index.html">PrebidMobile 3.4.1 Docs</a> (84% documented)</p>
+        <p><a href="index.html"> Docs</a> (100% documented)</p>
         <div class="header-right">
           <form role="search" action="search.json">
             <input type="text" placeholder="Search documentation" data-typeahead>
@@ -27,7 +27,7 @@
     </header>
     <div class="content-wrapper">
       <p id="breadcrumbs">
-        <a href="index.html">PrebidMobile</a>
+        <a href="index.html">Index</a>
         <img id="carat" src="img/carat.png" alt=""/>
         Classes  Reference
       </p>
@@ -63,13 +63,13 @@
                 <a href="Classes/ContextType.html">ContextType</a>
               </li>
               <li class="nav-group-task">
-                <a href="Classes/DefaultPluginEventDelegate.html">DefaultPluginEventDelegate</a>
-              </li>
-              <li class="nav-group-task">
                 <a href="Classes/EventTracking.html">EventTracking</a>
               </li>
               <li class="nav-group-task">
                 <a href="Classes/EventType.html">EventType</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="Classes/ExtendedIdProviderInfo.html">ExtendedIdProviderInfo</a>
               </li>
               <li class="nav-group-task">
                 <a href="Classes/ExternalUserId.html">ExternalUserId</a>
@@ -159,6 +159,9 @@
                 <a href="Classes/PlacementType.html">PlacementType</a>
               </li>
               <li class="nav-group-task">
+                <a href="Classes/PluginCapability.html">PluginCapability</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="Classes/PluginRendererFactory.html">PluginRendererFactory</a>
               </li>
               <li class="nav-group-task">
@@ -168,13 +171,16 @@
                 <a href="Classes/PrebidAdUnit.html">PrebidAdUnit</a>
               </li>
               <li class="nav-group-task">
-                <a href="Classes/PrebidMobilePluginRegister.html">PrebidMobilePluginRegister</a>
+                <a href="Classes/PrebidPluginInfo.html">PrebidPluginInfo</a>
               </li>
               <li class="nav-group-task">
                 <a href="Classes/PrebidRequest.html">PrebidRequest</a>
               </li>
               <li class="nav-group-task">
                 <a href="Classes/PrebidReward.html">PrebidReward</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="Classes/RawExtendedId.html">RawExtendedId</a>
               </li>
               <li class="nav-group-task">
                 <a href="Classes/RewardedAdUnit.html">RewardedAdUnit</a>
@@ -184,9 +190,6 @@
               </li>
               <li class="nav-group-task">
                 <a href="Classes/RewardedVideoAdUnit.html">RewardedVideoAdUnit</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="Classes/SKOverlayManager.html">SKOverlayManager</a>
               </li>
               <li class="nav-group-task">
                 <a href="Classes/Signals.html">Signals</a>
@@ -227,9 +230,6 @@
               <li class="nav-group-task">
                 <a href="Classes/VideoParameters.html">VideoParameters</a>
               </li>
-              <li class="nav-group-task">
-                <a href="Classes/WeakTimerTargetBox.html">WeakTimerTargetBox</a>
-              </li>
             </ul>
           </li>
           <li class="nav-group-name">
@@ -268,22 +268,7 @@
             <a href="Extensions.html">Extensions</a>
             <ul class="nav-group-tasks">
               <li class="nav-group-task">
-                <a href="Extensions/NSDictionary.html">NSDictionary</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="Extensions/NSException.html">NSException</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="Extensions/NSMutableDictionary.html">NSMutableDictionary</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="Extensions/NSString.html">NSString</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="Extensions/NSURL.html">NSURL</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="Extensions/Timer.html">Timer</a>
+                <a href="Extensions.html#/c:objc(cs)NSTimer">Timer</a>
               </li>
               <li class="nav-group-task">
                 <a href="Extensions/UIView.html">UIView</a>
@@ -304,6 +289,12 @@
               </li>
               <li class="nav-group-task">
                 <a href="Protocols/BannerViewVideoPlaybackDelegate.html">BannerViewVideoPlaybackDelegate</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="Protocols/ExtendedId.html">ExtendedId</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="Protocols/ExtendedIdProvider.html">ExtendedIdProvider</a>
               </li>
               <li class="nav-group-task">
                 <a href="Protocols/InterstitialAd.html">InterstitialAd</a>
@@ -1302,8 +1293,7 @@ placement types as defined in the OpenRTB specification.</p>
                     <section class="section">
                       <div class="pointer"></div>
                       <div class="abstract">
-                        <p>Undocumented</p>
-
+                        
                         <a href="Classes/SingleContainerInt.html" class="slightly-smaller">See more</a>
                       </div>
                       <div class="declaration">
@@ -1368,6 +1358,70 @@ placement types as defined in the OpenRTB specification.</p>
                         <div class="language">
                           <p class="aside-title">Swift</p>
                           <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">class</span> <span class="kt">RewardedVideoAdUnit</span> <span class="p">:</span> <span class="kt"><a href="Classes/AdUnit.html">AdUnit</a></span><span class="p">,</span> <span class="kt">VideoBasedAdUnitProtocol</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)RawExtendedId"></a>
+                    <a name="//apple_ref/swift/Class/RawExtendedId" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)RawExtendedId">RawExtendedId</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>An <code><a href="Protocols/ExtendedId.html">ExtendedId</a></code> backed by a pre-built OpenRTB EID JSON dictionary, for identity libraries that
+already produce the EID object, e.g. <code>[&quot;source&quot;: &quot;id5-sync.com&quot;, &quot;uids&quot;: [[&quot;id&quot;: &quot;...&quot;, &quot;atype&quot;: 1]]]</code>.</p>
+
+                        <a href="Classes/RawExtendedId.html" class="slightly-smaller">See more</a>
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@objcMembers</span>
+<span class="kd">public</span> <span class="kd">final</span> <span class="kd">class</span> <span class="kt">RawExtendedId</span> <span class="p">:</span> <span class="kt">NSObject</span><span class="p">,</span> <span class="kt"><a href="Protocols/ExtendedId.html">ExtendedId</a></span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)ExtendedIdProviderInfo"></a>
+                    <a name="//apple_ref/swift/Class/ExtendedIdProviderInfo" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)ExtendedIdProviderInfo">ExtendedIdProviderInfo</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Identity of an <code><a href="Protocols/ExtendedIdProvider.html">ExtendedIdProvider</a></code>: its <code>name</code> and <code>version</code>.</p>
+
+<p>Two providers with equal info (both <code>name</code> and <code>version</code> match) are treated as the same provider:
+registering the second one is ignored, and unregistering either of them removes the registered one.
+Choose a <code>name</code> specific to your integration (e.g. your source domain) so it doesn&rsquo;t collide with
+other vendors.</p>
+
+                        <a href="Classes/ExtendedIdProviderInfo.html" class="slightly-smaller">See more</a>
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@objcMembers</span>
+<span class="kd">public</span> <span class="kd">final</span> <span class="kd">class</span> <span class="kt">ExtendedIdProviderInfo</span> <span class="p">:</span> <span class="kt">NSObject</span></code></pre>
 
                         </div>
                       </div>
@@ -1461,7 +1515,7 @@ OpenRTB 2.5 <code>user.ext.eids</code>: <a href="https://github.com/InteractiveA
                         <div class="language">
                           <p class="aside-title">Swift</p>
                           <pre class="highlight swift"><code><span class="kd">@objcMembers</span>
-<span class="kd">public</span> <span class="kd">class</span> <span class="kt">ExternalUserId</span> <span class="p">:</span> <span class="kt">NSObject</span><span class="p">,</span> <span class="kt">JSONConvertible</span></code></pre>
+<span class="kd">public</span> <span class="kd">class</span> <span class="kt">ExternalUserId</span> <span class="p">:</span> <span class="kt">NSObject</span><span class="p">,</span> <span class="kt">JSONConvertible</span><span class="p">,</span> <span class="kt"><a href="Protocols/ExtendedId.html">ExtendedId</a></span></code></pre>
 
                         </div>
                       </div>
@@ -1529,6 +1583,71 @@ OpenRTB 2.5 <code>user.ext.eids</code>: <a href="https://github.com/InteractiveA
                 <li class="item">
                   <div>
                     <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)PluginCapability"></a>
+                    <a name="//apple_ref/swift/Class/PluginCapability" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)PluginCapability">PluginCapability</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>A kind of plugin the SDK accepts. Pass one to <code><a href="Classes/Prebid.html#/c:@M@PrebidMobile@objc(cs)Prebid(cm)registerPlugin:as:">Prebid.register(_:as:)</a></code>.</p>
+
+<p>Each capability accepts objects that implement its protocol, e.g. <code>renderer</code> accepts
+<code><a href="Protocols/PrebidMobilePluginRenderer.html">PrebidMobilePluginRenderer</a></code> objects. Only the SDK defines capabilities.</p>
+
+                        <a href="Classes/PluginCapability.html" class="slightly-smaller">See more</a>
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@objcMembers</span>
+<span class="kd">public</span> <span class="kd">final</span> <span class="kd">class</span> <span class="kt">PluginCapability</span> <span class="p">:</span> <span class="kt">NSObject</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/c:@M@PrebidMobile@objc(cs)PrebidPluginInfo"></a>
+                    <a name="//apple_ref/swift/Class/PrebidPluginInfo" class="dashAnchor"></a>
+                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)PrebidPluginInfo">PrebidPluginInfo</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Identity of a plugin: its <code>name</code> and <code>version</code>.</p>
+
+<p>Within one capability, two plugins with equal info are the same plugin: registering the second one
+is ignored, and unregistering either of them removes the registered one. Renderers are identified by
+<code>name</code> alone, as they always have been.</p>
+
+                        <a href="Classes/PrebidPluginInfo.html" class="slightly-smaller">See more</a>
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">@objcMembers</span>
+<span class="kd">public</span> <span class="kd">final</span> <span class="kd">class</span> <span class="kt">PrebidPluginInfo</span> <span class="p">:</span> <span class="kt">NSObject</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
                     <a name="/c:@M@PrebidMobile@objc(cs)AdFormat"></a>
                     <a name="//apple_ref/swift/Class/AdFormat" class="dashAnchor"></a>
                     <a class="token" href="#/c:@M@PrebidMobile@objc(cs)AdFormat">AdFormat</a>
@@ -1549,36 +1668,6 @@ OpenRTB 2.5 <code>user.ext.eids</code>: <a href="https://github.com/InteractiveA
                           <p class="aside-title">Swift</p>
                           <pre class="highlight swift"><code><span class="kd">@objcMembers</span>
 <span class="kd">public</span> <span class="kd">class</span> <span class="kt">AdFormat</span> <span class="p">:</span> <span class="kt">NSObject</span><span class="p">,</span> <span class="kt">OptionSet</span></code></pre>
-
-                        </div>
-                      </div>
-                    </section>
-                  </div>
-                </li>
-                <li class="item">
-                  <div>
-                    <code>
-                    <a name="/c:@M@PrebidMobile@objc(cs)PBMSKOverlayManager"></a>
-                    <a name="//apple_ref/swift/Class/SKOverlayManager" class="dashAnchor"></a>
-                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)PBMSKOverlayManager">SKOverlayManager</a>
-                    </code>
-                  </div>
-                  <div class="height-container">
-                    <div class="pointer-container"></div>
-                    <section class="section">
-                      <div class="pointer"></div>
-                      <div class="abstract">
-                        <p>Undocumented</p>
-
-                        <a href="Classes/SKOverlayManager.html" class="slightly-smaller">See more</a>
-                      </div>
-                      <div class="declaration">
-                        <h4>Declaration</h4>
-                        <div class="language">
-                          <p class="aside-title">Swift</p>
-                          <pre class="highlight swift"><code><span class="kd">@objc</span><span class="p">(</span><span class="kt">PBMSKOverlayManager</span><span class="p">)</span>
-<span class="kd">@objcMembers</span>
-<span class="kd">public</span> <span class="kd">class</span> <span class="kt">SKOverlayManager</span> <span class="p">:</span> <span class="kt">NSObject</span></code></pre>
 
                         </div>
                       </div>
@@ -1610,65 +1699,7 @@ Configuration values can be initialized from bid response or set directly by the
                           <p class="aside-title">Swift</p>
                           <pre class="highlight swift"><code><span class="kd">@objc</span><span class="p">(</span><span class="kt">PBMVideoControlsConfiguration</span><span class="p">)</span>
 <span class="kd">@objcMembers</span>
-<span class="kd">public</span> <span class="kd">class</span> <span class="kt">VideoControlsConfiguration</span> <span class="p">:</span> <span class="kt">NSObject</span></code></pre>
-
-                        </div>
-                      </div>
-                    </section>
-                  </div>
-                </li>
-                <li class="item">
-                  <div>
-                    <code>
-                    <a name="/c:@M@PrebidMobile@objc(cs)PBMWeakTimerTargetBox"></a>
-                    <a name="//apple_ref/swift/Class/WeakTimerTargetBox" class="dashAnchor"></a>
-                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)PBMWeakTimerTargetBox">WeakTimerTargetBox</a>
-                    </code>
-                  </div>
-                  <div class="height-container">
-                    <div class="pointer-container"></div>
-                    <section class="section">
-                      <div class="pointer"></div>
-                      <div class="abstract">
-                        <p>Undocumented</p>
-
-                        <a href="Classes/WeakTimerTargetBox.html" class="slightly-smaller">See more</a>
-                      </div>
-                      <div class="declaration">
-                        <h4>Declaration</h4>
-                        <div class="language">
-                          <p class="aside-title">Swift</p>
-                          <pre class="highlight swift"><code><span class="kd">@objc</span><span class="p">(</span><span class="kt">PBMWeakTimerTargetBox</span><span class="p">)</span>
-<span class="kd">public</span> <span class="kd">class</span> <span class="kt">WeakTimerTargetBox</span> <span class="p">:</span> <span class="kt">NSObject</span></code></pre>
-
-                        </div>
-                      </div>
-                    </section>
-                  </div>
-                </li>
-                <li class="item">
-                  <div>
-                    <code>
-                    <a name="/c:@M@PrebidMobile@objc(cs)DefaultPluginEventDelegate"></a>
-                    <a name="//apple_ref/swift/Class/DefaultPluginEventDelegate" class="dashAnchor"></a>
-                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)DefaultPluginEventDelegate">DefaultPluginEventDelegate</a>
-                    </code>
-                  </div>
-                  <div class="height-container">
-                    <div class="pointer-container"></div>
-                    <section class="section">
-                      <div class="pointer"></div>
-                      <div class="abstract">
-                        <p>Undocumented</p>
-
-                        <a href="Classes/DefaultPluginEventDelegate.html" class="slightly-smaller">See more</a>
-                      </div>
-                      <div class="declaration">
-                        <h4>Declaration</h4>
-                        <div class="language">
-                          <p class="aside-title">Swift</p>
-                          <pre class="highlight swift"><code><span class="kd">@objc</span>
-<span class="kd">open</span> <span class="kd">class</span> <span class="kt">DefaultPluginEventDelegate</span> <span class="p">:</span> <span class="kt">NSObject</span><span class="p">,</span> <span class="kt"><a href="Protocols/PluginEventDelegate.html">PluginEventDelegate</a></span></code></pre>
+<span class="kd">public</span> <span class="kd">class</span> <span class="kt">VideoControlsConfiguration</span> <span class="p">:</span> <span class="kt">NSObject</span><span class="p">,</span> <span class="kt">NSCopying</span></code></pre>
 
                         </div>
                       </div>
@@ -1696,6 +1727,11 @@ factory only handles renderer resolution and SDK-renderer fallback, so
 caller-owned configuration such as banner size, interstitial flags, rewarded
 flags, video controls, and video parameters is preserved.</p>
 
+<p>When a plugin renderer creates the ad, the factory sends the win notice for the bid:
+<code>nurl</code>, the Prebid Cache URLs and <code>ext.prebid.events.win</code>. It skips the notice when the
+renderer reports <code>sendsWinNotice</code> as <code>true</code>. Prebid&rsquo;s own <code>DisplayView</code> and
+<code>InterstitialController</code> send it themselves when they load.</p>
+
                         <a href="Classes/PluginRendererFactory.html" class="slightly-smaller">See more</a>
                       </div>
                       <div class="declaration">
@@ -1704,35 +1740,6 @@ flags, video controls, and video parameters is preserved.</p>
                           <p class="aside-title">Swift</p>
                           <pre class="highlight swift"><code><span class="kd">@objcMembers</span>
 <span class="kd">public</span> <span class="kd">class</span> <span class="kt">PluginRendererFactory</span> <span class="p">:</span> <span class="kt">NSObject</span></code></pre>
-
-                        </div>
-                      </div>
-                    </section>
-                  </div>
-                </li>
-                <li class="item">
-                  <div>
-                    <code>
-                    <a name="/c:@M@PrebidMobile@objc(cs)PrebidMobilePluginRegister"></a>
-                    <a name="//apple_ref/swift/Class/PrebidMobilePluginRegister" class="dashAnchor"></a>
-                    <a class="token" href="#/c:@M@PrebidMobile@objc(cs)PrebidMobilePluginRegister">PrebidMobilePluginRegister</a>
-                    </code>
-                  </div>
-                  <div class="height-container">
-                    <div class="pointer-container"></div>
-                    <section class="section">
-                      <div class="pointer"></div>
-                      <div class="abstract">
-                        <p>Global singleton responsible to store plugin renderer instances</p>
-
-                        <a href="Classes/PrebidMobilePluginRegister.html" class="slightly-smaller">See more</a>
-                      </div>
-                      <div class="declaration">
-                        <h4>Declaration</h4>
-                        <div class="language">
-                          <p class="aside-title">Swift</p>
-                          <pre class="highlight swift"><code><span class="kd">@objcMembers</span>
-<span class="kd">public</span> <span class="kd">class</span> <span class="kt">PrebidMobilePluginRegister</span> <span class="p">:</span> <span class="kt">NSObject</span></code></pre>
 
                         </div>
                       </div>
@@ -1766,6 +1773,8 @@ flags, video controls, and video parameters is preserved.</p>
     <span class="kt">UIView</span><span class="p">,</span>
     <span class="kt">BannerEventInteractionDelegate</span><span class="p">,</span>
     <span class="kt">DisplayViewInteractionDelegate</span></code></pre>
+<pre class="highlight swift"><code><span class="kd">extension</span> <span class="kt">BannerView</span> <span class="p">:</span> <span class="kt">AdLoadFlowControllerDelegate</span><span class="p">,</span> <span class="kt">BannerAdLoaderDelegate</span></code></pre>
+<pre class="highlight swift"><code><span class="kd">extension</span> <span class="kt">BannerView</span><span class="p">:</span> <span class="kt">DisplayViewVideoPlaybackDelegate</span></code></pre>
 
                         </div>
                       </div>
@@ -1814,8 +1823,7 @@ flags, video controls, and video parameters is preserved.</p>
                     <section class="section">
                       <div class="pointer"></div>
                       <div class="abstract">
-                        <p>Undocumented</p>
-
+                        
                         <a href="Classes/PrebidReward.html" class="slightly-smaller">See more</a>
                       </div>
                       <div class="declaration">
@@ -1873,8 +1881,7 @@ flags, video controls, and video parameters is preserved.</p>
                     <section class="section">
                       <div class="pointer"></div>
                       <div class="abstract">
-                        <p>Undocumented</p>
-
+                        
                         <a href="Classes/RewardedConfig.html" class="slightly-smaller">See more</a>
                       </div>
                       <div class="declaration">
@@ -2044,7 +2051,7 @@ This class is a part of Mediation API.</p>
           </section>
         </section>
         <section id="footer">
-          <p>&copy; 2026 <a class="link" href="https://www.prebid.org" target="_blank" rel="external noopener">Prebid</a>. All rights reserved. (Last updated: 2026-10-06)</p>
+          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener">Prebid</a>. All rights reserved. (Last updated: 2026-12-15)</p>
           <p>Generated by <a class="link" href="https://github.com/realm/jazzy" target="_blank" rel="external noopener">jazzy ♪♫ v0.15.5</a>, a <a class="link" href="https://realm.io" target="_blank" rel="external noopener">Realm</a> project.</p>
         </section>
       </article>
