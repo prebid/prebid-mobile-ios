@@ -2202,7 +2202,7 @@
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-interactive-media-ads-ios.git";
 			requirement = {
 				kind = exactVersion;
-				version = 3.33.0;
+				version = 3.34.1;
 			};
 		};
 		375A13B7B92A40045454D827 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
@@ -2210,7 +2210,7 @@
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
 			requirement = {
 				kind = exactVersion;
-				version = 13.12.0;
+				version = 13.13.0;
 			};
 		};
 		58D0C952C0D1E51782A1B2B4 /* XCRemoteSwiftPackageReference "AppLovin-MAX-Swift-Package" */ = {
@@ -2218,7 +2218,7 @@
 			repositoryURL = "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git";
 			requirement = {
 				kind = exactVersion;
-				version = 13.6.4;
+				version = 13.7.1;
 			};
 		};
 		6B031AA0BC9441171F4906D6 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {

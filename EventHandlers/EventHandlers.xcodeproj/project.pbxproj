@@ -1416,7 +1416,7 @@
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
 			requirement = {
 				kind = exactVersion;
-				version = 13.12.0;
+				version = 13.13.0;
 			};
 		};
 		69A2DB23CDAF938E6A5AE3FF /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
@@ -1432,7 +1432,7 @@
 			repositoryURL = "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git";
 			requirement = {
 				kind = exactVersion;
-				version = 13.6.4;
+				version = 13.7.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

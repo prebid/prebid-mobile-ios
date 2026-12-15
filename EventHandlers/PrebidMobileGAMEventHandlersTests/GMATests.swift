@@ -23,7 +23,7 @@ final class GMATests: XCTestCase {
     /// The latest GMA SDK version the GAM Event Handlers were tested with. Update it when the GMA SDK is bumped.
     private let latestTestedGMAVersion = GoogleMobileAds.VersionNumber(
         majorVersion: 13,
-        minorVersion: 12,
+        minorVersion: 13,
         patchVersion: 0
     )
 
