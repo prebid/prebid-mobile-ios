@@ -239,6 +239,25 @@ class PrebidAdUnitTests: XCTestCase {
         waitForExpectations(timeout: 5, handler: nil)
     }
     
+    // `isRewarded` alone requests a full-screen ad: it is an interstitial, as with `isInterstitial: true` set too.
+    func testAdUnitConfiguration_rewarded() {
+        let expectation = expectation(description: "\(#function)")
+
+        let adUnit = PrebidAdUnit(configId: "test-config-id")
+        let request = PrebidRequest(videoParameters: VideoParameters(mimes: ["video/mp4"]), isRewarded: true)
+        let config = adUnit.getConfiguration()
+
+        adUnit.fetchDemand(request: request) { _ in
+            XCTAssertTrue(config.adConfiguration.isInterstitialAd)
+            XCTAssertTrue(config.adConfiguration.isRewarded)
+            XCTAssertEqual(config.adPosition, .fullScreen)
+            XCTAssertEqual(config.adConfiguration.videoParameters.plcmnt, .Interstitial)
+            expectation.fulfill()
+        }
+
+        waitForExpectations(timeout: 5, handler: nil)
+    }
+
     func testAdUnitConfiguration_gpid() {
         let expectation = expectation(description: "\(#function)")
         expectation.expectedFulfillmentCount = 2
