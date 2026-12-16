@@ -1139,6 +1139,23 @@ class PrebidParameterBuilderTest: XCTestCase {
         XCTAssertTrue(banner.format.contains { $0.w == 320 && $0.h == 460 })
     }
 
+    func testRewardedPrebidRequest_RequestsAnInterstitial() throws {
+        let adUnit = PrebidAdUnit(configId: "test")
+        let request = PrebidRequest(videoParameters: VideoParameters(mimes: ["video/mp4"]), isRewarded: true)
+
+        let configured = expectation(description: "The request was applied to the ad unit")
+        adUnit.fetchDemand(request: request) { _ in
+            configured.fulfill()
+        }
+        wait(for: [configured], timeout: 5)
+
+        let bidRequest = buildBidRequest(with: adUnit.getConfiguration())
+
+        let imp = try XCTUnwrap(bidRequest.imp.first)
+        XCTAssertEqual(imp.instl, 1)
+        XCTAssertEqual(imp.rewarded, 1)
+    }
+
     // MARK: - Helpers
     
     func buildBidRequest(with adUnitConfig: AdUnitConfig) -> ORTBBidRequest {

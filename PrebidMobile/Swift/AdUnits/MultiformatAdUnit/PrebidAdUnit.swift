@@ -184,7 +184,9 @@ public class PrebidAdUnit: NSObject {
             adUnit.adUnitConfig.adFormats.insert(.native)
         }
         
-        adUnit.adUnitConfig.adConfiguration.isInterstitialAd = request.isInterstitial
+        // A rewarded ad is shown full screen, so it is an interstitial too, as the `if` below already assumes
+        // for its position and placement. Without it the request went out with `instl` 0.
+        adUnit.adUnitConfig.adConfiguration.isInterstitialAd = request.isInterstitial || request.isRewarded
         adUnit.adUnitConfig.adConfiguration.isRewarded = request.isRewarded
         adUnit.adUnitConfig.adPosition = request.adPosition
         adUnit.adUnitConfig.impORTBConfig = request.getImpORTBConfig()
