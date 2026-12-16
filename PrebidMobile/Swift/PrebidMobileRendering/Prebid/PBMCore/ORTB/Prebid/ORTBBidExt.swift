@@ -21,11 +21,14 @@ class ORTBBidExt: PBMJsonCodable {
     var prebid: ORTBBidExtPrebid?
     var bidder: [String : Any]?
     var skadn: ORTBBidExtSkadn?
+    /// The bid as the bidder sent it, before Prebid Server's bid adjustments (`ext.origbidcpm`).
+    var origbidcpm: NSNumber?
     
     private enum KeySet: String {
         case prebid
         case bidder
         case skadn
+        case origbidcpm
     }
     
     init() {
@@ -37,6 +40,7 @@ class ORTBBidExt: PBMJsonCodable {
         prebid  = json[.prebid]
         bidder  = json[.bidder]
         skadn   = json[.skadn]
+        origbidcpm = json[.origbidcpm]
     }
     
     var jsonDictionary: [String : Any] {
@@ -45,6 +49,7 @@ class ORTBBidExt: PBMJsonCodable {
         json[.prebid]   = prebid
         json[.bidder]   = bidder
         json[.skadn]    = skadn
+        json[.origbidcpm] = origbidcpm
         
         return json.dict
     }

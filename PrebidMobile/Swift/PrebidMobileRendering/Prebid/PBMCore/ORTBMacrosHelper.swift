@@ -27,7 +27,13 @@ class ORTBMacrosHelper: NSObject {
     }
         
     convenience init(bid: Bid) {
-        self.init(bidPrice: bid.bid.price ?? 0.0)
+        self.init(bid: bid.bid)
+    }
+
+    /// `${AUCTION_PRICE}` is the bidder's own bid. Prebid Server's bid adjustments change `price` but keep the
+    /// original in `ext.origbidcpm`, so use that when present, as Prebid.js does with `originalCpm`.
+    convenience init(bid: ORTBBid<ORTBBidExt>) {
+        self.init(bidPrice: bid.ext?.origbidcpm ?? bid.price ?? 0.0)
     }
     
     func replaceMacros(in sourceString: String?) -> String? {

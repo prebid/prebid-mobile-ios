@@ -361,6 +361,25 @@ class PBMBidResponseTransformerTest: XCTestCase {
         checkReplacements(keyPath: \.nurl, src: nurlSrc)
     }
     
+    func testMacroReplacementUsesTheOriginalBidWhenPrebidServerAdjustedThePrice() {
+        // Prebid Server applied a 0.85 bid adjustment: `price` is adjusted, `ext.origbidcpm` is the bidder's own bid.
+        let rawNurl = "\"https:\\/\\/some.server.com\\/?price=${AUCTION_PRICE}&base64price=${AUCTION_PRICE:B64}\""
+        let rawBurl = "\"https:\\/\\/some.server.com\\/bill?price=${AUCTION_PRICE}\""
+        let rawAdm = "\"<html><div>Price = ${AUCTION_PRICE}<\\/div><\\/html>\""
+
+        let responseBody = "{\"id\":\"response-id\",\"seatbid\":[{\"bid\":[{\"id\":\"bid-id\",\"impid\":\"imp-id\",\"price\":0.272,\"adm\":\(rawAdm),\"nurl\":\(rawNurl),\"burl\":\(rawBurl),\"crid\":\"creative-id\",\"w\":300,\"h\":250,\"ext\":{\"origbidcpm\":0.32,\"origbidcur\":\"USD\",\"prebid\":{\"targeting\":{\"hb_bidder\":\"openx\",\"hb_pb\":\"0.20\",\"hb_size\":\"300x250\"},\"type\":\"banner\"}}}],\"seat\":\"openx\"}],\"cur\":\"USD\"}"
+
+        let serverResponse = BidResponseTransformer.buildResponse(responseBody)
+        let response = try! BidResponseTransformer.transform(serverResponse)
+        let bid = response.winningBid!
+        let base64Price = "0.32".data(using: .utf8)!.base64EncodedString()
+
+        XCTAssertEqual(bid.adm, "<html><div>Price = 0.32</div></html>")
+        XCTAssertEqual(bid.nurl, "https://some.server.com/?price=0.32&base64price=\(base64Price)")
+        XCTAssertEqual(bid.burl, "https://some.server.com/bill?price=0.32")
+        XCTAssertEqual(bid.price, 0.272)
+    }
+    
     private static func cachedBidResponseDictionary(cacheKey: String = "bids") -> [String : Any] {
         [
             "id": "response-id",
