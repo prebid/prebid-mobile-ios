@@ -293,3 +293,132 @@ class PBMAbstractCreativeEndCardTest: XCTestCase {
     }
     
 }
+
+// The end card of a video is a second creative of the same bid. Its events must not repeat the ones the video's
+// creative has already reported for the bid: the bid's win, impression and billing, and the OM loaded and impression.
+class PBMAbstractCreativeEndCardEventsTest: XCTestCase {
+    
+    private let winURL = "http://prebid-events/end-card-test/win"
+    private let impURL = "http://prebid-events/end-card-test/imp"
+    private let billingURL = "http://prebid-events/end-card-test/burl"
+    
+    func testEndCardDoesNotReportTheVideosLoadedAndImpressionToOM() {
+        let transaction = UtilitiesForTesting.createEmptyTransaction()
+        let measurementSession = RecordingMeasurementSession()
+        transaction.measurementSession = measurementSession
+        
+        let video = makeCreative(isCompanionAd: false, transaction: transaction)
+        video.onAdDisplayed()
+        XCTAssertEqual(measurementSession.tracker.events, [.loaded, .impression])
+        
+        let endCard = makeCreative(isCompanionAd: true, transaction: transaction)
+        endCard.onAdDisplayed()
+        XCTAssertEqual(measurementSession.tracker.events, [.loaded, .impression],
+                       "OM accepts loaded and impression once per session")
+        
+        // The end card's clicks are still reported in the video's session.
+        endCard.eventManager.trackEvent(.companionClick)
+        XCTAssertEqual(measurementSession.tracker.events, [.loaded, .impression, .companionClick])
+    }
+    
+    func testEndCardDoesNotReportTheBidsWinImpressionAndBillingAgain() {
+        let connection = PrebidServerConnection.shared
+        let originalProtocolClasses = connection.protocolClasses
+        connection.protocolClasses.append(MockServerURLProtocol.self)
+        
+        var requestCounts = [String: Int]()
+        let lock = NSLock()
+        let allReceived = expectation(description: "The win, imp and billing URLs were fired")
+        allReceived.expectedFulfillmentCount = 3
+        let rules = [winURL, impURL, billingURL].map { url in
+            let rule = MockServerRule(fireAndForgetURLNeedle: url, connectionID: connection.internalID)
+            rule.mockServerReceivedRequestHandler = { _ in
+                lock.lock()
+                let count = (requestCounts[url] ?? 0) + 1
+                requestCounts[url] = count
+                lock.unlock()
+                if count == 1 {
+                    allReceived.fulfill()
+                }
+            }
+            return rule
+        }
+        MockServer.shared.resetRules(rules)
+        addTeardownBlock {
+            connection.protocolClasses = originalProtocolClasses
+            MockServer.shared.reset()
+        }
+        
+        let transaction = UtilitiesForTesting.createEmptyTransaction()
+        transaction.bid = makeBid()
+        
+        // The transaction makes both creatives when the ad loads, and shows the end card after the video.
+        let video = makeCreative(isCompanionAd: false, transaction: transaction)
+        let endCard = makeCreative(isCompanionAd: true, transaction: transaction)
+        video.onAdDisplayed()
+        endCard.onAdDisplayed()
+        
+        wait(for: [allReceived], timeout: 5)
+        
+        // Give a repeated request time to arrive.
+        let settled = expectation(description: "Settled")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { settled.fulfill() }
+        wait(for: [settled], timeout: 3)
+        
+        lock.lock()
+        defer { lock.unlock() }
+        XCTAssertEqual(requestCounts, [winURL: 1, impURL: 1, billingURL: 1])
+    }
+    
+    // MARK: - Helpers
+    
+    private func makeCreative(isCompanionAd: Bool, transaction: PrebidMobile.Transaction) -> AbstractCreativeImpl {
+        let creativeModel = CreativeModel(adConfiguration: AdConfiguration())
+        creativeModel.eventTracker = AdModelEventTracker(creativeModel: creativeModel, serverConnection: PrebidServerConnection())
+        creativeModel.isCompanionAd = isCompanionAd
+        // HTMLCreative: it adds the OM loaded event to the impression.
+        return HTMLCreative(creativeModel: creativeModel, transaction: transaction)
+    }
+    
+    private func makeBid() -> Bid {
+        let rawBid = ORTBBid<ORTBBidExt>(bidID: "end-card-test", impid: "imp1", price: 1.5)
+        rawBid.burl = billingURL
+        rawBid.ext = .init()
+        rawBid.ext?.prebid = .init()
+        let events = ORTBExtPrebidEvents()
+        events.win = winURL
+        events.imp = impURL
+        rawBid.ext?.prebid?.events = events
+        return Bid(bid: rawBid)
+    }
+}
+
+private class RecordingEventTracker: NSObject, EventTrackerProtocol {
+    
+    private(set) var events = [TrackingEvent]()
+    
+    func trackEvent(_ event: TrackingEvent) {
+        events.append(event)
+    }
+    
+    func trackVideoAdLoaded(_ parameters: VideoVerificationParameters) {}
+    
+    func trackStartVideo(duration: TimeInterval, volume: Double) {}
+    
+    func trackVolumeChanged(playerVolume: Double, deviceVolume: Double) {}
+}
+
+private class RecordingMeasurementSession: NSObject, OMSession {
+    
+    let tracker = RecordingEventTracker()
+    
+    var eventTracker: EventTrackerProtocol {
+        tracker
+    }
+    
+    func setupWebView(_ webView: UIView) {}
+    
+    func start() {}
+    
+    func addFriendlyObstruction(_ view: UIView, purpose: OpenMeasurementFriendlyObstructionPurpose) {}
+}
