@@ -68,6 +68,31 @@ private class AdServerWinningEventHandler: NSObject, BannerEventHandler {
     func trackImpression() {}
 }
 
+// Holds the primary ad request until the test lets the ad server win.
+private class DeferredAdServerEventHandler: NSObject, BannerEventHandler {
+    weak var loadingDelegate: BannerEventLoadingDelegate?
+    weak var interactionDelegate: BannerEventInteractionDelegate?
+    
+    let adView: UIView
+    var adSizes: [CGSize] { [adView.bounds.size] }
+    var onRequest: (() -> Void)?
+    
+    init(adView: UIView) {
+        self.adView = adView
+    }
+    
+    func requestAd(with bidResponse: BidResponse?) {
+        onRequest?()
+    }
+    
+    /// Answers the request that is out with the ad server's own ad.
+    func win() {
+        loadingDelegate?.adServerDidWin(adView, adSize: adView.bounds.size)
+    }
+    
+    func trackImpression() {}
+}
+
 // Returns a bid response whose winning bid is of the given format (banner or video).
 private class MockBannerViewWithBidFormat: BannerView {
     var mockBidFormat = "banner"
@@ -591,6 +616,103 @@ class BannerViewTest: XCTestCase {
         XCTAssertEqual(delegate.failCount, 0, "A stopped banner must not report a failure for an ad it received")
         XCTAssertTrue(bannerView.isRefreshStopped, "Finishing the load must not restart auto-refresh")
         XCTAssertNil(bannerView.autoRefreshManager?.delayedBlock, "A stopped banner must not arm another refresh")
+    }
+    
+    // `loadAd()` turns auto-refresh back on after `stopRefresh()`, also when it is called while
+    // the load that was under way at the stop is still waiting for its bids (for example, the
+    // view reappears before the first load finishes). That load requests the primary ad after
+    // the new `loadAd()`, so it must arm the refresh timer.
+    func testLoadAdAfterStopRefreshDuringABidRequestTurnsRefreshBackOn() throws {
+        let adSize = CGSize(width: 320, height: 50)
+        let adView = UIView(frame: CGRect(origin: .zero, size: adSize))
+        let bannerView = BannerView(frame: CGRect(origin: .zero, size: adSize),
+                                    configID: "configID",
+                                    adSize: adSize,
+                                    eventHandler: AdServerWinningEventHandler(adView: adView))
+        let delegate = RecordingBannerDelegate()
+        bannerView.delegate = delegate
+        
+        let bidRequester = MockDeferredBidRequester()
+        let controller = AdLoadFlowController(bidRequesterFactory: { _ in bidRequester },
+                                              adLoader: BannerAdLoader(delegate: bannerView),
+                                              adUnitConfig: bannerView.adUnitConfig,
+                                              delegate: bannerView,
+                                              configValidationBlock: { _, _ in true })
+        bannerView.adLoadFlowController = controller
+        defer { bannerView.autoRefreshManager?.cancelRefreshTimer() }
+        
+        bannerView.loadAd()
+        drainFlowQueue(of: controller)
+        XCTAssertTrue(bidRequester.hasPendingRequest, "Sanity: the bid request is out")
+        
+        bannerView.stopRefresh()
+        bannerView.loadAd()
+        drainFlowQueue(of: controller)
+        XCTAssertFalse(bannerView.isRefreshStopped, "loadAd() must turn auto-refresh back on")
+        XCTAssertEqual(controller.flowState, .bidRequest, "The load under way must not start another one")
+        
+        let received = expectation(description: "didReceiveAd")
+        delegate.onReceive = { received.fulfill() }
+        let bidResponse = try BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
+        bidRequester.respond(with: bidResponse, error: nil)
+        wait(for: [received], timeout: 2)
+        waitForDeploy(of: adView, in: bannerView)
+        
+        XCTAssertEqual(delegate.failCount, 0)
+        XCTAssertFalse(bannerView.isRefreshStopped)
+        XCTAssertNotNil(bannerView.autoRefreshManager?.delayedBlock, "The load must arm the next refresh")
+    }
+    
+    // Same, when the load under way has already requested the primary ad: the callback that arms
+    // the timer has run, skipped by the stop, and won't run again for this load. `loadAd()` must
+    // arm the timer itself.
+    func testLoadAdAfterStopRefreshDuringAPrimaryAdRequestTurnsRefreshBackOn() throws {
+        let adSize = CGSize(width: 320, height: 50)
+        let adView = UIView(frame: CGRect(origin: .zero, size: adSize))
+        let eventHandler = DeferredAdServerEventHandler(adView: adView)
+        let bannerView = BannerView(frame: CGRect(origin: .zero, size: adSize),
+                                    configID: "configID",
+                                    adSize: adSize,
+                                    eventHandler: eventHandler)
+        let delegate = RecordingBannerDelegate()
+        bannerView.delegate = delegate
+        
+        let bidRequester = MockDeferredBidRequester()
+        let controller = AdLoadFlowController(bidRequesterFactory: { _ in bidRequester },
+                                              adLoader: BannerAdLoader(delegate: bannerView),
+                                              adUnitConfig: bannerView.adUnitConfig,
+                                              delegate: bannerView,
+                                              configValidationBlock: { _, _ in true })
+        bannerView.adLoadFlowController = controller
+        defer { bannerView.autoRefreshManager?.cancelRefreshTimer() }
+        
+        bannerView.loadAd()
+        drainFlowQueue(of: controller)
+        
+        let requested = expectation(description: "primary ad requested")
+        eventHandler.onRequest = { requested.fulfill() }
+        let bidResponse = try BidResponseTransformer.transform(BidResponseTransformer.someValidResponse)
+        bidRequester.respond(with: bidResponse, error: nil)
+        wait(for: [requested], timeout: 2)
+        XCTAssertEqual(controller.flowState, .primaryAdRequest, "Sanity: the primary ad request is out")
+        
+        bannerView.stopRefresh()
+        drainFlowQueue(of: controller)
+        XCTAssertNil(bannerView.autoRefreshManager?.delayedBlock, "Sanity: the stop cancels the timer")
+        
+        bannerView.loadAd()
+        drainFlowQueue(of: controller)
+        XCTAssertFalse(bannerView.isRefreshStopped, "loadAd() must turn auto-refresh back on")
+        XCTAssertNotNil(bannerView.autoRefreshManager?.delayedBlock, "loadAd() must arm the refresh this load skipped")
+        
+        let received = expectation(description: "didReceiveAd")
+        delegate.onReceive = { received.fulfill() }
+        eventHandler.win()
+        wait(for: [received], timeout: 2)
+        waitForDeploy(of: adView, in: bannerView)
+        
+        XCTAssertEqual(delegate.failCount, 0)
+        XCTAssertNotNil(bannerView.autoRefreshManager?.delayedBlock, "Deploying the ad must keep the refresh armed")
     }
     
     // The gate is driven by the creative's own playback callbacks, evaluated on every tick,
