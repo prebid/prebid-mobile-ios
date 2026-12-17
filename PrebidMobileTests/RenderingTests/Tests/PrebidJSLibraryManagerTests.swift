@@ -36,8 +36,46 @@ class PrebidJSLibraryManagerTests: XCTestCase {
     
     func testOMSDKLibrary() {
         let library = PrebidJSLibraryManager.shared.omsdkLibrary
-        XCTAssertTrue(library.name == "omsdk")
+        XCTAssertEqual(library.name, "omsdk-\(Prebid.shared.omsdkVersion)")
         XCTAssert(library.downloadURLString?.contains("omsdk.js") == true)
+    }
+    
+    func testRemoveOutdatedOMSDKLibrariesKeepsCurrentScriptAndOtherLibraries() {
+        let manager = PrebidJSLibraryManager()
+        let currentName = manager.omsdkLibrary.name
+        manager.saveLibrary(with: "omsdk", contents: "legacy")
+        manager.saveLibrary(with: "omsdk-1.5.5", contents: "outdated")
+        manager.saveLibrary(with: currentName, contents: "current")
+        manager.saveLibrary(with: "mraid", contents: "mraid")
+        
+        manager.removeOutdatedOMSDKLibraries()
+        
+        XCTAssertNil(manager.getLibraryFromDisk(with: "omsdk"))
+        XCTAssertNil(manager.getLibraryFromDisk(with: "omsdk-1.5.5"))
+        XCTAssertEqual(manager.getLibraryFromDisk(with: currentName), "current")
+        XCTAssertEqual(manager.getLibraryFromDisk(with: "mraid"), "mraid")
+    }
+    
+    func testDownloadLibrariesRemovesScriptCachedForAnotherOMSDKVersion() {
+        let manager = PrebidJSLibraryManager()
+        manager.saveLibrary(with: "mraid", contents: "mraid")
+        manager.saveLibrary(with: "omsdk", contents: "legacy")
+        
+        manager.downloadLibraries()
+        
+        XCTAssertNil(manager.getLibraryFromDisk(with: "omsdk"))
+        XCTAssertEqual(manager.getLibraryFromDisk(with: "mraid"), "mraid")
+    }
+    
+    func testDownloadLibrariesKeepsScriptCachedForCurrentOMSDKVersion() {
+        let manager = PrebidJSLibraryManager()
+        let currentName = manager.omsdkLibrary.name
+        manager.saveLibrary(with: "mraid", contents: "mraid")
+        manager.saveLibrary(with: currentName, contents: "current")
+        
+        manager.downloadLibraries()
+        
+        XCTAssertEqual(manager.getLibraryFromDisk(with: currentName), "current")
     }
     
     func testSaveLibrary_FetchCached() {

@@ -14,11 +14,17 @@
   */
 
 import Foundation
+import OMSDK_Prebidorg
 
 fileprivate let PBMJSLibraryFileDirectory = "PBMJSLibraries"
 
 fileprivate let mraidLibraryURL = "https://cdn.jsdelivr.net/gh/prebid/prebid-mobile-ios@master/js/mraid.js"
 fileprivate let omsdkLibraryURL = "https://cdn.jsdelivr.net/gh/prebid/prebid-mobile-ios@master/js/omsdk.js"
+
+/// The OM SDK service script is cached under a name that includes the bundled OM SDK version. An app that updates
+/// the SDK then downloads the script again rather than running the new OM SDK with a script cached for an older one.
+fileprivate let omsdkLibraryNamePrefix = "omsdk-"
+fileprivate let legacyOMSDKLibraryFileName = "omsdk.js"
 
 typealias PrebidJSLibraryContentsCallback = (String?) -> ()
 
@@ -31,7 +37,10 @@ class PrebidJSLibraryManager: NSObject {
     }()
     
     var omsdkLibrary: PrebidJSLibrary = {
-        PrebidJSLibrary(name: "omsdk", downloadURLString: omsdkLibraryURL)
+        PrebidJSLibrary(
+            name: omsdkLibraryNamePrefix + OMIDPrebidorgSDK.versionString(),
+            downloadURLString: omsdkLibraryURL
+        )
     }()
     
     private var connection: PrebidServerConnection
@@ -44,6 +53,10 @@ class PrebidJSLibraryManager: NSObject {
     func downloadLibraries() {
         for library in [mraidLibrary, omsdkLibrary] {
             if checkIfCached(library.name) == false {
+                if library === omsdkLibrary {
+                    removeOutdatedOMSDKLibraries()
+                }
+                
                 downloadJSLibrary(
                     libraryName: library.name,
                     downloadURLString: library.downloadURLString,
@@ -142,6 +155,30 @@ class PrebidJSLibraryManager: NSObject {
     
     func checkIfCached(_ filename: String) -> Bool {
         getLibraryFromDisk(with: filename) != nil
+    }
+    
+    /// Deletes OM SDK scripts cached for other OM SDK versions, including the `omsdk.js` that earlier SDK versions
+    /// saved without a version in its name.
+    func removeOutdatedOMSDKLibraries() {
+        guard let directoryURL = getPath(),
+              let files = try? FileManager.default.contentsOfDirectory(at: directoryURL, includingPropertiesForKeys: nil) else {
+            return
+        }
+        
+        let currentFileName = "\(omsdkLibrary.name).js"
+        for file in files {
+            let fileName = file.lastPathComponent
+            let isOMSDKLibrary = fileName == legacyOMSDKLibraryFileName || fileName.hasPrefix(omsdkLibraryNamePrefix)
+            guard isOMSDKLibrary, fileName != currentFileName else {
+                continue
+            }
+            
+            do {
+                try FileManager.default.removeItem(at: file)
+            } catch {
+                Log.warn("Could not remove the outdated OM SDK script \(fileName): \(error.localizedDescription)")
+            }
+        }
     }
     
     /**
