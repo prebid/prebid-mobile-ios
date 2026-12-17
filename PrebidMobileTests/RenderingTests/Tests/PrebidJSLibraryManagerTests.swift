@@ -33,7 +33,8 @@ class PrebidJSLibraryManagerTests: XCTestCase {
         manager.saveLibrary(with: "mraid", contents: "mraid")
 
         let script = try XCTUnwrap(manager.getOMSDKLibrary())
-        XCTAssertTrue(script.contains("'\(version)-iab"))
+        let releaseVersion = PrebidJSLibraryManager.omsdkReleaseVersion(from: version)
+        XCTAssertTrue(script.contains("'\(releaseVersion)-iab"))
 
         manager.prepareLibraries()
 
@@ -42,6 +43,14 @@ class PrebidJSLibraryManagerTests: XCTestCase {
         XCTAssertNil(manager.getLibraryFromDisk(with: "omsdk-1.5.5"))
         XCTAssertNil(manager.getLibraryFromDisk(with: currentCacheName))
         XCTAssertEqual(manager.getMRAIDLibrary(), "mraid")
+    }
+
+    /// The native SDK adds the partner namespace to its version, and the service script does not.
+    func testOMSDKReleaseVersionDropsPartnerNamespace() {
+        XCTAssertEqual(PrebidJSLibraryManager.omsdkReleaseVersion(from: "1.6.14-Prebidorg"), "1.6.14")
+        XCTAssertEqual(PrebidJSLibraryManager.omsdkReleaseVersion(from: "1.6.14"), "1.6.14")
+        XCTAssertEqual(PrebidJSLibraryManager.omsdkReleaseVersion(from: Prebid.shared.omsdkVersion) + "-Prebidorg",
+                       Prebid.shared.omsdkVersion)
     }
 
     func testPrepareLibrariesPreservesCachedOMSDKWhenBundledScriptIsMissing() throws {
