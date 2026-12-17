@@ -15,6 +15,7 @@
 
 import XCTest
 import WebKit
+import OMSDK_Prebidorg
 
 @testable import PrebidMobile
 
@@ -62,6 +63,35 @@ class OpenMeasurementSessionTests: XCTestCase {
                                        detailedReason: String(repeating: "a", count: 51))
 
         XCTAssertTrue((Log.getLogFileAsString() ?? "").contains("‼️"))
+        withExtendedLifetime(webView) {}
+    }
+
+    /// `finish()` cancels the session's JS timers in a block on OM SDK's own queue, and OM SDK crashes in that block
+    /// when the session is already gone. `stop()` keeps the finished session for a second, then lets it go.
+    func testStopKeepsTheFinishedOMIDSessionForASecond() throws {
+        let webView = WKWebView()
+        weak var omidSession: OMIDPrebidorgAdSession?
+
+        try autoreleasepool {
+            let session = try makeRealSession(webView: webView)
+            omidSession = session.session
+            session.start()
+            session.stop()
+            XCTAssertNil(session.session)
+        }
+
+        XCTAssertNotNil(omidSession, "The finished OMID session must outlive stop()")
+
+        let released = expectation(description: "The finished OMID session is released")
+        func check() {
+            if omidSession == nil {
+                released.fulfill()
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: check)
+            }
+        }
+        check()
+        wait(for: [released], timeout: 5)
         withExtendedLifetime(webView) {}
     }
 }
