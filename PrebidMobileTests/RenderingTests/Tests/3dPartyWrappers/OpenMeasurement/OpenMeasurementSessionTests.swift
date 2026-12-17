@@ -82,6 +82,12 @@ class OpenMeasurementSessionTests: XCTestCase {
 
         XCTAssertNotNil(omidSession, "The finished OMID session must outlive stop()")
 
+        let retained = expectation(description: "The finished OMID session stays alive for at least 500 ms")
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(500)) { [weak omidSession] in
+            XCTAssertNotNil(omidSession, "The finished OMID session was released before 500 ms")
+            retained.fulfill()
+        }
+
         let released = expectation(description: "The finished OMID session is released")
         func check() {
             if omidSession == nil {
@@ -91,7 +97,7 @@ class OpenMeasurementSessionTests: XCTestCase {
             }
         }
         check()
-        wait(for: [released], timeout: 5)
+        wait(for: [retained, released], timeout: 5)
         withExtendedLifetime(webView) {}
     }
 }
