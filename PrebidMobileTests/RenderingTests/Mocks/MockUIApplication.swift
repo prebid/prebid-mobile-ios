@@ -31,9 +31,13 @@ class MockUIApplication: NSObject, PBMUIApplicationProtocol {
     
     func open(_ url: URL,
               options: [UIApplication.OpenExternalURLOptionsKey: Any],
-              completionHandler completion: ((Bool) -> Void)? = nil) {
+              completionHandler completion: (@MainActor @Sendable (Bool) -> Void)? = nil) {
         let result = openURL(url: url)
-        completion?(result)
+        if let completion {
+            DispatchQueue.main.async {
+                completion(result)
+            }
+        }
     }
 }
 
