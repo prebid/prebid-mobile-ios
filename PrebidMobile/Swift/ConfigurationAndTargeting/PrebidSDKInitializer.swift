@@ -27,7 +27,7 @@ class PrebidSDKInitializer {
         let _ = LocationManager.shared
         let _ = UserConsentDataManager.shared
         
-        PrebidJSLibraryManager.shared.downloadLibraries()
+        PrebidJSLibraryManager.shared.prepareLibraries()
         
         registerSDKRenderer()
 

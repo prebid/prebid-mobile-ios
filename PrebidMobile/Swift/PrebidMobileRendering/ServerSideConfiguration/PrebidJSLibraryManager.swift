@@ -19,12 +19,6 @@ import OMSDK_Prebidorg
 fileprivate let PBMJSLibraryFileDirectory = "PBMJSLibraries"
 
 fileprivate let mraidLibraryURL = "https://cdn.jsdelivr.net/gh/prebid/prebid-mobile-ios@master/js/mraid.js"
-fileprivate let omsdkLibraryURL = "https://cdn.jsdelivr.net/gh/prebid/prebid-mobile-ios@master/js/omsdk.js"
-
-/// The OM SDK service script is cached under a name that includes the bundled OM SDK version. An app that updates
-/// the SDK then downloads the script again rather than running the new OM SDK with a script cached for an older one.
-fileprivate let omsdkLibraryNamePrefix = "omsdk-"
-fileprivate let legacyOMSDKLibraryFileName = "omsdk.js"
 
 typealias PrebidJSLibraryContentsCallback = (String?) -> ()
 
@@ -36,55 +30,53 @@ class PrebidJSLibraryManager: NSObject {
         PrebidJSLibrary(name: "mraid", downloadURLString: mraidLibraryURL)
     }()
     
-    var omsdkLibrary: PrebidJSLibrary = {
-        PrebidJSLibrary(
-            name: omsdkLibraryNamePrefix + OMIDPrebidorgSDK.versionString(),
-            downloadURLString: omsdkLibraryURL
-        )
+    private static let bundledOMSDKScript: String? = {
+        #if SWIFT_PACKAGE
+        let bundle = Bundle.module
+        #else
+        let bundle = Bundle(for: PrebidJSLibraryManager.self)
+        #endif
+        guard let url = bundle.url(forResource: "omsdk", withExtension: "js") else {
+            return nil
+        }
+        return try? String(contentsOf: url, encoding: .utf8)
     }()
-    
-    private var connection: PrebidServerConnection
-    
-    init(connection: PrebidServerConnection = .shared) {
+
+    private let connection: PrebidServerConnection
+    private let serviceScript: String?
+
+    init(connection: PrebidServerConnection = .shared,
+         bundledOMSDKScript: String? = PrebidJSLibraryManager.bundledOMSDKScript) {
         self.connection = connection
+        // The IAB script reports versions such as '1.6.14-iab699'. Keep it paired with the native SDK.
+        let versionMarker = "'\(OMIDPrebidorgSDK.versionString())-iab"
+        serviceScript = bundledOMSDKScript.flatMap { $0.contains(versionMarker) ? $0 : nil }
         super.init()
     }
-    
-    func downloadLibraries() {
-        for library in [mraidLibrary, omsdkLibrary] {
-            if checkIfCached(library.name) == false {
-                if library === omsdkLibrary {
-                    removeOutdatedOMSDKLibraries()
-                }
-                
-                downloadJSLibrary(
-                    libraryName: library.name,
-                    downloadURLString: library.downloadURLString,
-                    with: connection
-                )
-            }
+
+    func prepareLibraries() {
+        if serviceScript != nil {
+            removeCachedOMSDKLibraries()
+        } else {
+            Log.error("Could not load the bundled OM SDK service script for the native SDK version")
         }
+        _ = getMRAIDLibrary()
     }
-    
+
     func getMRAIDLibrary() -> String? {
-        fetchLibrary(mraidLibrary)
-    }
-    
-    func getOMSDKLibrary() -> String? {
-        fetchLibrary(omsdkLibrary)
-    }
-    
-    func fetchLibrary(_ jsLibrary: PrebidJSLibrary) -> String? {
-        // search for cached library
-        if let cachedLibraryContents = getLibraryFromDisk(with: jsLibrary.name) {
-            return cachedLibraryContents
+        if let contents = getLibraryFromDisk(with: mraidLibrary.name) {
+            return contents
         }
-        // no stored libraries - try download
-        else {
-            downloadLibraries()
-        }
-        
+        downloadJSLibrary(
+            libraryName: mraidLibrary.name,
+            downloadURLString: mraidLibrary.downloadURLString,
+            with: connection
+        )
         return nil
+    }
+
+    func getOMSDKLibrary() -> String? {
+        serviceScript
     }
     
     func downloadJSLibrary(
@@ -153,30 +145,26 @@ class PrebidJSLibraryManager: NSObject {
         return nil
     }
     
-    func checkIfCached(_ filename: String) -> Bool {
-        getLibraryFromDisk(with: filename) != nil
-    }
-    
-    /// Deletes OM SDK scripts cached for other OM SDK versions, including the `omsdk.js` that earlier SDK versions
-    /// saved without a version in its name.
-    func removeOutdatedOMSDKLibraries() {
+    /// The bundled script replaces both the old unversioned and versioned downloads.
+    private func removeCachedOMSDKLibraries() {
+        let fileManager = FileManager.default
         guard let directoryURL = getPath(),
-              let files = try? FileManager.default.contentsOfDirectory(at: directoryURL, includingPropertiesForKeys: nil) else {
+              let files = try? fileManager.contentsOfDirectory(at: directoryURL, includingPropertiesForKeys: [.isRegularFileKey]) else {
             return
         }
-        
-        let currentFileName = "\(omsdkLibrary.name).js"
+
         for file in files {
             let fileName = file.lastPathComponent
-            let isOMSDKLibrary = fileName == legacyOMSDKLibraryFileName || fileName.hasPrefix(omsdkLibraryNamePrefix)
-            guard isOMSDKLibrary, fileName != currentFileName else {
+            guard file.pathExtension == "js",
+                  fileName == "omsdk.js" || fileName.hasPrefix("omsdk-"),
+                  (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else {
                 continue
             }
-            
+
             do {
-                try FileManager.default.removeItem(at: file)
+                try fileManager.removeItem(at: file)
             } catch {
-                Log.warn("Could not remove the outdated OM SDK script \(fileName): \(error.localizedDescription)")
+                Log.warn("Could not remove the cached OM SDK script \(fileName): \(error.localizedDescription)")
             }
         }
     }

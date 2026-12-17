@@ -17,85 +17,75 @@ import XCTest
 @testable import PrebidMobile
 
 class PrebidJSLibraryManagerTests: XCTestCase {
-    
-    override func setUp() {
-        super.setUp()
-        PrebidJSLibraryManager.shared.downloadLibraries()
-    }
-    
-    override func tearDown() {
-        super.tearDown()
-        PrebidJSLibraryManager.shared.clearData()
-    }
-    
     func testMRAIDLibrary() {
-        let library = PrebidJSLibraryManager.shared.mraidLibrary
-        XCTAssertTrue(library.name == "mraid")
-        XCTAssert(library.downloadURLString?.contains("mraid.js") == true)
+        let library = PrebidJSLibraryManager().mraidLibrary
+        XCTAssertEqual(library.name, "mraid")
+        XCTAssertTrue(library.downloadURLString?.contains("mraid.js") == true)
     }
-    
-    func testOMSDKLibrary() {
-        let library = PrebidJSLibraryManager.shared.omsdkLibrary
-        XCTAssertEqual(library.name, "omsdk-\(Prebid.shared.omsdkVersion)")
-        XCTAssert(library.downloadURLString?.contains("omsdk.js") == true)
-    }
-    
-    func testRemoveOutdatedOMSDKLibrariesKeepsCurrentScriptAndOtherLibraries() {
-        let manager = PrebidJSLibraryManager()
-        let currentName = manager.omsdkLibrary.name
+
+    func testPrepareLibrariesUsesBundledOMSDKAndRemovesCachedCopies() throws {
+        let manager = try makeManager()
+        let version = Prebid.shared.omsdkVersion
+        let currentCacheName = "omsdk-\(version)"
         manager.saveLibrary(with: "omsdk", contents: "legacy")
         manager.saveLibrary(with: "omsdk-1.5.5", contents: "outdated")
-        manager.saveLibrary(with: currentName, contents: "current")
+        manager.saveLibrary(with: currentCacheName, contents: "stale CDN response")
         manager.saveLibrary(with: "mraid", contents: "mraid")
-        
-        manager.removeOutdatedOMSDKLibraries()
-        
+
+        let script = try XCTUnwrap(manager.getOMSDKLibrary())
+        XCTAssertTrue(script.contains("'\(version)-iab"))
+
+        manager.prepareLibraries()
+
+        XCTAssertEqual(manager.getOMSDKLibrary(), script)
         XCTAssertNil(manager.getLibraryFromDisk(with: "omsdk"))
         XCTAssertNil(manager.getLibraryFromDisk(with: "omsdk-1.5.5"))
-        XCTAssertEqual(manager.getLibraryFromDisk(with: currentName), "current")
-        XCTAssertEqual(manager.getLibraryFromDisk(with: "mraid"), "mraid")
+        XCTAssertNil(manager.getLibraryFromDisk(with: currentCacheName))
+        XCTAssertEqual(manager.getMRAIDLibrary(), "mraid")
     }
-    
-    func testDownloadLibrariesRemovesScriptCachedForAnotherOMSDKVersion() {
-        let manager = PrebidJSLibraryManager()
-        manager.saveLibrary(with: "mraid", contents: "mraid")
+
+    func testPrepareLibrariesPreservesCachedOMSDKWhenBundledScriptIsMissing() throws {
+        let manager = try makeManager(CacheTestLibraryManager(bundledOMSDKScript: nil))
         manager.saveLibrary(with: "omsdk", contents: "legacy")
-        
-        manager.downloadLibraries()
-        
-        XCTAssertNil(manager.getLibraryFromDisk(with: "omsdk"))
-        XCTAssertEqual(manager.getLibraryFromDisk(with: "mraid"), "mraid")
-    }
-    
-    func testDownloadLibrariesKeepsScriptCachedForCurrentOMSDKVersion() {
-        let manager = PrebidJSLibraryManager()
-        let currentName = manager.omsdkLibrary.name
         manager.saveLibrary(with: "mraid", contents: "mraid")
-        manager.saveLibrary(with: currentName, contents: "current")
-        
-        manager.downloadLibraries()
-        
-        XCTAssertEqual(manager.getLibraryFromDisk(with: currentName), "current")
+
+        manager.prepareLibraries()
+
+        XCTAssertNil(manager.getOMSDKLibrary())
+        XCTAssertEqual(manager.getLibraryFromDisk(with: "omsdk"), "legacy")
     }
-    
-    func testSaveLibrary_FetchCached() {
-        let libraryName = "test"
-        let contentsString = "test_content"
-        
-        let manager = PrebidJSLibraryManager()
-        manager.saveLibrary(with: libraryName, contents: contentsString)
-        
-        let cachedLibraryContents = manager.getLibraryFromDisk(with: libraryName)
-        XCTAssert(cachedLibraryContents == contentsString)
+
+    func testPrepareLibrariesPreservesCachedOMSDKWhenBundledVersionDoesNotMatch() throws {
+        let manager = try makeManager(CacheTestLibraryManager(bundledOMSDKScript: "var version = '1.4.1-iab3682';"))
+        manager.saveLibrary(with: "omsdk-1.5.5", contents: "outdated")
+        manager.saveLibrary(with: "mraid", contents: "mraid")
+
+        manager.prepareLibraries()
+
+        XCTAssertNil(manager.getOMSDKLibrary())
+        XCTAssertEqual(manager.getLibraryFromDisk(with: "omsdk-1.5.5"), "outdated")
     }
-    
-    func testGetMRAIDLibrary() {
-        let manager = PrebidJSLibraryManager()
-        XCTAssertNotNil(manager.getMRAIDLibrary)
+
+    func testSaveLibrary_FetchCached() throws {
+        let manager = try makeManager()
+        manager.saveLibrary(with: "mraid", contents: "cached mraid")
+        XCTAssertEqual(manager.getMRAIDLibrary(), "cached mraid")
     }
-    
-    func testGetOMSDKLibrary() {
-        let manager = PrebidJSLibraryManager()
-        XCTAssertNotNil(manager.getOMSDKLibrary)
+
+    private func makeManager(_ manager: CacheTestLibraryManager = CacheTestLibraryManager()) throws -> CacheTestLibraryManager {
+        let fileManager = FileManager.default
+        let directory = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        addTeardownBlock { try fileManager.removeItem(at: directory) }
+        manager.cacheDirectory = directory
+        return manager
+    }
+}
+
+private final class CacheTestLibraryManager: PrebidJSLibraryManager {
+    var cacheDirectory: URL?
+
+    override func getPath() -> URL? {
+        cacheDirectory
     }
 }
