@@ -309,7 +309,7 @@ class VastParser: NSObject, XMLParserDelegate {
             verificationResource = resource
 
         case "JavaScriptResource":
-            verificationResource?.apiFramework = attributeDict["apiFramework"]
+            break
 
         // Unsupported:
         // case "ExecutableResource":
@@ -462,7 +462,20 @@ class VastParser: NSObject, XMLParserDelegate {
             verificationResource = nil
 
         case "JavaScriptResource":
-            verificationResource?.url = currentElementContent
+            if let verificationResource {
+                let candidateFramework = currentElementAttributes?["apiFramework"]
+                let candidateIsOMID = candidateFramework?.caseInsensitiveCompare("omid") == .orderedSame
+                let currentIsOMID = verificationResource.apiFramework?.caseInsensitiveCompare("omid") == .orderedSame
+                let candidateHasNoFramework = candidateFramework?.isEmpty ?? true
+                let currentHasFramework = !(verificationResource.apiFramework?.isEmpty ?? true)
+
+                if verificationResource.url == nil
+                    || (!currentIsOMID && candidateIsOMID)
+                    || (!currentIsOMID && currentHasFramework && candidateHasNoFramework) {
+                    verificationResource.apiFramework = candidateFramework
+                    verificationResource.url = currentElementContent
+                }
+            }
 
         // case "ExecutableResource":
             // Unsuported

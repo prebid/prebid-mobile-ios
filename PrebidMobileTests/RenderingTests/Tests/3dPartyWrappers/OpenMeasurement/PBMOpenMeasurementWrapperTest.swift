@@ -208,6 +208,38 @@ class PBMOpenMeasurementWrapperTest: XCTestCase {
         XCTAssertFalse(log.contains(noScriptsMessage), "Log: \(log)")
     }
 
+    func testVideoAdSkipsUnsupportedAPIFramework() {
+        let unsupported = VideoVerificationResource()
+        unsupported.url = "https://example.com/other.js"
+        unsupported.vendorKey = "vendor"
+        unsupported.apiFramework = "other"
+
+        let verificationParams = VideoVerificationParameters()
+        verificationParams.verificationResources = [unsupported]
+
+        let (session, log) = videoSession(for: verificationParams)
+
+        XCTAssertNil(session)
+        XCTAssertTrue(log.contains("Skipping OM Verification Resource with unsupported apiFramework: other"), "Log: \(log)")
+        XCTAssertTrue(log.contains(rejectedScriptsWarning), "Log: \(log)")
+    }
+
+    func testVideoAdAcceptsOMIDCaseInsensitiveAndMissingAPIFramework() {
+        for framework: String? in ["omid", "OMID", "Omid", nil, ""] {
+            let resource = VideoVerificationResource()
+            resource.url = "https://example.com/omid.js"
+            resource.vendorKey = "vendor"
+            resource.params = "p=1"
+            resource.apiFramework = framework
+
+            let verificationParams = VideoVerificationParameters()
+            verificationParams.verificationResources = [resource]
+
+            let (session, _) = videoSession(for: verificationParams)
+            XCTAssertNotNil(session, "Expected session for apiFramework=\(String(describing: framework))")
+        }
+    }
+
     func testInitNativeVideoSessionHappyPath() {
         let measurement = OpenMeasurementWrapper()
         
