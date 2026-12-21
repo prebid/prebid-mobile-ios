@@ -25,6 +25,13 @@ public class VideoVerificationResource: NSObject {
     var apiFramework: String?
     
     var trackingEvents: VastTrackingEvents?
+
+    var supportsOMID: Bool {
+        guard let apiFramework, !apiFramework.isEmpty else {
+            return true
+        }
+        return apiFramework.caseInsensitiveCompare("omid") == .orderedSame
+    }
     
 }
 

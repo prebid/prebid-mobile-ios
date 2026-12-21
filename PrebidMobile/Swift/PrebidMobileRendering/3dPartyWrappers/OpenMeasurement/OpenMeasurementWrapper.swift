@@ -242,10 +242,8 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
         var scripts = [OMIDPrebidorgVerificationScriptResource]()
 
         for vastResource in verificationParameters?.verificationResources ?? [] {
-            if let apiFramework = vastResource.apiFramework,
-               !apiFramework.isEmpty,
-               apiFramework.caseInsensitiveCompare("omid") != .orderedSame {
-                Log.warn("Skipping OM Verification Resource with unsupported apiFramework: \(apiFramework). vendorKey: \(vastResource.vendorKey ?? "(null)")")
+            guard vastResource.supportsOMID else {
+                Log.warn("Skipping OM Verification Resource with unsupported apiFramework: \(vastResource.apiFramework ?? ""). vendorKey: \(vastResource.vendorKey ?? "(null)")")
                 continue
             }
 
