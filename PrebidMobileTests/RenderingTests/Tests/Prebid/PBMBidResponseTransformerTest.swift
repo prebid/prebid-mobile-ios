@@ -380,6 +380,14 @@ class PBMBidResponseTransformerTest: XCTestCase {
         XCTAssertEqual(bid.price, 0.272)
     }
     
+    func testMacroReplacementUsesThePriceWhenTheOriginalBidIsZero() {
+        let rawBid = ORTBBid<ORTBBidExt>(bidID: "bid-id", impid: "imp-id", price: 0.272)
+        rawBid.ext = ORTBBidExt()
+        rawBid.ext?.origbidcpm = 0
+        
+        XCTAssertEqual(ORTBMacrosHelper(bid: rawBid).replaceMacros(in: "${AUCTION_PRICE}"), "0.272")
+    }
+    
     private static func cachedBidResponseDictionary(cacheKey: String = "bids") -> [String : Any] {
         [
             "id": "response-id",

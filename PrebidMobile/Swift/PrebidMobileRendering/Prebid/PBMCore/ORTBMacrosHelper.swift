@@ -30,10 +30,13 @@ class ORTBMacrosHelper: NSObject {
         self.init(bid: bid.bid)
     }
 
-    /// `${AUCTION_PRICE}` is the bidder's own bid. Prebid Server's bid adjustments change `price` but keep the
-    /// original in `ext.origbidcpm`, so use that when present, as Prebid.js does with `originalCpm`.
+    /// `${AUCTION_PRICE}` is the bidder's own bid, `ext.origbidcpm`. It is in the bidder's currency
+    /// (`ext.origbidcur`), so it differs from `price` after currency conversion as well as after Prebid Server's
+    /// bid adjustments: a 1.00 EUR bid in a USD auction gives 1, not the converted price. Uses `price` when
+    /// `ext.origbidcpm` is missing or zero, as Prebid.js does (`originalCpm || cpm`).
     convenience init(bid: ORTBBid<ORTBBidExt>) {
-        self.init(bidPrice: bid.ext?.origbidcpm ?? bid.price ?? 0.0)
+        let originalPrice = bid.ext?.origbidcpm.flatMap { $0.doubleValue != 0 ? $0 : nil }
+        self.init(bidPrice: originalPrice ?? bid.price ?? 0.0)
     }
     
     func replaceMacros(in sourceString: String?) -> String? {

@@ -21,7 +21,8 @@ class ORTBBidExt: PBMJsonCodable {
     var prebid: ORTBBidExtPrebid?
     var bidder: [String : Any]?
     var skadn: ORTBBidExtSkadn?
-    /// The bid as the bidder sent it, before Prebid Server's bid adjustments (`ext.origbidcpm`).
+    /// The bid as the bidder sent it, in the bidder's currency, before currency conversion and Prebid Server's
+    /// bid adjustments (`ext.origbidcpm`).
     var origbidcpm: NSNumber?
     
     private enum KeySet: String {
