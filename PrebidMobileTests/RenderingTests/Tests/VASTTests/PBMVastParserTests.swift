@@ -383,6 +383,76 @@ class PBMVastParserTests: XCTestCase {
         XCTAssertEqual(resources?[3].apiFramework, "other")
     }
 
+    func testVerificationSkipsEmptyJavaScriptResource() {
+        let vast = """
+        <VAST version="4.1">
+          <Ad id="1">
+            <InLine>
+              <AdSystem>test</AdSystem>
+              <AdVerifications>
+                <Verification vendor="v1">
+                  <JavaScriptResource apiFramework="omid"/>
+                  <JavaScriptResource apiFramework="omid"><![CDATA[https://example.com/omid.js]]></JavaScriptResource>
+                </Verification>
+                <Verification vendor="v2">
+                  <JavaScriptResource><![CDATA[https://example.com/no-framework.js]]></JavaScriptResource>
+                  <JavaScriptResource apiFramework="omid">   </JavaScriptResource>
+                </Verification>
+              </AdVerifications>
+            </InLine>
+          </Ad>
+        </VAST>
+        """
+
+        let response = VastParser().parseAdsResponse(Data(vast.utf8))
+        let inlineAd = response?.vastAbstractAds.first as? VastInlineAd
+        let resources = inlineAd?.verificationParameters.verificationResources
+
+        XCTAssertEqual(resources?.count, 2)
+
+        XCTAssertEqual(resources?[0].url, "https://example.com/omid.js")
+        XCTAssertEqual(resources?[0].apiFramework, "omid")
+
+        XCTAssertEqual(resources?[1].url, "https://example.com/no-framework.js")
+        XCTAssertNil(resources?[1].apiFramework)
+    }
+
+    func testVerificationTrimsAPIFrameworkWhitespace() {
+        let vast = """
+        <VAST version="4.1">
+          <Ad id="1">
+            <InLine>
+              <AdSystem>test</AdSystem>
+              <AdVerifications>
+                <Verification vendor="v1">
+                  <JavaScriptResource apiFramework="other"><![CDATA[https://example.com/other.js]]></JavaScriptResource>
+                  <JavaScriptResource apiFramework=" omid "><![CDATA[https://example.com/omid.js]]></JavaScriptResource>
+                </Verification>
+                <Verification vendor="v2">
+                  <JavaScriptResource apiFramework="other"><![CDATA[https://example.com/other2.js]]></JavaScriptResource>
+                  <JavaScriptResource apiFramework="   "><![CDATA[https://example.com/blank-framework.js]]></JavaScriptResource>
+                </Verification>
+              </AdVerifications>
+            </InLine>
+          </Ad>
+        </VAST>
+        """
+
+        let response = VastParser().parseAdsResponse(Data(vast.utf8))
+        let inlineAd = response?.vastAbstractAds.first as? VastInlineAd
+        let resources = inlineAd?.verificationParameters.verificationResources
+
+        XCTAssertEqual(resources?.count, 2)
+
+        XCTAssertEqual(resources?[0].url, "https://example.com/omid.js")
+        XCTAssertEqual(resources?[0].apiFramework, "omid")
+        XCTAssertTrue(resources?[0].supportsOMID == true)
+
+        XCTAssertEqual(resources?[1].url, "https://example.com/blank-framework.js")
+        XCTAssertEqual(resources?[1].apiFramework, "")
+        XCTAssertTrue(resources?[1].supportsOMID == true)
+    }
+
     // MARK: - AdVerifications node and its Extension form
 
     private func verifications(vendor: String) -> String {

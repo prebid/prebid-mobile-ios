@@ -462,8 +462,9 @@ class VastParser: NSObject, XMLParserDelegate {
             verificationResource = nil
 
         case "JavaScriptResource":
-            if let verificationResource {
-                let candidateFramework = currentElementAttributes?["apiFramework"]
+            if let verificationResource, !currentElementContent.isEmpty {
+                let candidateFramework = currentElementAttributes?["apiFramework"]?
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
                 let candidateIsOMID = candidateFramework?.caseInsensitiveCompare("omid") == .orderedSame
                 let currentIsOMID = verificationResource.apiFramework?.caseInsensitiveCompare("omid") == .orderedSame
                 let candidateHasNoFramework = candidateFramework?.isEmpty ?? true
