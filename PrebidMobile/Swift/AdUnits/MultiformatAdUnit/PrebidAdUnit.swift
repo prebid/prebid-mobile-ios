@@ -160,6 +160,8 @@ public class PrebidAdUnit: NSObject {
     }
     
     private func config(with request: PrebidRequest) {
+        resetRequestParameters()
+        
         if let bannerParameters = request.bannerParameters {
             adUnit.adUnitConfig.adConfiguration.bannerParameters = bannerParameters
             adUnit.adUnitConfig.adFormats.insert(.banner)
@@ -204,6 +206,18 @@ public class PrebidAdUnit: NSObject {
         
         adUnit.adUnitConfig.adConfiguration.supportSKOverlay = request.supportSKOverlayForInterstitial
         adUnit.adUnitConfig.gpid = request.gpid
+    }
+    
+    // The ad unit keeps one configuration for all its requests. `config(with:)` sets these values only when
+    // the request has them, so without the reset the ones of the previous request would be sent again.
+    private func resetRequestParameters() {
+        adUnit.adUnitConfig.adFormats = []
+        adUnit.adUnitConfig.adConfiguration.bannerParameters = BannerParameters()
+        adUnit.adUnitConfig.adConfiguration.videoParameters = VideoParameters(mimes: [])
+        adUnit.adUnitConfig.nativeAdConfiguration = nil
+        adUnit.adUnitConfig.adSize = .zero
+        adUnit.adUnitConfig.additionalSizes = nil
+        adUnit.adUnitConfig.minSizePerc = nil
     }
     
     // The configuration the request is applied to. Internal: tests read it through `@testable import`.
