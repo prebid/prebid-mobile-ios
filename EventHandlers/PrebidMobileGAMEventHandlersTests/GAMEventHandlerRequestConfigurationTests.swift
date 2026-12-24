@@ -172,6 +172,41 @@ final class GAMEventHandlerRequestConfigurationTests: XCTestCase {
         XCTAssertEqual(request.customTargeting?["hb_pb"] as? String, "1.50")
     }
 
+    func testPrepareRequestKeepsPublisherTargeting() {
+        let request = AdManagerRequest()
+        request.customTargeting = [
+            "publisher_key": "publisher_value",
+            "hb_pb": "0.50"
+        ]
+
+        GAMUtils.shared.prepareRequest(request, bidTargeting: ["hb_pb": "1.50", "hb_bidder": "appnexus"])
+
+        XCTAssertEqual(request.customTargeting as? [String: String], [
+            "publisher_key": "publisher_value",
+            "hb_pb": "1.50",
+            "hb_bidder": "appnexus"
+        ])
+    }
+
+    // `fetchDemand(adObject:)` has already set its targeting on the request by the time it is prepared.
+    func testPrepareRequestWithoutBidTargetingLeavesTheTargetingAsItIs() {
+        let request = AdManagerRequest()
+        let targeting = ["publisher_key": "publisher_value", "hb_pb": "0.50"]
+        request.customTargeting = targeting
+
+        GAMUtils.shared.prepareRequest(request, bidTargeting: [:])
+
+        XCTAssertEqual(request.customTargeting as? [String: String], targeting)
+    }
+
+    func testPrepareRequestWithoutPublisherTargetingSetsBidTargeting() {
+        let request = AdManagerRequest()
+
+        GAMUtils.shared.prepareRequest(request, bidTargeting: ["hb_pb": "1.50"])
+
+        XCTAssertEqual(request.customTargeting as? [String: String], ["hb_pb": "1.50"])
+    }
+
     private func makeRequest(
         file: StaticString = #file,
         line: UInt = #line

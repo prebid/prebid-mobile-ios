@@ -17,8 +17,6 @@ import Foundation
 import GoogleMobileAds
 import PrebidMobile
 
-fileprivate let prebidKeywordPrefix = "hb_"
-
 @objcMembers
 public class GAMUtils: NSObject {
     
@@ -40,6 +38,9 @@ public class GAMUtils: NSObject {
         MobileAds.shared.start()
     }
     
+    /// Adds the bid's targeting to the request's `customTargeting`.
+    ///
+    /// The targeting that is already on the request stays. When a key is in both, the bid's value is used.
     public func prepareRequest(
         _ request: AdManagerRequest,
         bidTargeting: [String: String]
@@ -48,9 +49,7 @@ public class GAMUtils: NSObject {
             return
         }
         
-        var mergedTargeting = getPrebidTargeting(from: boxedRequest)
-        mergedTargeting.merge(bidTargeting) { $1 }
-        boxedRequest.customTargeting = mergedTargeting
+        Self.mergeTargeting(bidTargeting, into: boxedRequest)
     }
 
     static func configureRequest(
@@ -64,12 +63,7 @@ public class GAMUtils: NSObject {
             return
         }
 
-        var targeting = request.customTargeting ?? [:]
-        targeting.merge(bidTargeting) { $1 }
-
-        if !targeting.isEmpty {
-            request.customTargeting = targeting
-        }
+        mergeTargeting(bidTargeting, into: request)
     }
         
     class func log(error: GAMEventHandlerError) {
@@ -78,13 +72,12 @@ public class GAMUtils: NSObject {
     
     // MARK: Private Methods
     
-    private func getPrebidTargeting(from request: GAMRequestWrapper) -> [String: Any] {
-        guard let requestTargeting = request.customTargeting else {
-            return [:]
-        }
-        
-        return requestTargeting.filter {
-            $0.key.hasPrefix(prebidKeywordPrefix)
+    private static func mergeTargeting(_ bidTargeting: [String: String], into request: GAMRequestWrapper) {
+        var targeting = request.customTargeting ?? [:]
+        targeting.merge(bidTargeting) { $1 }
+
+        if !targeting.isEmpty {
+            request.customTargeting = targeting
         }
     }
     
