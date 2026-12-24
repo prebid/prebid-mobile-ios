@@ -32,8 +32,9 @@ class ORTBMacrosHelper: NSObject {
 
     /// `${AUCTION_PRICE}` is the bidder's own bid, `ext.origbidcpm`. It is in the bidder's currency
     /// (`ext.origbidcur`), so it differs from `price` after currency conversion as well as after Prebid Server's
-    /// bid adjustments: a 1.00 EUR bid in a USD auction gives 1, not the converted price. Uses `price` when
-    /// `ext.origbidcpm` is missing or zero, as Prebid.js does (`originalCpm || cpm`).
+    /// bid adjustments: a 1.00 EUR bid in a USD auction gives 1, not the converted price. OpenRTB 2.6 defines the
+    /// macro as the clearing price "using the same currency and units as the bid". Uses `price` when
+    /// `ext.origbidcpm` is missing or zero.
     convenience init(bid: ORTBBid<ORTBBidExt>) {
         let originalPrice = bid.ext?.origbidcpm.flatMap { $0.doubleValue != 0 ? $0 : nil }
         self.init(bidPrice: originalPrice ?? bid.price ?? 0.0)
