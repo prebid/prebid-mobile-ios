@@ -29,6 +29,9 @@ class InterstitialImpressionTracker: PrebidImpressionTrackerProtocol {
     }
     
     func start(in view: UIView) {
+        // The timer keeps a replaced observer alive, and it would find the same ad again.
+        stopObserving()
+        
         interstitialObserver = InterstitialObserver(window: view as? UIWindow) { [weak self] view in
             self?.attachViewabilityTracker(to: view)
         }
@@ -37,10 +40,14 @@ class InterstitialImpressionTracker: PrebidImpressionTrackerProtocol {
     }
     
     func stop() {
-        interstitialObserver?.stop()
-        viewabilityTracker?.stop()
+        stopObserving()
         payload = nil
         eventManager = nil
+    }
+    
+    private func stopObserving() {
+        interstitialObserver?.stop()
+        viewabilityTracker?.stop()
     }
     
     private func attachViewabilityTracker(to view: UIView) {
@@ -48,29 +55,35 @@ class InterstitialImpressionTracker: PrebidImpressionTrackerProtocol {
             view: view,
             pollingTimeInterval: pollingInterval,
             onExposureChange: { [weak self, weak view] _, viewExposure in
-                guard let self, let view else { return }
+                guard let self, let view, viewExposure.exposureFactor > 0 else { return }
                 
-                if viewExposure.exposureFactor > 0 {
-                    self.stop()
-                    
-                    // Ensure that we found Prebid creative
-                    AdViewUtils.findPrebidCacheID(view) { [weak self] result in
-                        guard let self = self, let eventManager = self.eventManager else { return }
-                        
-                        switch result {
-                        case .success(let foundCacheID):
-                            if let creativeCacheID = self.payload?.cacheID, foundCacheID == creativeCacheID {
-                                eventManager.trackEvent(.impression)
-                            }
-                        case .failure(let error):
-                            Log.warn(error.localizedDescription)
-                        }
-                    }
-                }
+                self.trackImpression(in: view)
             }
         )
         
         viewabilityTracker?.start()
+    }
+    
+    // Internal for tests: they run without a host app, where a view never counts as exposed.
+    func trackImpression(in view: UIView) {
+        // Not `stop()`: the callback below still needs the payload and the event manager.
+        stopObserving()
+        
+        // Ensure that we found Prebid creative
+        AdViewUtils.findPrebidCacheID(view) { [weak self] result in
+            guard let self = self, let eventManager = self.eventManager else { return }
+            
+            switch result {
+            case .success(let foundCacheID):
+                if let creativeCacheID = self.payload?.cacheID, foundCacheID == creativeCacheID {
+                    // A bid is billed once, even if its ad is found again.
+                    self.payload = nil
+                    eventManager.trackEvent(.impression)
+                }
+            case .failure(let error):
+                Log.warn(error.localizedDescription)
+            }
+        }
     }
     
     func register(payload: PrebidImpressionTracker.Payload) {

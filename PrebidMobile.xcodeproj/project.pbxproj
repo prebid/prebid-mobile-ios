@@ -214,6 +214,7 @@
 		5388F32627F46A7F00319FE4 /* AdViewButtonDecorator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5388F32527F46A7F00319FE4 /* AdViewButtonDecorator.swift */; };
 		5398979E2CE495E90075234B /* BannerViewReloadTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5398979D2CE495E90075234B /* BannerViewReloadTrackerTests.swift */; };
 		539897A12CE498A20075234B /* InterstitialObserverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539897A02CE498A20075234B /* InterstitialObserverTests.swift */; };
+		539897A92CE498A20075234B /* InterstitialImpressionTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539897A82CE498A20075234B /* InterstitialImpressionTrackerTests.swift */; };
 		539D4C7029B5DDFD00B6B30E /* SafariOpenerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539D4C6F29B5DDFD00B6B30E /* SafariOpenerTests.swift */; };
 		539D4C7229B5E23600B6B30E /* MockPBMAbstractCreative.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539D4C7129B5E23600B6B30E /* MockPBMAbstractCreative.swift */; };
 		539FB1F02D5B4A1A00AFC261 /* SKOverlayInterstitialManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539FB1EF2D5B4A1A00AFC261 /* SKOverlayInterstitialManager.swift */; };
@@ -950,6 +951,7 @@
 		5388F32527F46A7F00319FE4 /* AdViewButtonDecorator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdViewButtonDecorator.swift; sourceTree = "<group>"; };
 		5398979D2CE495E90075234B /* BannerViewReloadTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannerViewReloadTrackerTests.swift; sourceTree = "<group>"; };
 		539897A02CE498A20075234B /* InterstitialObserverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterstitialObserverTests.swift; sourceTree = "<group>"; };
+		539897A82CE498A20075234B /* InterstitialImpressionTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterstitialImpressionTrackerTests.swift; sourceTree = "<group>"; };
 		539D4C6F29B5DDFD00B6B30E /* SafariOpenerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariOpenerTests.swift; sourceTree = "<group>"; };
 		539D4C7129B5E23600B6B30E /* MockPBMAbstractCreative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockPBMAbstractCreative.swift; sourceTree = "<group>"; };
 		539FB1EF2D5B4A1A00AFC261 /* SKOverlayInterstitialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SKOverlayInterstitialManager.swift; sourceTree = "<group>"; };
@@ -3012,6 +3014,7 @@
 				5379F6B92ABB711500B0B7A9 /* PrebidAdUnitTests.swift */,
 				5398979D2CE495E90075234B /* BannerViewReloadTrackerTests.swift */,
 				539897A02CE498A20075234B /* InterstitialObserverTests.swift */,
+				539897A82CE498A20075234B /* InterstitialImpressionTrackerTests.swift */,
 			);
 			path = AdUnitTests;
 			sourceTree = "<group>";
@@ -3658,6 +3661,7 @@
 				925D5D9D2737C2FA00A8A2B5 /* DeviceInfoParameterBuilderTest.swift in Sources */,
 				533135C6282A869800AA1E4D /* BidTest.swift in Sources */,
 				539897A12CE498A20075234B /* InterstitialObserverTests.swift in Sources */,
+				539897A92CE498A20075234B /* InterstitialImpressionTrackerTests.swift in Sources */,
 				922AFC9127352C9B00732C53 /* MockPBMWebView.swift in Sources */,
 				922AFCEE2736FC8600732C53 /* XCTest.swift in Sources */,
 				925D5E2D2737ECEA00A8A2B5 /* PBMWinNotifierTest.swift in Sources */,
