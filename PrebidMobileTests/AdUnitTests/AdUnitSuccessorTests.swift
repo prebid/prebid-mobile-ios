@@ -93,6 +93,7 @@ class AdUnitSuccessorTests: XCTestCase {
         //then
         checkDefault(adUnit: adUnit)
         XCTAssertTrue(adUnit.adUnitConfig.adConfiguration.isInterstitialAd)
+        XCTAssertTrue(adUnit.adUnitConfig.adConfiguration.isRewarded)
         XCTAssertTrue(adUnit.adUnitConfig.adPosition == .fullScreen)
         XCTAssertTrue(adUnit.adUnitConfig.adFormats == [.video])
     }

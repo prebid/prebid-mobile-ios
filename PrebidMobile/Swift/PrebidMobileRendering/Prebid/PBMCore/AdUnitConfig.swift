@@ -43,6 +43,9 @@ public class AdUnitConfig: NSObject, NSCopying {
 
     public var nativeAdConfiguration: NativeAdConfiguration?
 
+    // Set once the missing banner sizes were logged, so that a refreshing ad unit doesn't log them on every request.
+    var isMissingBannerSizesLogged = false
+
     // MARK: - Computed Properties
     
     public var additionalSizes: [CGSize]? {
@@ -139,6 +142,7 @@ public class AdUnitConfig: NSObject, NSCopying {
         clone.gpid = self.gpid
         clone.adPosition = self.adPosition
         clone.pbAdSlot = self.pbAdSlot
+        clone.isMissingBannerSizesLogged = self.isMissingBannerSizesLogged
         
         clone.adConfiguration.impORTBConfig = self.adConfiguration.impORTBConfig
         clone.adConfiguration.globalORTBConfig = self.adConfiguration.globalORTBConfig
