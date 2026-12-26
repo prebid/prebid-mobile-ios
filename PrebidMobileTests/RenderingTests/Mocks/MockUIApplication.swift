@@ -18,8 +18,8 @@ import UIKit
 
 class MockUIApplication: NSObject, PBMUIApplicationProtocol {
 
-    var statusBarFrame = CGRect(x: 0.0, y: 0.0, width: 1.0, height:2.0)
-    var isStatusBarHidden = false
+    /// `.zero` stands for a hidden status bar, as `UIStatusBarManager.statusBarFrame` reports it.
+    var pbmStatusBarFrame = CGRect(x: 0.0, y: 0.0, width: 1.0, height:2.0)
     var pbmInterfaceOrientation = UIInterfaceOrientation.portrait
     var pbmKeyWindow: UIWindow?
 

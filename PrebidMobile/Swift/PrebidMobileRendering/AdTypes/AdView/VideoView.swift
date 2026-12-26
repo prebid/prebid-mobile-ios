@@ -112,6 +112,15 @@ class VideoView: UIView, AVAssetResourceLoaderDelegate, UIGestureRecognizerDeleg
         AVPlayerLayer.self
     }
 
+    // MARK: - Layout
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        // The skip button is sized from its window, which it may not have been in when it was added.
+        skipButtonDecorator?.updateButtonConstraintsIfNeeded()
+    }
+
     // MARK: - Initialization
 
     override init(frame: CGRect) {
