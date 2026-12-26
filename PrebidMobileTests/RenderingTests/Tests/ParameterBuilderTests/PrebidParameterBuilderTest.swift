@@ -504,6 +504,24 @@ class PrebidParameterBuilderTest: XCTestCase {
         }
     }
     
+    // `NativeAd` runs the Open Measurement verification scripts of an ad.
+    func testAPISignalsInNativeAdUnits() throws {
+        let nativeRequest = NativeRequest(configId: "test")
+        let multiformatConfig = AdUnitConfig(configId: "test", size: CGSize(width: 300, height: 250))
+        multiformatConfig.adConfiguration.isOriginalAPI = true
+        multiformatConfig.adFormats = [.banner, .native]
+        multiformatConfig.nativeAdConfiguration = NativeAdConfiguration()
+
+        for adUnitConfig in [nativeRequest.adUnitConfig, multiformatConfig] {
+            let imp = try XCTUnwrap(buildBidRequest(with: adUnitConfig).imp.first)
+
+            XCTAssertEqual(imp.native?.jsonDictionary["api"] as? [Int], [7])
+            XCTAssertNil(imp.banner?.api)
+        }
+
+        XCTAssertEqual(nativeRequest.getNativeRequestObject()?["api"] as? [Int], [7])
+    }
+    
     func testDefaultBannerParameters_DisplayBanner_OriginalAPI() {
         let adUnit = BannerAdUnit(configId: "test", size: CGSize(width: 300, height: 250))
         let bidRequest = buildBidRequest(with: adUnit.adUnitConfig)

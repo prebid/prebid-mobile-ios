@@ -61,7 +61,7 @@ public class NativeMarkupRequestObject: NSObject, NSCopying, PBMJsonEncodable {
     var durlsupport: Int = 0
     
     /// Specifies what type of event objects tracking is supported - see Event Trackers Request Object
-    /// In-app native ads (`NativeAd`) support image trackers only, so request `EventTracking.Image` for them.
+    /// In-app native ads (`NativeAd`) support image trackers and Open Measurement verification scripts only.
     /// See `NativeEventTracker`.
     public var eventtrackers: [NativeEventTracker]?
     

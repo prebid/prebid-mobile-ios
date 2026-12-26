@@ -177,14 +177,39 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
     func initializeNativeDisplaySession(_ view: UIView,
                                         omidJSUrl: String,
                                         vendorKey: String?,
-                                        parameters verificationParameters: String?) -> OMSession? {
+                                        parameters: String?) -> OMSession? {
+        let resource = VideoVerificationResource()
+        resource.url = omidJSUrl
+        resource.vendorKey = vendorKey
+        resource.params = parameters
+
+        let verificationParameters = VideoVerificationParameters()
+        verificationParameters.verificationResources = [resource]
+
+        return initializeNativeDisplaySession(view, verificationParameters: verificationParameters)
+    }
+
+    /// Creates a session for an ad that the app draws with its own views. It runs every usable verification script.
+    ///
+    /// The impression type is viewable, so the impression must be reported once at least half of the view has been
+    /// visible for one second. This is how OM SDK defines viewable for display ads.
+    ///
+    /// Not a requirement of `OMSessionWrapper`: that protocol is public, and a new requirement breaks its conformers.
+    func initializeNativeDisplaySession(
+        _ view: UIView,
+        verificationParameters: VideoVerificationParameters
+    ) -> OMSession? {
+        let resources = scriptResources(from: verificationParameters)
+
+        guard !resources.isEmpty else {
+            Log.warn("None of the native ad's verification scripts can be loaded, so no Open Measurement session is created.")
+            return nil
+        }
 
         guard let jsLib = fetchOMSDKScript() else {
             Log.error("Open Measurement SDK can't work without valid js script")
             return nil
         }
-
-        let resources = scriptResources(from: omidJSUrl, vendorKey: vendorKey, parameters: verificationParameters)
 
         let context: OMIDPrebidorgAdSessionContext
         do {
@@ -204,7 +229,7 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
         let configuration: OMIDPrebidorgAdSessionConfiguration
         do {
             configuration = try OMIDPrebidorgAdSessionConfiguration(creativeType: .nativeDisplay,
-                                                                    impressionType: .onePixel,
+                                                                    impressionType: .viewable,
                                                                     impressionOwner: .nativeOwner,
                                                                     mediaEventsOwner: .noneOwner,
                                                                     isolateVerificationScripts: false)
@@ -274,27 +299,5 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
         }
 
         return scripts
-    }
-
-    private func scriptResources(from omidJSUrl: String?,
-                                 vendorKey: String?,
-                                 parameters: String?) -> [OMIDPrebidorgVerificationScriptResource] {
-
-        guard let omidJSUrl, let vendorKey, let parameters else {
-            Log.error("Invalid Verification Resource. All properties should be provided. Url: \(omidJSUrl ?? "(null)"), vendorKey: \(vendorKey ?? "(null)"), params: \(parameters ?? "(null)")")
-            return []
-        }
-
-        guard let url = NSURL(string: omidJSUrl) as URL? else {
-            Log.error("The URL for OM Verification Resource is invalid. Url: \(omidJSUrl)")
-            return []
-        }
-
-        guard let resource = OMIDPrebidorgVerificationScriptResource(url: url, vendorKey: vendorKey, parameters: parameters) else {
-            Log.error("Can't create OM Verification Resource. Url: \(omidJSUrl), vendorKey: \(vendorKey), params: \(parameters)")
-            return []
-        }
-
-        return [resource]
     }
 }

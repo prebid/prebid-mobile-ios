@@ -246,6 +246,47 @@ class PBMOpenMeasurementWrapperTest: XCTestCase {
         XCTAssertNil(session)
     }
     
+    func testInitNativeDisplaySession() throws {
+        let measurement = OpenMeasurementWrapper()
+
+        let mockLibraryManager = MockPrebidJSLibraryManager()
+        measurement.libraryManager = mockLibraryManager
+
+        let view = UIView()
+        let url = "https://example.com/omid.js"
+
+        // No service script
+        XCTAssertNil(measurement.initializeNativeDisplaySession(view, omidJSUrl: url, vendorKey: "vendor", parameters: "p=1"))
+
+        mockLibraryManager.omsdkScript = "{}"
+
+        // No usable verification script
+        XCTAssertNil(measurement.initializeNativeDisplaySession(view, verificationParameters: VideoVerificationParameters()))
+        XCTAssertNil(measurement.initializeNativeDisplaySession(view, omidJSUrl: "", vendorKey: "vendor", parameters: "p=1"))
+
+        // The vendor key and the parameters are optional
+        for (vendorKey, parameters) in [("vendor", "p=1"), ("vendor", nil), (nil, "p=1"), (nil, nil)] as [(String?, String?)] {
+            let session = try XCTUnwrap(
+                measurement.initializeNativeDisplaySession(view, omidJSUrl: url, vendorKey: vendorKey, parameters: parameters)
+                as? OpenMeasurementSession
+            )
+
+            XCTAssertIdentical(session.session?.mainAdView, view)
+        }
+    }
+
+    func testInitNativeDisplaySessionWithoutCredentials() {
+        let measurement = OpenMeasurementWrapper(partnerName: InvalidOMPartnerName)
+
+        let mockLibraryManager = MockPrebidJSLibraryManager()
+        mockLibraryManager.omsdkScript = "{}"
+        measurement.libraryManager = mockLibraryManager
+
+        XCTAssertNil(measurement.initializeNativeDisplaySession(
+            UIView(), omidJSUrl: "https://example.com/omid.js", vendorKey: "vendor", parameters: "p=1"
+        ))
+    }
+    
     func testInitEventTrackerForSessions() {
         let measurement = OpenMeasurementWrapper()
         
