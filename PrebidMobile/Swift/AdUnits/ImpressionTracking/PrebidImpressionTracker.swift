@@ -15,6 +15,9 @@
 
 import UIKit
 
+/// Tracks the impression of an ad unit's latest bid, in an ad view or in an interstitial.
+/// The kind of ad can change from one request to the next, so it is the start method that decides.
+/// Both trackers get the bid, because it can come before or after the start.
 class PrebidImpressionTracker {
     
     /// Payload for impression trackers.
@@ -25,31 +28,41 @@ class PrebidImpressionTracker {
         let cacheID: String?
     }
     
-    private let tracker: PrebidImpressionTrackerProtocol
+    private let adViewTracker: PrebidImpressionTrackerProtocol
+    private let interstitialTracker: PrebidImpressionTrackerProtocol
     
-    init(isInterstitial: Bool) {
-        if isInterstitial {
-            tracker = InterstitialImpressionTracker()
-        } else {
-            tracker = BannerViewImpressionTracker()
-        }
+    init(
+        adViewTracker: PrebidImpressionTrackerProtocol = BannerViewImpressionTracker(),
+        interstitialTracker: PrebidImpressionTrackerProtocol = InterstitialImpressionTracker()
+    ) {
+        self.adViewTracker = adViewTracker
+        self.interstitialTracker = interstitialTracker
     }
     
     func register(payload: PrebidImpressionTracker.Payload) {
-        tracker.register(payload: payload)
+        adViewTracker.register(payload: payload)
+        interstitialTracker.register(payload: payload)
     }
     
     func register(eventManager: EventManager) {
-        tracker.register(eventManager: eventManager)
+        adViewTracker.register(eventManager: eventManager)
+        interstitialTracker.register(eventManager: eventManager)
     }
-  
-    func start(in adView: UIView) {
+    
+    func start(inAdView adView: UIView) {
         DispatchQueue.main.async {
-            self.tracker.start(in: adView)
+            self.adViewTracker.start(in: adView)
+        }
+    }
+    
+    func start(inInterstitialOf window: UIWindow) {
+        DispatchQueue.main.async {
+            self.interstitialTracker.start(in: window)
         }
     }
     
     func stop() {
-        tracker.stop()
+        adViewTracker.stop()
+        interstitialTracker.stop()
     }
 }

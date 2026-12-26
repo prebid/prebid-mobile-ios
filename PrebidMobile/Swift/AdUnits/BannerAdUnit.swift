@@ -60,7 +60,7 @@ public class BannerAdUnit: AdUnit, BannerBasedAdUnitProtocol, VideoBasedAdUnitPr
     /// - Parameters:
     ///   - adView: The ad view that contains ad creative(f.e. GAMBannerView). This object will be used later for tracking `burl`.
     public func activatePrebidImpressionTracker(adView: UIView) {
-        impressionTracker.start(in: adView)
+        impressionTracker.start(inAdView: adView)
     }
     
     // MARK: SKAdNetwork
@@ -80,6 +80,6 @@ public class BannerAdUnit: AdUnit, BannerBasedAdUnitProtocol, VideoBasedAdUnitPr
             return
         }
         
-        skadnStoreKitAdsHelper.start(in: adView)
+        skadnStoreKitAdsHelper.start(inAdView: adView)
     }
 }
