@@ -188,4 +188,21 @@ class VastResponseFlattenTest: XCTestCase {
 
         XCTAssertEqual(inlineAd.verificationParameters.verificationResources.map(\.params), ["p=2", "p=1"])
     }
+
+    func testWrapperUnsupportedVerificationIsReplacedByInlineOMIDDuplicate() throws {
+        let inlineResource = makeResource(vendor: "vendor")
+        inlineResource.apiFramework = "omid"
+        let inlineAd = VastInlineAd()
+        inlineAd.verificationParameters.verificationResources = [inlineResource]
+
+        let wrapperResource = makeResource(vendor: "vendor")
+        wrapperResource.apiFramework = "other"
+        let wrapper = makeWrapper(resolvingTo: makeResponse(ads: [inlineAd]))
+        wrapper.verificationParameters.verificationResources = [wrapperResource]
+
+        _ = try makeResponse(ads: [wrapper]).flattenResponse()
+
+        XCTAssertEqual(inlineAd.verificationParameters.verificationResources.count, 1)
+        XCTAssertEqual(inlineAd.verificationParameters.verificationResources.first?.apiFramework, "omid")
+    }
 }

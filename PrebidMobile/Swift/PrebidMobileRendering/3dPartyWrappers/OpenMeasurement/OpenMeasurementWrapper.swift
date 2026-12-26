@@ -242,6 +242,11 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
         var scripts = [OMIDPrebidorgVerificationScriptResource]()
 
         for vastResource in verificationParameters?.verificationResources ?? [] {
+            guard vastResource.supportsOMID else {
+                Log.warn("Skipping OM Verification Resource with unsupported apiFramework: \(vastResource.apiFramework ?? ""). vendorKey: \(vastResource.vendorKey ?? "(null)")")
+                continue
+            }
+
             guard let urlString = vastResource.url else {
                 Log.error("Invalid Verification Resource. The url should be provided. vendorKey: \(vastResource.vendorKey ?? "(null)"), params: \(vastResource.params ?? "(null)")")
                 continue

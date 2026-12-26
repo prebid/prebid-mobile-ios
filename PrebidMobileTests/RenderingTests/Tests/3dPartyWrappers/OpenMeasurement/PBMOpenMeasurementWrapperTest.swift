@@ -208,6 +208,89 @@ class PBMOpenMeasurementWrapperTest: XCTestCase {
         XCTAssertFalse(log.contains(noScriptsMessage), "Log: \(log)")
     }
 
+    func testVideoAdSkipsUnsupportedAPIFramework() {
+        let unsupported = VideoVerificationResource()
+        unsupported.url = "https://example.com/other.js"
+        unsupported.vendorKey = "vendor"
+        unsupported.apiFramework = "other"
+
+        let verificationParams = VideoVerificationParameters()
+        verificationParams.verificationResources = [unsupported]
+
+        let (session, log) = videoSession(for: verificationParams)
+
+        XCTAssertNil(session)
+        XCTAssertTrue(log.contains("Skipping OM Verification Resource with unsupported apiFramework: other"), "Log: \(log)")
+        XCTAssertTrue(log.contains(rejectedScriptsWarning), "Log: \(log)")
+    }
+
+    func testVideoAdAcceptsOMIDCaseInsensitiveAndMissingAPIFramework() {
+        for framework: String? in ["omid", "OMID", "Omid", nil, ""] {
+            let resource = VideoVerificationResource()
+            resource.url = "https://example.com/omid.js"
+            resource.vendorKey = "vendor"
+            resource.params = "p=1"
+            resource.apiFramework = framework
+
+            let verificationParams = VideoVerificationParameters()
+            verificationParams.verificationResources = [resource]
+
+            let (session, _) = videoSession(for: verificationParams)
+            XCTAssertNotNil(session, "Expected session for apiFramework=\(String(describing: framework))")
+        }
+    }
+
+    func testWrapperUnsupportedAndInlineOMIDDuplicateLoadsOMIDScriptOnce() throws {
+        let vast = """
+        <VAST version="4.1">
+          <Ad id="inline-1">
+            <InLine>
+              <AdSystem>test</AdSystem>
+              <AdVerifications>
+                <Verification vendor="vendor">
+                  <JavaScriptResource apiFramework="omid"><![CDATA[https://example.com/omid.js]]></JavaScriptResource>
+                  <VerificationParameters><![CDATA[p=1]]></VerificationParameters>
+                </Verification>
+              </AdVerifications>
+            </InLine>
+          </Ad>
+        </VAST>
+        """
+        let wrapperVast = """
+        <VAST version="4.1">
+          <Ad id="wrapper-1">
+            <Wrapper>
+              <AdSystem>test</AdSystem>
+              <VASTAdTagURI><![CDATA[https://example.com/inline.xml]]></VASTAdTagURI>
+              <AdVerifications>
+                <Verification vendor="vendor">
+                  <JavaScriptResource apiFramework="other"><![CDATA[https://example.com/omid.js]]></JavaScriptResource>
+                  <VerificationParameters><![CDATA[p=1]]></VerificationParameters>
+                </Verification>
+              </AdVerifications>
+            </Wrapper>
+          </Ad>
+        </VAST>
+        """
+
+        let parser = VastParser()
+        let inlineResponse = parser.parseAdsResponse(Data(vast.utf8))
+        let wrapperResponse = parser.parseAdsResponse(Data(wrapperVast.utf8))
+        let wrapperAd = try XCTUnwrap(wrapperResponse?.vastAbstractAds.first as? VastWrapperAd)
+        wrapperAd.vastResponse = inlineResponse
+
+        let flattened = try XCTUnwrap(wrapperResponse?.flattenResponse())
+        let inlineAd = try XCTUnwrap(flattened.first as? VastInlineAd)
+
+        XCTAssertEqual(inlineAd.verificationParameters.verificationResources.count, 1)
+        XCTAssertEqual(inlineAd.verificationParameters.verificationResources.first?.apiFramework, "omid")
+
+        let (session, log) = videoSession(for: inlineAd.verificationParameters)
+        XCTAssertNotNil(session)
+        XCTAssertFalse(log.contains("Skipping OM Verification Resource"), "Log: \(log)")
+        XCTAssertFalse(log.contains(noScriptsMessage), "Log: \(log)")
+    }
+
     func testInitNativeVideoSessionHappyPath() {
         let measurement = OpenMeasurementWrapper()
         

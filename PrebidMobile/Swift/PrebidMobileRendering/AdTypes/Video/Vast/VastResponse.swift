@@ -112,10 +112,22 @@ class VastResponse: NSObject {
         }
     }
 
-    // Keeps the first of each script, in order.
+    // Keeps the first of each script, in order, preferring OMID-supported entries over unsupported duplicates.
     private static func uniqueVerifications(_ resources: [VideoVerificationResource]) -> [VideoVerificationResource] {
-        var seen = Set<VerificationKey>()
-        return resources.filter { seen.insert(VerificationKey($0)).inserted }
+        var indexByKey = [VerificationKey: Int]()
+        var result = [VideoVerificationResource]()
+        for resource in resources {
+            let key = VerificationKey(resource)
+            if let existingIndex = indexByKey[key] {
+                if !result[existingIndex].supportsOMID && resource.supportsOMID {
+                    result[existingIndex] = resource
+                }
+            } else {
+                indexByKey[key] = result.count
+                result.append(resource)
+            }
+        }
+        return result
     }
 
     // Matches what OM SDK gets: without a vendor or parameters, the script is loaded by its URL only.
