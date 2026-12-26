@@ -75,6 +75,8 @@ public class NativeRequest: AdUnit {
     }
     
     /// An array of `NativeEventTracker` objects specifying the event tracking settings for the native ad.
+    /// In-app native ads (`NativeAd`) support image trackers only, so request `EventTracking.Image` for them.
+    /// See `NativeEventTracker`.
     public var eventtrackers: [NativeEventTracker]? {
         get { self.adUnitConfig.nativeAdConfiguration?.markupRequestObject.eventtrackers }
         set { self.adUnitConfig.nativeAdConfiguration?.markupRequestObject.eventtrackers = newValue }
@@ -130,6 +132,8 @@ public class NativeRequest: AdUnit {
     }
     
     /// Adds an array of native event trackers to the request. If event trackers already exist, they will be appended.
+    /// In-app native ads (`NativeAd`) support image trackers only, so request `EventTracking.Image` for them.
+    /// See `NativeEventTracker`.
     ///
     /// - Parameter eventTrackers: An array of `NativeEventTracker` objects to add.
     public func addNativeEventTracker(_ eventTrackers: [NativeEventTracker]) {

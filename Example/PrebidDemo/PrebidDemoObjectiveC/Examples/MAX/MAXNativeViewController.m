@@ -68,8 +68,9 @@ NSString * const maxRenderingNativeAdUnitId = @"240da3ba91611d72";
     NativeAssetData *cta = [[NativeAssetData alloc] initWithType:DataAssetCtatext required:true];
     NativeAssetData *sponsored = [[NativeAssetData alloc] initWithType:DataAssetSponsored required:true];
     
+    // Image pixels only: in-app native ads (NativeAd) don't run JavaScript trackers.
     NativeEventTracker * eventTracker = [[NativeEventTracker alloc] initWithEvent:EventType.Impression
-                                                                          methods:@[EventTracking.Image, EventTracking.js]];
+                                                                          methods:@[EventTracking.Image]];
     [self.maxMediationNativeAdUnit addNativeAssets:@[title, icon, image, sponsored, body, cta]];
     [self.maxMediationNativeAdUnit addEventTracker:@[eventTracker]];
     

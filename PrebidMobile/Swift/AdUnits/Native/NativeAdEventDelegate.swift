@@ -26,6 +26,7 @@ import Foundation
     /// Sent when the native view is clicked by the user.
     @objc optional func adWasClicked(ad:NativeAd)
     
-    /// Sent when  an impression is recorded for an native ad
+    /// Sent once per ad, when an impression is recorded: the registered view has been at least 50% visible for one second.
+    /// It doesn't depend on the ad's trackers, so an ad without any reports its impression too.
     @objc optional func adDidLogImpression(ad:NativeAd)
 }

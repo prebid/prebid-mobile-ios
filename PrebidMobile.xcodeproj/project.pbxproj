@@ -648,6 +648,7 @@
 		C0D3A0020000000000000001 /* BannerViewTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A0010000000000000001 /* BannerViewTestHelpers.swift */; };
 		C0D3A0040000000000000001 /* BaseInterstitialAdUnitTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A0030000000000000001 /* BaseInterstitialAdUnitTestHelpers.swift */; };
 		C0D3A0060000000000000001 /* NativeAdTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A0050000000000000001 /* NativeAdTestHelpers.swift */; };
+		C0D3A0080000000000000001 /* NativeAdImpressionTrackersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A0070000000000000001 /* NativeAdImpressionTrackersTests.swift */; };
 		C164DD4EE669226113915B4D /* VastAdsBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B589B983A66F5068DF59A31 /* VastAdsBuilder.swift */; };
 		C26ACE8901E12109F3D13107 /* AdLoadManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0EC5F69315CB8E2BBB2B65A /* AdLoadManagerProtocol.swift */; };
 		C762B0BDCF449839A116C400 /* VastResponseFlattenTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154530B7BDB688C5495E0AA2 /* VastResponseFlattenTest.swift */; };
@@ -1409,6 +1410,7 @@
 		C0D3A0010000000000000001 /* BannerViewTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannerViewTestHelpers.swift; sourceTree = "<group>"; };
 		C0D3A0030000000000000001 /* BaseInterstitialAdUnitTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseInterstitialAdUnitTestHelpers.swift; sourceTree = "<group>"; };
 		C0D3A0050000000000000001 /* NativeAdTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdTestHelpers.swift; sourceTree = "<group>"; };
+		C0D3A0070000000000000001 /* NativeAdImpressionTrackersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdImpressionTrackersTests.swift; sourceTree = "<group>"; };
 		C0EC5F69315CB8E2BBB2B65A /* AdLoadManagerProtocol.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AdLoadManagerProtocol.swift; sourceTree = "<group>"; };
 		C279647EE3B4C4C67D156168 /* CreativeParityExpectations.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CreativeParityExpectations.swift; sourceTree = "<group>"; };
 		C2885D79111F9C5BF3F00AF7 /* VastAdsBuilderWrapperTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VastAdsBuilderWrapperTest.swift; sourceTree = "<group>"; };
@@ -2992,6 +2994,7 @@
 				9743CB85235F264B002E2CAA /* NativeEventTrackerTests.swift */,
 				92C85D9527A9DC9D0080BAC5 /* NativeAdTests.swift */,
 				C0D3A0050000000000000001 /* NativeAdTestHelpers.swift */,
+				C0D3A0070000000000000001 /* NativeAdImpressionTrackersTests.swift */,
 				9285B46B27AAC9C1009BD3D3 /* NativeAdMarkupTest.swift */,
 				929638B927AB1FE900D30F3D /* NativeAssetObjectsTests */,
 				929638C427ABB64300D30F3D /* NativeAdMarkupAssetTests.swift */,
@@ -3478,6 +3481,7 @@
 				9743CB84235F1CDB002E2CAA /* NativeAssetTests.swift in Sources */,
 				92C85D9627A9DC9D0080BAC5 /* NativeAdTests.swift in Sources */,
 				C0D3A0060000000000000001 /* NativeAdTestHelpers.swift in Sources */,
+				C0D3A0080000000000000001 /* NativeAdImpressionTrackersTests.swift in Sources */,
 				922AFCE42735573900732C53 /* ServerConnectionTest.swift in Sources */,
 				925D5D9F2737C33800A8A2B5 /* NetworkParameterBuilderTest.swift in Sources */,
 				53169F1B2D424289007355E8 /* ExternalUserIdTests.swift in Sources */,
