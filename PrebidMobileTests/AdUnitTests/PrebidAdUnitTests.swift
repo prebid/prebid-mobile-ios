@@ -281,4 +281,31 @@ class PrebidAdUnitTests: XCTestCase {
         
         XCTAssertEqual(adUnit.getConfiguration().adPosition, .footer)
     }
+    
+    // The activation method decides what is tracked, not the kind of the request before it.
+    func testActivateAdViewImpressionTracker_watchesTheAdViewAfterAnInterstitialRequest() {
+        let adUnit = PrebidAdUnit(configId: "test-config-id")
+        let adView = WatchedView()
+        adView.onSearched = expectation(description: "The impression tracker looks for the creative in the ad view")
+        
+        adUnit.fetchDemand(request: PrebidRequest(bannerParameters: BannerParameters(), isInterstitial: true)) { _ in }
+        adUnit.activatePrebidAdViewImpressionTracker(adView: adView)
+        
+        // The tracker doesn't retain the ad view.
+        withExtendedLifetime(adView) {
+            waitForExpectations(timeout: 10)
+        }
+    }
+}
+
+/// Tells when its subviews are searched.
+private class WatchedView: UIView {
+    
+    var onSearched: XCTestExpectation?
+    
+    override var subviews: [UIView] {
+        onSearched?.fulfill()
+        onSearched = nil
+        return super.subviews
+    }
 }

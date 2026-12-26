@@ -75,7 +75,7 @@ public class InterstitialAdUnit: AdUnit, BannerBasedAdUnitProtocol, VideoBasedAd
     /// Sets the view in which Prebid will start tracking an impression.
     public func activatePrebidImpressionTracker() {
         if let window = UIWindow.firstKeyWindow {
-            impressionTracker.start(in: window)
+            impressionTracker.start(inInterstitialOf: window)
         }
     }
     
@@ -93,7 +93,7 @@ public class InterstitialAdUnit: AdUnit, BannerBasedAdUnitProtocol, VideoBasedAd
         }
         
         if let window = UIWindow.firstKeyWindow {
-            skadnStoreKitAdsHelper.start(in: window)
+            skadnStoreKitAdsHelper.start(inInterstitialOf: window)
         }
     }
     

@@ -20,23 +20,31 @@ protocol PrebidSKAdNetworkStoreKitAdsHelperProtocol {
     func stop()
 }
 
+/// Presents StoreKit ads for the clicks on an ad unit's ad, in an ad view or in an interstitial.
+/// The kind of ad can change from one request to the next, so it is the start method that decides.
 class PrebidStoreKitAdsHelper {
     
-    private let storeKitAdsHelper: PrebidSKAdNetworkStoreKitAdsHelperProtocol
+    private let adViewHelper: PrebidSKAdNetworkStoreKitAdsHelperProtocol
+    private let interstitialHelper: PrebidSKAdNetworkStoreKitAdsHelperProtocol
     
-    init(isInterstitial: Bool) {
-        if isInterstitial {
-            storeKitAdsHelper = PrebidStoreKitAdsInterstitialHelper()
-        } else {
-            storeKitAdsHelper = PrebidStoreKitAdsBannerHelper()
-        }
+    init(
+        adViewHelper: PrebidSKAdNetworkStoreKitAdsHelperProtocol = PrebidStoreKitAdsBannerHelper(),
+        interstitialHelper: PrebidSKAdNetworkStoreKitAdsHelperProtocol = PrebidStoreKitAdsInterstitialHelper()
+    ) {
+        self.adViewHelper = adViewHelper
+        self.interstitialHelper = interstitialHelper
     }
     
-    func start(in adView: UIView) {
-        storeKitAdsHelper.start(in: adView)
+    func start(inAdView adView: UIView) {
+        adViewHelper.start(in: adView)
+    }
+    
+    func start(inInterstitialOf window: UIWindow) {
+        interstitialHelper.start(in: window)
     }
     
     func stop() {
-        storeKitAdsHelper.stop()
+        adViewHelper.stop()
+        interstitialHelper.stop()
     }
 }

@@ -90,13 +90,13 @@ public class PrebidAdUnit: NSObject {
     /// - Parameters:
     ///   - adView: The ad view that contains ad creative(f.e. GAMBannerView). This object will be used later for tracking `burl`.
     public func activatePrebidAdViewImpressionTracker(adView: UIView) {
-        adUnit.impressionTracker.start(in: adView)
+        adUnit.impressionTracker.start(inAdView: adView)
     }
     
     /// Activates interstitial impression tracker.
     public func activatePrebidInterstitialImpressionTracker() {
         if let window = UIWindow.firstKeyWindow {
-            adUnit.impressionTracker.start(in: window)
+            adUnit.impressionTracker.start(inInterstitialOf: window)
         }
     }
     
@@ -109,14 +109,14 @@ public class PrebidAdUnit: NSObject {
     /// - Parameters:
     ///   - adView: The ad view that contains ad creative(f.e. GAMBannerView).
     public func activatePrebidBannerSKAdNetworkStoreKitAdsFlow(adView: UIView) {
-        adUnit.skadnStoreKitAdsHelper.start(in: adView)
+        adUnit.skadnStoreKitAdsHelper.start(inAdView: adView)
     }
     
     /// Activates Prebid's SKAdNetwork StoreKit ads flow.
     /// Note: Ensure this method is called before presenting interstitials.
     public func activatePrebidInterstitialSKAdNetworkStoreKitAdsFlow() {
         if let window = UIWindow.firstKeyWindow {
-            adUnit.skadnStoreKitAdsHelper.start(in: window)
+            adUnit.skadnStoreKitAdsHelper.start(inInterstitialOf: window)
         }
     }
     

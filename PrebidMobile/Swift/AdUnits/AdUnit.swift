@@ -48,13 +48,9 @@ public class AdUnit: NSObject, DispatcherDelegate {
     
     private var lastFetchDemandHandler: ((FetchEvent) -> Void)?
     
-    private(set) lazy var impressionTracker = PrebidImpressionTracker(
-        isInterstitial: adUnitConfig.adConfiguration.isInterstitialAd
-    )
+    let impressionTracker = PrebidImpressionTracker()
     
-    private(set) lazy var skadnStoreKitAdsHelper = PrebidStoreKitAdsHelper(
-        isInterstitial: adUnitConfig.adConfiguration.isInterstitialAd
-    )
+    let skadnStoreKitAdsHelper = PrebidStoreKitAdsHelper()
     
     private let eventManager = EventManager()
     
