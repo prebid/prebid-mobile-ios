@@ -135,7 +135,7 @@ public class Bid: NSObject {
 
     init(bid: ORTBBid<ORTBBidExt>) {
         self.bid = bid
-        let macrosHelper = ORTBMacrosHelper(bidPrice: bid.price ?? 0.0)
+        let macrosHelper = ORTBMacrosHelper(bid: bid)
         burl = macrosHelper.replaceMacros(in: bid.burl)
         adm = macrosHelper.replaceMacros(in: bid.adm)
         nurl = macrosHelper.replaceMacros(in: bid.nurl)

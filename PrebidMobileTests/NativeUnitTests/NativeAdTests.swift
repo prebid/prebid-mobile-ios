@@ -39,6 +39,20 @@ class NativeAdTests: XCTestCase {
         XCTAssertEqual(nativeAd!.bid?.price, 0.1)
     }
     
+    func testNativeAdLinkUsesTheOriginalBidWhenPrebidServerAdjustedThePrice() throws {
+        var bid = try XCTUnwrap(Utils.shared.getDictionaryFromString(nativeAdString))
+        var ext = bid["ext"] as? [String : Any] ?? [:]
+        ext["origbidcpm"] = 0.2
+        bid["ext"] = ext
+        let content = try XCTUnwrap(String(data: JSONSerialization.data(withJSONObject: bid), encoding: .utf8))
+        
+        let cacheId = try XCTUnwrap(CacheManager.shared.save(content: content))
+        let nativeAd = try XCTUnwrap(NativeAd.create(cacheId: cacheId))
+        
+        XCTAssertEqual(nativeAd.clickURL, "https://www.testUrl.com/click?pp=0.2")
+        XCTAssertEqual(nativeAd.bid?.price, 0.1)
+    }
+    
     func testNativeAdNotifiesDelegateWhenCacheExpires() {
         let cacheId = CacheManager.shared.save(content: nativeAdString, expireInterval: 0.1)!
         let nativeAd = NativeAd.create(cacheId: cacheId)!
