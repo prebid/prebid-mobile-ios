@@ -37,7 +37,7 @@ protocol PBMUIApplicationProtocol: NSObjectProtocol {
 
     func open(_ url: URL,
               options: [UIApplication.OpenExternalURLOptionsKey: Any],
-              completionHandler: ((Bool) -> Void)?)
+              completionHandler: (@MainActor @Sendable (Bool) -> Void)?)
 }
 
 extension UIApplication: PBMUIApplicationProtocol {
