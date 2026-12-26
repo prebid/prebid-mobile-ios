@@ -148,7 +148,7 @@ class ViewExposureChecker: NSObject {
 
     private func removeRect(_ rect: CGRect, from src: [NSValue], into dst: inout [NSValue], startingAt first: Int) {
         for i in first..<src.count {
-            fragmentize(src[i].cgRectValue, around: rect, into: &dst)
+            Self.fragmentize(src[i].cgRectValue, around: rect, into: &dst)
         }
     }
 
@@ -174,7 +174,7 @@ class ViewExposureChecker: NSObject {
         return picked.isEmpty ? nil : picked
     }
 
-    private func fragmentize(_ val: CGRect, around rect: CGRect, into array: inout [NSValue]) {
+    static func fragmentize(_ val: CGRect, around rect: CGRect, into array: inout [NSValue]) {
         if !val.intersects(rect) { array.append(NSValue(cgRect: val)); return }
         if rect.contains(val)    { return }
 
