@@ -153,6 +153,7 @@ class BidRequesterImpl: NSObject, BidRequester {
                     }
                 }
 
+                self.setMissingBannerSizes(in: bidResponse)
                 self.updateTimeouts(from: bidResponse, requestDate: requestDate, requestServerURL: requestServerURL)
                 self.applyPassthroughSDKConfiguration(from: bidResponse)
             }
@@ -162,6 +163,22 @@ class BidRequesterImpl: NSObject, BidRequester {
                 requestData: rtbRequestData,
                 responseData: serverResponse.rawData
             )
+        }
+    }
+
+    /// Some bidders leave out `w` and `h`. A rendered banner takes its frame from the bid, so without
+    /// a size the creative would load, and count an impression, in a view that nobody can see.
+    private func setMissingBannerSizes(in bidResponse: BidResponse) {
+        let adConfiguration = adUnitConfiguration.adConfiguration
+        let adSize = adUnitConfiguration.adSize
+        guard !adConfiguration.isOriginalAPI, !adConfiguration.presentAsInterstitial, adSize != .zero else {
+            return
+        }
+
+        for bid in bidResponse.allBids ?? [] where bid.adFormat == .banner && (bid.size.width <= 0 || bid.size.height <= 0) {
+            Log.warn("The bid has no size. Using the ad unit size \(adSize).")
+            bid.bid.w = NSNumber(value: Double(adSize.width))
+            bid.bid.h = NSNumber(value: Double(adSize.height))
         }
     }
 
