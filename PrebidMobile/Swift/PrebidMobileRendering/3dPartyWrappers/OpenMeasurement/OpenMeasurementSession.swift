@@ -125,5 +125,11 @@ class OpenMeasurementSession: NSObject, OMSession {
 
         session.finish()
         self.session = nil
+
+        // `finish()` cancels the session's JS timers in a block on OM SDK's own queue. OM SDK 1.6.14 crashes in that
+        // block when the session, and with it the timer, is already gone, so keep the session as long as the ad view.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            withExtendedLifetime(session) {}
+        }
     }
 }
