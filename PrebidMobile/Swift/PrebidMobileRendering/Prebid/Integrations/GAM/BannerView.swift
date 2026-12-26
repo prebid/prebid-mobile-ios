@@ -274,7 +274,24 @@ public class BannerView:
     
     /// Loads the ad for the banner view.
     public func loadAd() {
-        adLoadFlowController?.refresh()
+        guard let controller = adLoadFlowController else { return }
+
+        // `loadAd()` turns auto-refresh back on after `stopRefresh()`. A load still under way
+        // doesn't start another one, so the flag would otherwise stay set until the next bid
+        // request. Clear it on the ad load flow queue, ahead of the refresh below.
+        controller.enqueueGatedBlock { [weak self, weak controller] in
+            guard let self, let controller, self.isRefreshStopped else { return }
+            self.isRefreshStopped = false
+
+            // Past `adLoadFlowControllerWillRequestPrimaryAd`, this load won't arm the timer.
+            switch controller.flowState {
+            case .primaryAdRequest, .loadingDisplayView, .readyToDeploy:
+                self.autoRefreshManager?.setupRefreshTimer()
+            case .idle, .bidRequest, .demandReceived, .loadingFailed:
+                break
+            }
+        }
+        controller.refresh()
     }
     
     /// Sets the stored auction response.
