@@ -180,6 +180,8 @@ class PrebidParameterBuilder: NSObject, ParameterBuilder {
                     let uniqueFormats = NSSet(array: mergedFormats).allObjects.compactMap { $0 as? ORTBFormat }
                     if !uniqueFormats.isEmpty {
                         nextBanner.format = uniqueFormats
+                    } else if !isInterstitial {
+                        warnAboutMissingBannerSizes()
                     }
 
                     if bannerParameters.api?.isEmpty == false {
@@ -293,6 +295,19 @@ class PrebidParameterBuilder: NSObject, ParameterBuilder {
     }
 
     // MARK: - Private
+
+    // Prebid Server doesn't require sizes for an instl=1 banner. Any other banner needs them: without sizes Prebid
+    // Server rejects the whole request ("banner has no sizes"), the other formats included, unless the stored imp
+    // has them.
+    private func warnAboutMissingBannerSizes() {
+        guard !adConfiguration.isMissingBannerSizesLogged else {
+            return
+        }
+
+        adConfiguration.isMissingBannerSizesLogged = true
+        Log.warn("The banner has no sizes. Set them with BannerParameters.adSizes or on the ad unit, "
+                 + "or Prebid Server rejects the request unless its stored imp has them.")
+    }
 
     private static func ortbFormat(withSize size: CGSize) -> ORTBFormat {
         let format = ORTBFormat()

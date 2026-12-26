@@ -1139,7 +1139,74 @@ class PrebidParameterBuilderTest: XCTestCase {
         XCTAssertTrue(banner.format.contains { $0.w == 320 && $0.h == 460 })
     }
 
+    func testRewardedPrebidRequest_RequestsAnInterstitial() throws {
+        let adUnit = PrebidAdUnit(configId: "test")
+        let request = PrebidRequest(videoParameters: VideoParameters(mimes: ["video/mp4"]), isRewarded: true)
+
+        let configured = expectation(description: "The request was applied to the ad unit")
+        adUnit.fetchDemand(request: request) { _ in
+            configured.fulfill()
+        }
+        wait(for: [configured], timeout: 5)
+
+        let bidRequest = buildBidRequest(with: adUnit.getConfiguration())
+
+        let imp = try XCTUnwrap(bidRequest.imp.first)
+        XCTAssertEqual(imp.instl, 1)
+        XCTAssertEqual(imp.rewarded, 1)
+    }
+
+    func testRewardedVideoAdUnit_OriginalAPI_RequestsRewardedInventory() throws {
+        let rewardedImp = try XCTUnwrap(buildBidRequest(with: RewardedVideoAdUnit(configId: "test").adUnitConfig).imp.first)
+        XCTAssertEqual(rewardedImp.instl, 1)
+        XCTAssertEqual(rewardedImp.rewarded, 1)
+        XCTAssertTrue(rewardedImp.extPrebid.isRewardedInventory)
+
+        let interstitialAdUnit = InterstitialAdUnit(configId: "test")
+        interstitialAdUnit.adFormats = [.video]
+        let interstitialImp = try XCTUnwrap(buildBidRequest(with: interstitialAdUnit.adUnitConfig).imp.first)
+        XCTAssertNil(interstitialImp.rewarded)
+        XCTAssertFalse(interstitialImp.extPrebid.isRewardedInventory)
+    }
+
+    func testBannerWithoutSizes_WarnsUnlessFullScreen() throws {
+        let logToFile = LogToFileLock()
+
+        let withoutSizes = AdUnitConfig(configId: "test")
+        withoutSizes.adFormats = [.banner, .video]
+
+        let withAdUnitSize = AdUnitConfig(configId: "test", size: CGSize(width: 320, height: 50))
+
+        let withParameterSizes = AdUnitConfig(configId: "test")
+        let bannerParameters = BannerParameters()
+        bannerParameters.adSizes = [CGSize(width: 300, height: 250)]
+        withParameterSizes.adConfiguration.bannerParameters = bannerParameters
+
+        let videoOnly = AdUnitConfig(configId: "test")
+        videoOnly.adFormats = [.video]
+
+        for config in [withAdUnitSize, withParameterSizes, videoOnly, InterstitialAdUnit(configId: "test").adUnitConfig] {
+            _ = buildBidRequest(with: config)
+        }
+        XCTAssertEqual(missingBannerSizesWarningsCount(), 0)
+
+        let bidRequest = buildBidRequest(with: withoutSizes)
+        XCTAssertEqual(missingBannerSizesWarningsCount(), 1)
+        XCTAssertNotNil(bidRequest.imp.first?.banner, "Only a warning: the banner is still sent")
+
+        // Once per configuration, not on every request.
+        _ = buildBidRequest(with: withoutSizes)
+        _ = buildBidRequest(with: try XCTUnwrap(withoutSizes.copy() as? AdUnitConfig))
+        XCTAssertEqual(missingBannerSizesWarningsCount(), 1)
+
+        withExtendedLifetime(logToFile) {}
+    }
+
     // MARK: - Helpers
+
+    private func missingBannerSizesWarningsCount() -> Int {
+        (Log.getLogFileAsString() ?? "").components(separatedBy: "The banner has no sizes").count - 1
+    }
     
     func buildBidRequest(with adUnitConfig: AdUnitConfig) -> ORTBBidRequest {
         let bidRequest = ORTBBidRequest()
