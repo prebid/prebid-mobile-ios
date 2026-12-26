@@ -267,6 +267,56 @@ class PrebidAdUnitTests: XCTestCase {
         waitForExpectations(timeout: 5, handler: nil)
     }
     
+    // The ad unit keeps one configuration for all its requests, so nothing of an earlier request may stay in it.
+    func testAdUnitConfiguration_nextRequestReplacesThePreviousOne() {
+        let bannerParameters = BannerParameters()
+        bannerParameters.api = [.MRAID_3]
+        bannerParameters.adSizes = [CGSize(width: 300, height: 250), CGSize(width: 320, height: 50)]
+        bannerParameters.interstitialMinWidthPerc = 50
+        bannerParameters.interstitialMinHeightPerc = 70
+
+        let videoParameters = VideoParameters(mimes: ["video/mp4"])
+        videoParameters.maxDuration = 30
+
+        let nativeParameters = NativeParameters()
+        nativeParameters.assets = [NativeAssetTitle(length: 90, required: true)]
+
+        let adUnit = PrebidAdUnit(configId: "test-config-id")
+        let config = adUnit.getConfiguration()
+
+        adUnit.fetchDemand(request: PrebidRequest(bannerParameters: bannerParameters,
+                                                  videoParameters: videoParameters,
+                                                  nativeParameters: nativeParameters,
+                                                  isInterstitial: true)) { _ in }
+
+        XCTAssertEqual(config.adFormats, [.banner, .video, .native])
+        XCTAssertEqual(config.minSizePerc, NSValue(cgSize: CGSize(width: 50, height: 70)))
+
+        // Banner, video and native -> video only.
+        let nextVideoParameters = VideoParameters(mimes: ["video/webm"])
+        adUnit.fetchDemand(request: PrebidRequest(videoParameters: nextVideoParameters)) { _ in }
+
+        XCTAssertEqual(config.adFormats, [.video])
+        XCTAssertEqual(config.adConfiguration.adFormats, [.video])
+        XCTAssertTrue(config.adConfiguration.videoParameters === nextVideoParameters)
+        XCTAssertNil(config.adConfiguration.bannerParameters.api)
+        XCTAssertNil(config.adConfiguration.bannerParameters.adSizes)
+        XCTAssertNil(config.nativeAdConfiguration)
+        XCTAssertEqual(config.adSize, .zero)
+        XCTAssertNil(config.additionalSizes)
+        XCTAssertNil(config.minSizePerc)
+
+        // Video only -> banner only.
+        adUnit.fetchDemand(request: PrebidRequest(bannerParameters: bannerParameters)) { _ in }
+
+        XCTAssertEqual(config.adFormats, [.banner])
+        XCTAssertTrue(config.adConfiguration.bannerParameters === bannerParameters)
+        XCTAssertEqual(config.adConfiguration.videoParameters.mimes, [])
+        XCTAssertNil(config.adConfiguration.videoParameters.maxDuration)
+        XCTAssertEqual(config.adSize, CGSize(width: 300, height: 250))
+        XCTAssertEqual(config.additionalSizes, [CGSize(width: 320, height: 50)])
+    }
+
     func testSetAdPosition() {
         let request = PrebidRequest(bannerParameters: BannerParameters())
         request.adPosition = .header
