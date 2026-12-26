@@ -69,6 +69,14 @@ class AbstractCreativeImpl: NSObject, AbstractCreative, SKStoreProductViewContro
             Log.error("Creative model must be provided with event tracker")
         }
 
+        // The end card of a video belongs to the same bid as the video. The video's creative reports the bid's win,
+        // impression, billing and SKAdNetwork impression; the end card would report them a second time.
+        if !creativeModel.isCompanionAd {
+            registerBidEventTrackers(for: transaction)
+        }
+    }
+
+    private func registerBidEventTrackers(for transaction: Transaction) {
         // The deployment target is iOS 15, so the `#available(iOS 14.5, *)` check of the ObjC original always passed.
         if let skadn = transaction.bid?.skadn {
             if let impression = SkadnParametersManager.getSkadnImpression(for: skadn) {
@@ -508,11 +516,20 @@ class AbstractCreativeImpl: NSObject, AbstractCreative, SKStoreProductViewContro
 
     func onAdDisplayed() {
         // Non-nil gate, as in HTMLCreative/VideoCreative: the ObjC `isKindOfClass:` check would exclude the test mocks.
-        if let measurementSession = transaction?.measurementSession {
-            eventManager.registerTracker(measurementSession.eventTracker)
+        let measurementTracker = transaction?.measurementSession?.eventTracker
+
+        // The end card of a video shares the video's measurement session, which has already reported loaded and
+        // impression. OM accepts each of them once per session, so the end card joins the session only after it has
+        // tracked its own: its clicks are still reported there.
+        if !creativeModel.isCompanionAd, let measurementTracker {
+            eventManager.registerTracker(measurementTracker)
         }
         creativeViewDelegate?.creativeDidDisplay(self)
         onWillTrackImpression()
         eventManager.trackEvent(.impression)
+
+        if creativeModel.isCompanionAd, let measurementTracker {
+            eventManager.registerTracker(measurementTracker)
+        }
     }
 }
