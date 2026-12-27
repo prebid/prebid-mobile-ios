@@ -56,8 +56,11 @@ final class OMCommandRecorder {
         }
     }
 
-    deinit {
+    /// Call it when the test ends. `deinit` is too late: a request that is being recorded on another thread keeps the
+    /// recorder for longer, and restoring the setting then would stop the recorder of the next test.
+    func stop() {
         observer.map(NotificationCenter.default.removeObserver)
+        observer = nil
         PBHTTPStubbingManager.shared().broadcastRequests = broadcastedRequests
     }
 

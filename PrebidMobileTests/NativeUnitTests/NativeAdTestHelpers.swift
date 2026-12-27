@@ -38,7 +38,8 @@ extension NativeAd {
     /// Creates the ad from a cached bid of 1.25, as the SDK does.
     static func makeForTesting(
         eventTrackers: [[String : Any]]? = nil,
-        impTrackers: [String]? = nil
+        impTrackers: [String]? = nil,
+        expireInterval: TimeInterval = CacheManager.cacheManagerExpireInterval
     ) throws -> NativeAd {
         var markup: [String : Any] = [
             "assets": [["title": ["text": "title"]]],
@@ -54,7 +55,7 @@ extension NativeAd {
             "adm": try jsonString(markup)
         ]
 
-        let cacheId = try XCTUnwrap(CacheManager.shared.save(content: jsonString(bid)))
+        let cacheId = try XCTUnwrap(CacheManager.shared.save(content: jsonString(bid), expireInterval: expireInterval))
         return try XCTUnwrap(NativeAd.create(cacheId: cacheId))
     }
 

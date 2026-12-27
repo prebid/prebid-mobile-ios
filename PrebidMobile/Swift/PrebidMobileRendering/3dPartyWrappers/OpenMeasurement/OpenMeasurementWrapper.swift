@@ -38,6 +38,9 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
     var jsLibURL: String { Self.jsLibURLValue }
     var customRefId: String { Self.customRefIdValue }
 
+    /// Injectable so tests can make the activation fail.
+    private let sdk: OMIDPrebidorgSDK
+
     var partner: OMIDPrebidorgPartner?
 
     var libraryManager: PrebidJSLibraryManager?
@@ -48,8 +51,9 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
         self.init(partnerName: Self.partnerNameValue)
     }
 
-    init(partnerName: String) {
+    init(partnerName: String = OpenMeasurementWrapper.partnerNameValue, sdk: OMIDPrebidorgSDK = .shared) {
         self.partnerName = partnerName
+        self.sdk = sdk
         libraryManager = PrebidJSLibraryManager.shared
         super.init()
         initializeOMSDK()
@@ -120,7 +124,9 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
     ) -> OMSession? {
         // An ad without verification scripts is not measured: this is not an error.
         // An ad whose scripts were all rejected is not measured either, but its tag is broken.
-        let resources = scriptResources(from: verificationParameters)
+        //
+        // `NSURL(string:)` as in the ObjC original: it accepts strings `URL(string:)` rejects (S7.3-D).
+        let resources = scriptResources(from: verificationParameters) { NSURL(string: $0) as URL? }
         
         if resources.isEmpty {
             if verificationParameters?.verificationResources.isEmpty ?? true {
@@ -199,7 +205,12 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
         _ view: UIView,
         verificationParameters: VideoVerificationParameters
     ) -> OMSession? {
-        let resources = scriptResources(from: verificationParameters)
+        guard sdk.isActive else {
+            Log.error("Open Measurement SDK is not active, so no Open Measurement session is created.")
+            return nil
+        }
+
+        let resources = scriptResources(from: verificationParameters, parseURL: Self.absoluteWebURL)
 
         guard !resources.isEmpty else {
             Log.warn("None of the native ad's verification scripts can be loaded, so no Open Measurement session is created.")
@@ -252,7 +263,7 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
 
     private func initializeOMSDK() {
         // The ObjC original logged an `NSError` that was never assigned; `activate()` reports nothing else.
-        if !OMIDPrebidorgSDK.shared.activate() {
+        if !sdk.activate() {
             Log.error("Prebid SDK can't initialize Open Measurement SDK")
         }
 
@@ -263,18 +274,26 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
         libraryManager?.getOMSDKLibrary()
     }
 
-    private func scriptResources(from verificationParameters: VideoVerificationParameters?) -> [OMIDPrebidorgVerificationScriptResource] {
+    /// The verification scripts that OM SDK can run. A script that is rejected doesn't affect the others.
+    private func scriptResources(
+        from verificationParameters: VideoVerificationParameters?,
+        parseURL: (String) -> URL?
+    ) -> [OMIDPrebidorgVerificationScriptResource] {
         var scripts = [OMIDPrebidorgVerificationScriptResource]()
 
+        // The messages leave the verification parameters out: they may hold tokens of the bid.
         for vastResource in verificationParameters?.verificationResources ?? [] {
+            let vendor = vastResource.vendorKey ?? "(null)"
+
             guard let urlString = vastResource.url else {
-                Log.error("Invalid Verification Resource. The url should be provided. vendorKey: \(vastResource.vendorKey ?? "(null)"), params: \(vastResource.params ?? "(null)")")
+                Log.error("Invalid Verification Resource. The url should be provided. vendorKey: \(vendor)")
                 continue
             }
 
-            // `NSURL(string:)` as in the ObjC original: it accepts strings `URL(string:)` rejects (S7.3-D).
-            guard let url = NSURL(string: urlString) as URL? else {
-                Log.error("The URL for OM Verification Resource is invalid. Url: \(urlString)")
+            let loggedURL = Self.urlWithoutTokens(urlString)
+
+            guard let url = parseURL(urlString) else {
+                Log.error("The URL for OM Verification Resource is invalid. Url: \(loggedURL), vendorKey: \(vendor)")
                 continue
             }
 
@@ -284,14 +303,14 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
                 resource = OMIDPrebidorgVerificationScriptResource(url: url, vendorKey: vendorKey, parameters: params)
             } else {
                 if let params = vastResource.params, !params.isEmpty {
-                    Log.warn("OM verification parameters are not passed because the Verification has no vendor. Url: \(urlString)")
+                    Log.warn("OM verification parameters are not passed because the Verification has no vendor. Url: \(loggedURL)")
                 }
 
                 resource = OMIDPrebidorgVerificationScriptResource(url: url)
             }
 
             guard let resource else {
-                Log.error("Can't create OM Verification Resource. Url: \(urlString), vendorKey: \(vastResource.vendorKey ?? "(null)"), params: \(vastResource.params ?? "(null)")")
+                Log.error("Can't create OM Verification Resource. Url: \(loggedURL), vendorKey: \(vendor)")
                 continue
             }
 
@@ -299,5 +318,24 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
         }
 
         return scripts
+    }
+
+    /// The URL of a native ad's script, which has to be an http(s) one with a host and valid as it was sent.
+    /// `NSURL(string:)` accepts more: relative paths, other schemes, and from iOS 17 on also characters that it escapes.
+    private static func absoluteWebURL(_ string: String) -> URL? {
+        guard let url = URL.urlWithoutEncoding(from: string),
+              let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              let host = url.host, !host.isEmpty else {
+            return nil
+        }
+
+        return url
+    }
+
+    /// The URL for a log message, without the user info, the query and the fragment.
+    private static func urlWithoutTokens(_ string: String) -> String {
+        string
+            .prefix { $0 != "?" && $0 != "#" }
+            .replacingOccurrences(of: "//[^/]*@", with: "//", options: .regularExpression)
     }
 }

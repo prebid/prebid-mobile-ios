@@ -44,7 +44,7 @@ class AdMobNativeViewController: NativeBaseViewController, NativeAdLoaderDelegat
     }
     
     private var eventTrackers: [NativeEventTracker] {
-        // Image pixels only: in-app native ads (NativeAd) don't run JavaScript trackers.
+        // The impression needs an image tracker: NativeAd runs JavaScript trackers only for event 555, Open Measurement.
         [NativeEventTracker(event: EventType.Impression, methods: [EventTracking.Image])]
     }
     

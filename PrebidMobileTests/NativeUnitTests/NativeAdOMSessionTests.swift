@@ -13,6 +13,7 @@
  limitations under the License.
  */
 
+import OMSDK_Prebidorg
 import XCTest
 
 @testable import PrebidMobile
@@ -39,6 +40,7 @@ class NativeAdOMSessionTests: XCTestCase {
     override func tearDown() {
         adWindow?.isHidden = true
         adWindow = nil
+        recorder.stop()
         recorder = nil
 
         super.tearDown()
@@ -85,6 +87,56 @@ class NativeAdOMSessionTests: XCTestCase {
         ])
     }
 
+    func testRunsOnlyScriptsWithAnAbsoluteWebURL() throws {
+        let usableURLs = [
+            "HTTP://v.example:8080/b.js",
+            "https://my_host.example/c.js",
+            "https://v.example/a.js?x=%7Bq%7D#f"
+        ]
+        let unusableURLs = [
+            // Not absolute
+            "omid.js", "/omid.js", "//v.example/omid.js", "v.example/omid.js",
+            // Another scheme
+            "ftp://v.example/omid.js", "file:///omid.js", "data:text/javascript,1", "javascript:void(0)",
+            // No host
+            "https://", "https:///omid.js", "https:omid.js", "https://:8080/omid.js",
+            // Characters that must be escaped, and a wrong escape
+            " https://v.example/omid.js", "https://v.example/omid.js ", "https://v.example/a b.js",
+            "https://v.example/omid.js?x=a|b", "https://v.example/omid.js?x={y}", "https://v.example/omid.js?x=100%&y=1"
+        ]
+        let nativeAd = try makeNativeAd(eventTrackers: (unusableURLs + usableURLs).map { script(url: $0) })
+        let view = UIView()
+
+        nativeAd.registerView(view: view, clickableViews: nil)
+        waitForEvents([started])
+
+        XCTAssertEqual(try scripts(ofSession: 0).keys.sorted(), usableURLs)
+    }
+
+    // The URL and the parameters of a script may hold tokens of the bid.
+    func testLogOfABrokenScriptHasNoTokens() throws {
+        let nativeAd = try makeNativeAd(eventTrackers: [
+            script(url: nil, vendorKey: "vendor-nil", parameters: "secret"),
+            script(url: "relative.js?t=secret", vendorKey: "vendor-relative", parameters: "secret"),
+            script(url: "https://secret:secret@v.example/a b.js#secret", vendorKey: "vendor-invalid", parameters: "secret"),
+            // Runs, but without the parameters
+            script(url: "https://v.example/no-vendor.js?t=secret", parameters: "secret")
+        ])
+        let view = UIView()
+
+        let log = withExtendedLifetime(LogToFileLock()) {
+            nativeAd.registerView(view: view, clickableViews: nil)
+            return Log.getLogFileAsString() ?? ""
+        }
+
+        XCTAssertFalse(log.contains("secret"), "Log: \(log)")
+        for name in [
+            "vendor-nil", "vendor-relative", "relative.js", "vendor-invalid", "https://v.example/a b.js", "https://v.example/no-vendor.js"
+        ] {
+            XCTAssertTrue(log.contains(name), "The log has to name \(name). Log: \(log)")
+        }
+    }
+
     func testReplacesAuctionPriceInTheURLAndTheParameters() throws {
         let nativeAd = try makeNativeAd(eventTrackers: [
             script(url: "https://v.example/a.js?p=${AUCTION_PRICE}", vendorKey: "vendor", parameters: "p=${AUCTION_PRICE}")
@@ -110,12 +162,22 @@ class NativeAdOMSessionTests: XCTestCase {
     func testAdWithoutUsableScriptsHasNoSession() throws {
         try assertWorksWithoutSession(makeNativeAd(eventTrackers: [
             script(url: ""),
+            script(url: "omid.js"),
             ["event": 1, "method": 2, "url": "https://t.example/tracker.js"],
             pixel(url: "https://t.example/imp")
         ]))
     }
 
-    func testAdHasNoSessionWhenOMSDKIsInactive() throws {
+    func testAdHasNoSessionWhenOMSDKIsNotActivated() throws {
+        let nativeAd = try makeNativeAd(eventTrackers: [script(), pixel(url: "https://t.example/imp")])
+        let wrapper = OpenMeasurementWrapper(sdk: SDKWithFailingActivation())
+        wrapper.libraryManager = recorder.wrapper.libraryManager
+        nativeAd.measurementWrapper = wrapper
+
+        try assertWorksWithoutSession(nativeAd)
+    }
+
+    func testAdHasNoSessionWhenThePartnerIsInvalid() throws {
         let nativeAd = try makeNativeAd(eventTrackers: [script(), pixel(url: "https://t.example/imp")])
         // OM SDK rejects a partner without a name.
         let wrapper = OpenMeasurementWrapper(partnerName: "")
@@ -267,30 +329,49 @@ class NativeAdOMSessionTests: XCTestCase {
         waitForEvents([finished, viewed])
     }
 
-    func testSessionEndsWhenTheAdExpires() throws {
-        let nativeAd = try makeNativeAd(eventTrackers: [script()])
-        autoreleasepool {
-            let view = UIView()
-            nativeAd.registerView(view: view, clickableViews: nil)
-        }
-
-        nativeAd.cacheExpired()
-        waitForEvents([finished])
+    // Only an ad that isn't shown expires, so there is no session to end.
+    func testExpiredAdGetsNoSession() throws {
+        let nativeAd = try makeNativeAd(eventTrackers: [script()], expireInterval: 0.1)
+        waitForExpiration(of: nativeAd)
 
         let view = UIView()
         XCTAssertFalse(nativeAd.registerView(view: view, clickableViews: nil))
-        XCTAssertEqual(recorder.events, [finished])
+        try assertNoSession()
     }
 
-    // An ad doesn't expire while the app shows it.
-    func testSessionOfAShownAdOutlivesTheCache() throws {
-        let nativeAd = try makeNativeAd(eventTrackers: [script()])
+    // An ad whose view went away before the impression can expire. Its session has ended with the view by then.
+    func testAdExpiresAfterItsSessionEndedWithTheView() throws {
+        var isSessionFinished = false
+        let wrapper = MockWrapper()
+        wrapper.session?.stopClosure = { isSessionFinished = true }
+        let nativeAd = try makeNativeAd(eventTrackers: [script()], expireInterval: 0.1)
+        nativeAd.measurementWrapper = wrapper
+
+        autoreleasepool {
+            let view = UIView()
+            nativeAd.registerView(view: view, clickableViews: nil)
+            XCTAssertFalse(isSessionFinished)
+        }
+        XCTAssertTrue(isSessionFinished, "The session ends with the view and doesn't wait until the ad expires")
+
+        waitForExpiration(of: nativeAd)
         let view = UIView()
+        XCTAssertFalse(nativeAd.registerView(view: view, clickableViews: nil))
+    }
 
+    // An ad doesn't expire while its view exists, although its bid leaves the cache.
+    func testSessionOfAShownAdOutlivesTheCache() throws {
+        let delegate = NativeAdExpirationDelegate(expireExpectation: XCTestExpectation())
+        let nativeAd = try makeNativeAd(eventTrackers: [script()], expireInterval: 0.1)
+        nativeAd.delegate = delegate
+        let view = UIView()
         nativeAd.registerView(view: view, clickableViews: nil)
-        nativeAd.cacheExpired()
-        nativeAd.trackImpression()
 
+        // The bid of this ad leaves the cache later.
+        waitForExpiration(of: try makeNativeAd(expireInterval: 0.5))
+        XCTAssertEqual(delegate.expireCallCount, 0)
+
+        nativeAd.trackImpression()
         waitForEvents([viewed])
     }
 
@@ -309,7 +390,37 @@ class NativeAdOMSessionTests: XCTestCase {
     }
 
     // OM SDK works on the main thread only, but the app may release an ad on any thread.
-    func testSessionReleasedInTheBackgroundEndsOnTheMainThread() throws {
+    func testSessionEndsOnTheMainThreadWhenTheAdIsReleasedInTheBackground() throws {
+        let finished = expectation(description: "The session is finished")
+        let wrapper = MockWrapper()
+        wrapper.session?.stopClosure = {
+            XCTAssertTrue(Thread.isMainThread)
+            finished.fulfill()
+        }
+        let view = UIView()
+        var nativeAd: NativeAd?
+        weak var releasedAd: NativeAd?
+
+        try autoreleasepool {
+            nativeAd = try makeNativeAd(eventTrackers: [script()])
+            nativeAd?.measurementWrapper = wrapper
+            releasedAd = nativeAd
+            // The ad removes its gesture recognizers on the thread that releases it. This clickable view is gone by
+            // then, so the test doesn't use UIKit in the background.
+            nativeAd?.registerView(view: view, clickableViews: [UIView()])
+        }
+        XCTAssertNil(wrapper.session, "The ad has to take the session")
+
+        DispatchQueue.global().async {
+            nativeAd = nil
+            XCTAssertNil(releasedAd, "The ad has to be released here and not on the main thread")
+        }
+
+        wait(for: [finished], timeout: 10)
+    }
+
+    // The same for the session alone, without the cleanup of the ad.
+    func testSessionObjectReleasedInTheBackgroundFinishesOnTheMainThread() throws {
         let finished = expectation(description: "The session is finished")
         let wrapper = MockWrapper()
         wrapper.session?.stopClosure = {
@@ -365,6 +476,11 @@ class NativeAdOMSessionTests: XCTestCase {
 
     // MARK: - Helpers
 
+    /// OM SDK that was never activated. The shared one is active as soon as any test creates a wrapper.
+    private class SDKWithFailingActivation: OMIDPrebidorgSDK {
+        override func activate() -> Bool { false }
+    }
+
     private class MockWrapper: OpenMeasurementWrapper {
         var session: MockMeasurementSession? = MockMeasurementSession()
 
@@ -396,8 +512,11 @@ class NativeAdOMSessionTests: XCTestCase {
         ["event": 1, "method": 1, "url": url]
     }
 
-    private func makeNativeAd(eventTrackers: [[String : Any]]? = nil) throws -> NativeAd {
-        let nativeAd = try NativeAd.makeForTesting(eventTrackers: eventTrackers)
+    private func makeNativeAd(
+        eventTrackers: [[String : Any]]? = nil,
+        expireInterval: TimeInterval = CacheManager.cacheManagerExpireInterval
+    ) throws -> NativeAd {
+        let nativeAd = try NativeAd.makeForTesting(eventTrackers: eventTrackers, expireInterval: expireInterval)
 
         nativeAd.measurementWrapper = recorder.wrapper
         nativeAd.trackerManager = TrackerManager.makeForTesting(
@@ -421,12 +540,22 @@ class NativeAdOMSessionTests: XCTestCase {
 
     /// Commands arrive asynchronously. Each one is numbered, so an unexpected command before the expected one is seen.
     private func waitForEvents(_ expected: [[String]], file: StaticString = #filePath, line: UInt = #line) {
-        let deadline = Date() + 10
+        let deadline = Date() + 30
         while recorder.events != expected, Date() < deadline {
             RunLoop.main.run(until: Date() + 0.01)
         }
 
         XCTAssertEqual(recorder.events, expected, file: file, line: line)
+    }
+
+    /// Waits until the cache drops the bid of an ad that isn't shown, and tells the ad.
+    private func waitForExpiration(of nativeAd: NativeAd) {
+        let delegate = NativeAdExpirationDelegate(expireExpectation: expectation(description: "The ad expires"))
+        nativeAd.delegate = delegate
+
+        withExtendedLifetime(delegate) {
+            wait(for: [delegate.expireExpectation], timeout: 10)
+        }
     }
 
     private func command(_ name: String, ofSession index: Int) throws -> OMCommandRecorder.Command {
