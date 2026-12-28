@@ -34,6 +34,9 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
     
     var bid: Bid?
     
+    /// Requests the impression and click pixels.
+    var trackerManager = TrackerManager.shared
+    
     private static let nativeAdIABShouldBeViewableForTrackingDuration = 1.0
     private static let nativeAdCheckViewabilityForTrackingFrequency = 0.25
     
@@ -70,6 +73,8 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
     }
     
     /// Returns an array of event trackers from the native ad markup.
+    ///
+    /// The array holds every tracker of the response, including those the SDK doesn't fire. See `NativeEventTracker`.
     @objc public var eventTrackers: [NativeEventTrackerResponse]? {
         return nativeAdMarkup?.eventtrackers
     }
@@ -280,29 +285,45 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
         }
     }
     
-    private func trackImpression() {
+    func trackImpression() {
         if !impressionHasBeenTracked {
-            Log.debug("Firing impression trackers")
-            fireEventTrackers()
-            viewabilityTimer?.invalidate()
-            eventManager.trackEvent(.impression)
             impressionHasBeenTracked = true
+            viewabilityTimer?.invalidate()
+            Log.debug("Firing impression trackers")
+            trackerManager.fireTrackerURLArray(arrayWithURLs: impressionTrackerURLs(), completion: nil)
+            eventManager.trackEvent(.impression)
+            // The impression is the view being visible for long enough. It doesn't depend on the ad's trackers:
+            // an ad may have none that the SDK can fire, and a pixel request may fail or wait for the network.
+            delegate?.adDidLogImpression?(ad: self)
         }
     }
     
-    private func fireEventTrackers() {
-        if let eventTrackers = eventTrackers, eventTrackers.count > 0 {
-            let eventTrackersUrls = eventTrackers.compactMap { $0.url }
-            TrackerManager.shared.fireTrackerURLArray(arrayWithURLs: eventTrackersUrls) { [weak self] isTrackerFired in
-                guard let strongSelf = self else {
-                    Log.debug("FAILED TO ACQUIRE strongSelf for fireEventTrackers")
-                    return
-                }
-                if isTrackerFired {
-                    strongSelf.delegate?.adDidLogImpression?(ad: strongSelf)
-                }
+    /// The URLs to request as image pixels when the impression is tracked, without duplicates.
+    ///
+    /// These are the image trackers for the events that `checkViewability()` measures, an impression and a 50%
+    /// viewable impression, and the `imptrackers` of Native 1.1. A tracker with no event or method counts as an
+    /// impression pixel. Buyers may send the same URL in both fields while they migrate to Native 1.2.
+    ///
+    /// The other trackers are skipped. A script has no page to run in, so requesting its URL would only download it,
+    /// and firing a pixel for an event the SDK doesn't measure would report that event as met.
+    func impressionTrackerURLs() -> [String] {
+        let measuredEvents = [EventType.Impression.value, EventType.ViewableImpression50.value]
+        
+        let eventTrackerURLs = (eventTrackers ?? []).compactMap { tracker -> String? in
+            let event = tracker.event ?? EventType.Impression.value
+            let method = tracker.method ?? EventTracking.Image.value
+            
+            guard method == EventTracking.Image.value, measuredEvents.contains(event) else {
+                Log.debug("Skipping native event tracker (event \(event), method \(method), host \(URL.hostForLog(tracker.url)))")
+                return nil
             }
+            
+            return tracker.url
         }
+        
+        var uniqueURLs = Set<String>()
+        return (eventTrackerURLs + (nativeAdMarkup?.imptrackers ?? []))
+            .filter { !$0.isEmpty && uniqueURLs.insert($0).inserted }
     }
     
     //MARK: Click handling
@@ -385,7 +406,7 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
             return
         }
         
-        TrackerManager.shared.fireTrackerURLArray(arrayWithURLs: clickTrackersURLs) { _ in }
+        trackerManager.fireTrackerURLArray(arrayWithURLs: clickTrackersURLs) { _ in }
     }
 }
 

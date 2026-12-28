@@ -15,7 +15,15 @@ limitations under the License.
 
 import UIKit
 
-/// Class representing an event tracker for native ads.
+/// Class representing an event tracker for native ads, sent in the request (OpenRTB Native 1.2, section 4.7).
+///
+/// In-app native ads, which the SDK returns as `NativeAd` and the app draws with its own views, support image trackers
+/// only. The SDK fires `EventTracking.Image` trackers for `EventType.Impression` and `EventType.ViewableImpression50`,
+/// once the ad's view has been at least 50% visible for one second. It skips JavaScript trackers, which have no page to
+/// run in, and the other events, so request only `EventTracking.Image` for in-app native ads.
+///
+/// For native ads drawn by the Prebid Universal Creative in the ad server's web view, trackers are up to the creative,
+/// not the SDK.
 @objc public class NativeEventTracker: NSObject {
     
     /// The type of event being tracked.
@@ -73,13 +81,13 @@ public class EventType: SingleContainerInt {
     public static let Custom = EventType(500)
 }
 
-/// Native event tracking type.
+/// Native event tracking type. In-app native ads (`NativeAd`) support only `Image`.
 public class EventTracking: SingleContainerInt {
     
-    /// Represents image-based event tracking.
+    /// Represents image-based event tracking: a pixel requested with an HTTP GET. The only method that `NativeAd` fires.
     @objc public static let Image = EventTracking(1)
     
-    /// Represents JavaScript-based event tracking.
+    /// Represents JavaScript-based event tracking. In-app native ads (`NativeAd`) don't run scripts and skip these trackers.
     @objc public static let js = EventTracking(2)
     
     /// Represents a custom event tracking method.

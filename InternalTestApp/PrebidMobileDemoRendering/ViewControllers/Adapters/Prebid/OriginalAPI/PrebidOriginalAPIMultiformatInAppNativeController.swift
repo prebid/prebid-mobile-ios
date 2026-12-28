@@ -68,7 +68,8 @@ class PrebidOriginalAPIMultiformatInAppNativeController:
     }
     
     private var eventTrackers: [NativeEventTracker] {
-        [NativeEventTracker(event: EventType.Impression, methods: [EventTracking.Image,EventTracking.js])]
+        // Image pixels only: in-app native ads (NativeAd) don't run JavaScript trackers.
+        [NativeEventTracker(event: EventType.Impression, methods: [EventTracking.Image])]
     }
     
     // GAM

@@ -45,6 +45,8 @@ public class MediationNativeAdUnit : NSObject {
     }
     
     /// Adds event trackers to the native ad unit.
+    /// In-app native ads (`NativeAd`) support image trackers only, so request `EventTracking.Image` for them.
+    /// See `NativeEventTracker`.
     /// - Parameter eventTrackers: An array of `NativeEventTracker` objects to add.
     public func addEventTracker(_ eventTrackers: [NativeEventTracker]) {
         nativeAdUnit.addNativeEventTracker(eventTrackers)

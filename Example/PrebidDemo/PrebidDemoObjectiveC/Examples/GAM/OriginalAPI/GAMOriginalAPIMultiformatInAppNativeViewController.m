@@ -50,8 +50,9 @@ NSString * const gamMultiformatAdUnitId = @"/21808260008/prebid-demo-multiformat
 }
 
 - (NSArray<NativeEventTracker *> *)eventTrackers {
+    // Image pixels only: in-app native ads (NativeAd) don't run JavaScript trackers.
     NativeEventTracker * eventTracker = [[NativeEventTracker alloc] initWithEvent:EventType.Impression
-                                                                          methods:@[EventTracking.Image, EventTracking.js]];
+                                                                          methods:@[EventTracking.Image]];
     
     return @[eventTracker];
 }
