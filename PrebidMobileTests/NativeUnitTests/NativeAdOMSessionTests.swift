@@ -64,6 +64,27 @@ class NativeAdOMSessionTests: XCTestCase {
         XCTAssertEqual(nativeAd.verificationParameters().verificationResources.map(\.url), ["https://v.example/555/2"])
     }
 
+    // The Android SDK uses the same rule.
+    func testEventAndMethodMustBeTheExactNumbers() throws {
+        let nativeAd = try makeNativeAd()
+        // Raw JSON, because `makeNativeAd(eventTrackers:)` writes 555.0 as 555.
+        nativeAd.nativeAdMarkup = NativeAdMarkup(jsonString: """
+        {"eventtrackers": [
+            {"event": 555, "method": 2, "url": "integers"},
+            {"event": 555.0, "method": 2.0, "url": "integers with a fraction of zero"},
+            {"event": 555.5, "method": 2, "url": "another event"},
+            {"event": 555, "method": 2.9, "url": "another method"},
+            {"event": "555", "method": 2, "url": "event as a string"},
+            {"event": 555, "method": "2", "url": "method as a string"}
+        ]}
+        """)
+
+        XCTAssertEqual(
+            nativeAd.verificationParameters().verificationResources.map(\.url),
+            ["integers", "integers with a fraction of zero"]
+        )
+    }
+
     func testRunsEveryUsableScriptInOneSession() throws {
         let nativeAd = try makeNativeAd(eventTrackers: [
             script(url: "https://v.example/a.js", vendorKey: "vendor-a", parameters: "params-a"),
@@ -84,6 +105,26 @@ class NativeAdOMSessionTests: XCTestCase {
             "https://v.example/no-vendor.js": [],
             "https://v.example/no-parameters.js": [],
             "https://v.example/b.js": ["vendor-b", "params-b"]
+        ])
+    }
+
+    func testBlankVendorKeyOrParametersCountAsMissing() throws {
+        let nativeAd = try makeNativeAd(eventTrackers: [
+            script(url: "https://v.example/blank-vendor.js", vendorKey: " ", parameters: "params"),
+            script(url: "https://v.example/blank-parameters.js", vendorKey: "vendor", parameters: "\n\t "),
+            script(url: "https://v.example/both-blank.js", vendorKey: " ", parameters: " "),
+            script(url: "https://v.example/spaces-around.js", vendorKey: " vendor ", parameters: " params ")
+        ])
+        let view = UIView()
+
+        nativeAd.registerView(view: view, clickableViews: nil)
+        waitForEvents([started])
+
+        XCTAssertEqual(try scripts(ofSession: 0), [
+            "https://v.example/blank-vendor.js": [],
+            "https://v.example/blank-parameters.js": [],
+            "https://v.example/both-blank.js": [],
+            "https://v.example/spaces-around.js": [" vendor ", " params "]
         ])
     }
 
@@ -113,14 +154,18 @@ class NativeAdOMSessionTests: XCTestCase {
         XCTAssertEqual(try scripts(ofSession: 0).keys.sorted(), usableURLs)
     }
 
-    // The URL and the parameters of a script may hold tokens of the bid.
+    // The URL and the parameters of a script may hold tokens, and the price of the bid replaces its macro in both.
     func testLogOfABrokenScriptHasNoTokens() throws {
         let nativeAd = try makeNativeAd(eventTrackers: [
             script(url: nil, vendorKey: "vendor-nil", parameters: "secret"),
-            script(url: "relative.js?t=secret", vendorKey: "vendor-relative", parameters: "secret"),
-            script(url: "https://secret:secret@v.example/a b.js#secret", vendorKey: "vendor-invalid", parameters: "secret"),
+            script(url: "secret.js?t=secret", vendorKey: "vendor-relative", parameters: "secret"),
+            script(
+                url: "https://secret:secret@invalid.example/${AUCTION_PRICE}/a b.js?p=${AUCTION_PRICE}#secret",
+                vendorKey: "vendor-invalid",
+                parameters: "secret"
+            ),
             // Runs, but without the parameters
-            script(url: "https://v.example/no-vendor.js?t=secret", parameters: "secret")
+            script(url: "https://no-vendor.example/${AUCTION_PRICE}/omid.js?t=secret", parameters: "secret p=${AUCTION_PRICE}")
         ])
         let view = UIView()
 
@@ -130,8 +175,12 @@ class NativeAdOMSessionTests: XCTestCase {
         }
 
         XCTAssertFalse(log.contains("secret"), "Log: \(log)")
+        // Not the bare price: the time of a log line may contain the same digits.
+        for pricePart in ["/1.25", "p=1.25"] {
+            XCTAssertFalse(log.contains(pricePart), "Log: \(log)")
+        }
         for name in [
-            "vendor-nil", "vendor-relative", "relative.js", "vendor-invalid", "https://v.example/a b.js", "https://v.example/no-vendor.js"
+            "vendor-nil", "vendor-relative", "invalid.example, vendorKey: vendor-invalid", "no-vendor.example"
         ] {
             XCTAssertTrue(log.contains(name), "The log has to name \(name). Log: \(log)")
         }

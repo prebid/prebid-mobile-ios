@@ -365,17 +365,24 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
     }
     
     /// The verification scripts of the ad: its JavaScript trackers with the custom event 555. The vendor key and the
-    /// parameters are optional.
+    /// parameters are optional, and a blank one counts as missing.
     func verificationParameters() -> VideoVerificationParameters {
         let verificationParameters = VideoVerificationParameters()
         verificationParameters.verificationResources = (eventTrackers ?? []).filter(isVerificationScript).map { tracker in
             let resource = VideoVerificationResource()
             resource.url = tracker.url
-            resource.vendorKey = tracker.ext?["vendorKey"] as? String
-            resource.params = tracker.ext?["verification_parameters"] as? String
+            resource.vendorKey = nonBlankString(tracker.ext?["vendorKey"])
+            resource.params = nonBlankString(tracker.ext?["verification_parameters"])
             return resource
         }
         return verificationParameters
+    }
+    
+    private func nonBlankString(_ value: Any?) -> String? {
+        guard let string = value as? String, !string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return nil
+        }
+        return string
     }
     
     private func isVerificationScript(_ tracker: NativeEventTrackerResponse) -> Bool {

@@ -165,7 +165,7 @@ class PBMOpenMeasurementWrapperTest: XCTestCase {
             let log = logOfVideoSession(vendorKey: vendorKey, params: "p=1")
 
             XCTAssertTrue(log.contains(droppedParametersWarning), "vendorKey: \(String(describing: vendorKey)), log: \(log)")
-            XCTAssertTrue(log.contains("https://example.com/omid.js"), "The warning names the script. Log: \(log)")
+            XCTAssertTrue(log.contains("Host: example.com"), "The warning names the script's host. Log: \(log)")
         }
     }
 

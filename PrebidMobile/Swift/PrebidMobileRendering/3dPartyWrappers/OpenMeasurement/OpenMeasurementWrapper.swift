@@ -281,7 +281,7 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
     ) -> [OMIDPrebidorgVerificationScriptResource] {
         var scripts = [OMIDPrebidorgVerificationScriptResource]()
 
-        // The messages leave the verification parameters out: they may hold tokens of the bid.
+        // The messages leave out the verification parameters and most of the URL: they may hold tokens of the bid.
         for vastResource in verificationParameters?.verificationResources ?? [] {
             let vendor = vastResource.vendorKey ?? "(null)"
 
@@ -290,10 +290,10 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
                 continue
             }
 
-            let loggedURL = Self.urlWithoutTokens(urlString)
+            let host = URL.hostForLog(urlString)
 
             guard let url = parseURL(urlString) else {
-                Log.error("The URL for OM Verification Resource is invalid. Url: \(loggedURL), vendorKey: \(vendor)")
+                Log.error("The URL for OM Verification Resource is invalid. Host: \(host), vendorKey: \(vendor)")
                 continue
             }
 
@@ -303,14 +303,14 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
                 resource = OMIDPrebidorgVerificationScriptResource(url: url, vendorKey: vendorKey, parameters: params)
             } else {
                 if let params = vastResource.params, !params.isEmpty {
-                    Log.warn("OM verification parameters are not passed because the Verification has no vendor. Url: \(loggedURL)")
+                    Log.warn("OM verification parameters are not passed because the Verification has no vendor. Host: \(host)")
                 }
 
                 resource = OMIDPrebidorgVerificationScriptResource(url: url)
             }
 
             guard let resource else {
-                Log.error("Can't create OM Verification Resource. Url: \(loggedURL), vendorKey: \(vendor)")
+                Log.error("Can't create OM Verification Resource. Host: \(host), vendorKey: \(vendor)")
                 continue
             }
 
@@ -330,12 +330,5 @@ class OpenMeasurementWrapper: NSObject, OMSessionWrapper {
         }
 
         return url
-    }
-
-    /// The URL for a log message, without the user info, the query and the fragment.
-    private static func urlWithoutTokens(_ string: String) -> String {
-        string
-            .prefix { $0 != "?" && $0 != "#" }
-            .replacingOccurrences(of: "//[^/]*@", with: "//", options: .regularExpression)
     }
 }
