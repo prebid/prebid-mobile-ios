@@ -14,12 +14,13 @@
 // limitations under the License.
 //
 
+import AdSupport
 import CoreLocation
 import XCTest
 
 @_spi(PBMInternal) @testable import PrebidMobile
 
-// MARK: - The user data an MRAID ad gets
+// MARK: - The advertising ID and the location an MRAID ad gets
 
 final class MRAIDUserDataTests: XCTestCase {
 
@@ -32,6 +33,8 @@ final class MRAIDUserDataTests: XCTestCase {
         }
     }
 
+    private let advertisingID = UUID(uuidString: "38400000-8CF0-11BD-B23E-10B96E40000D")!
+
     override func setUp() {
         super.setUp()
         UtilitiesForTesting.resetTargeting(.shared)
@@ -40,6 +43,32 @@ final class MRAIDUserDataTests: XCTestCase {
     override func tearDown() {
         UtilitiesForTesting.resetTargeting(.shared)
         super.tearDown()
+    }
+
+    // MARK: Advertising ID
+
+    func testAdvertisingIDIsGivenWithDeviceAccessConsent() throws {
+        try stubAdvertisingID()
+        Targeting.shared.subjectToGDPR = true
+        Targeting.shared.purposeConsents = "1"
+
+        XCTAssertTrue(makeWebView().buildMraidEnvObject().contains("ifa: '\(advertisingID.uuidString)'"))
+    }
+
+    func testAdvertisingIDIsNotGivenWithoutDeviceAccessConsent() throws {
+        try stubAdvertisingID()
+        Targeting.shared.subjectToGDPR = true
+        Targeting.shared.purposeConsents = "0"
+
+        // What a bid request does with the same consent.
+        let bidRequest = ORTBBidRequest()
+        DeviceInfoParameterBuilder(deviceAccessManager: DeviceAccessManager(rootViewController: nil)).build(bidRequest)
+        XCTAssertNil(bidRequest.device.ifa)
+
+        let env = makeWebView().buildMraidEnvObject()
+
+        XCTAssertFalse(env.contains(advertisingID.uuidString), env)
+        XCTAssertTrue(env.contains("ifa: ''"), env)
     }
 
     // MARK: Location
@@ -78,5 +107,17 @@ final class MRAIDUserDataTests: XCTestCase {
         webView.prepareForMRAID(withRootViewController: nil)
 
         return webView.commands.filter { $0.hasPrefix("mraid.setLocation") }
+    }
+
+    // Without the tracking permission the system returns zeros, so a real ID has to be put in its place.
+    private func stubAdvertisingID() throws {
+        let method = try XCTUnwrap(class_getInstanceMethod(ASIdentifierManager.self,
+                                                           #selector(getter: ASIdentifierManager.advertisingIdentifier)))
+        let advertisingID = advertisingID as NSUUID
+        let block: @convention(block) (AnyObject) -> NSUUID = { _ in advertisingID }
+        let original = method_setImplementation(method, imp_implementationWithBlock(block))
+        addTeardownBlock {
+            method_setImplementation(method, original)
+        }
     }
 }

@@ -499,13 +499,19 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
     }
 
     func buildMraidEnvObject() -> String {
+        // The same consent check decides whether bid requests carry the ID.
+        // MRAID 3.0 (3.1.2) asks for an empty string when an optional value isn't provided.
+        let advertisingID = targeting.isAllowedAccessDeviceData()
+            ? ASIdentifierManager.shared().advertisingIdentifier.uuidString
+            : ""
+
         // `%@` printed "(null)" for a nil bundle identifier.
         let entries = [
             "version: '3.0'",
             "sdk: 'prebid-mobile-sdk'",
             "sdkVersion: '\(Functions.sdkVersion)'",
             "appId: '\(Bundle.main.bundleIdentifier ?? "(null)")'",
-            "ifa: '\(ASIdentifierManager.shared().advertisingIdentifier.uuidString)'",
+            "ifa: '\(advertisingID)'",
             "limitAdTracking: \(!ASIdentifierManager.shared().isAdvertisingTrackingEnabled ? "true" : "false")",
             "coppa: \(targeting.coppa?.isEqual(to: NSNumber(value: 1)) == true ? "true" : "false")"
         ]
