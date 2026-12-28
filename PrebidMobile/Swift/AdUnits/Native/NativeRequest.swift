@@ -75,7 +75,7 @@ public class NativeRequest: AdUnit {
     }
     
     /// An array of `NativeEventTracker` objects specifying the event tracking settings for the native ad.
-    /// In-app native ads (`NativeAd`) support image trackers only, so request `EventTracking.Image` for them.
+    /// In-app native ads (`NativeAd`) support image trackers and Open Measurement verification scripts only.
     /// See `NativeEventTracker`.
     public var eventtrackers: [NativeEventTracker]? {
         get { self.adUnitConfig.nativeAdConfiguration?.markupRequestObject.eventtrackers }
@@ -132,7 +132,7 @@ public class NativeRequest: AdUnit {
     }
     
     /// Adds an array of native event trackers to the request. If event trackers already exist, they will be appended.
-    /// In-app native ads (`NativeAd`) support image trackers only, so request `EventTracking.Image` for them.
+    /// In-app native ads (`NativeAd`) support image trackers and Open Measurement verification scripts only.
     /// See `NativeEventTracker`.
     ///
     /// - Parameter eventTrackers: An array of `NativeEventTracker` objects to add.
@@ -159,6 +159,8 @@ public class NativeRequest: AdUnit {
         if let ver = adUnitConfig.nativeAdConfiguration?.version {
             native.ver = ver;
         }
+        
+        native.api = PrebidConstants.supportedNativeAPISignals.map { NSNumber(value: $0.value) }
         
         return native.jsonDictionary
     }

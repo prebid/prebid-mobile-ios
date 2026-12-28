@@ -649,6 +649,8 @@
 		C0D3A0040000000000000001 /* BaseInterstitialAdUnitTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A0030000000000000001 /* BaseInterstitialAdUnitTestHelpers.swift */; };
 		C0D3A0060000000000000001 /* NativeAdTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A0050000000000000001 /* NativeAdTestHelpers.swift */; };
 		C0D3A0080000000000000001 /* NativeAdImpressionTrackersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A0070000000000000001 /* NativeAdImpressionTrackersTests.swift */; };
+		C0D3A00C0000000000000001 /* NativeAdOMSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A00B0000000000000001 /* NativeAdOMSessionTests.swift */; };
+		C0D3A00E0000000000000001 /* OMCommandRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A00D0000000000000001 /* OMCommandRecorder.swift */; };
 		C164DD4EE669226113915B4D /* VastAdsBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B589B983A66F5068DF59A31 /* VastAdsBuilder.swift */; };
 		C26ACE8901E12109F3D13107 /* AdLoadManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0EC5F69315CB8E2BBB2B65A /* AdLoadManagerProtocol.swift */; };
 		C762B0BDCF449839A116C400 /* VastResponseFlattenTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154530B7BDB688C5495E0AA2 /* VastResponseFlattenTest.swift */; };
@@ -707,6 +709,7 @@
 		FAEE4D14262DC2B200AD9966 /* BannerBasedAdUnitProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAEE4CEA262DC2B200AD9966 /* BannerBasedAdUnitProtocol.swift */; };
 		FAEE4D15262DC2B200AD9966 /* NativeAdDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAEE4CEC262DC2B200AD9966 /* NativeAdDelegate.swift */; };
 		FAEE4D16262DC2B200AD9966 /* NativeAdEventDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAEE4CED262DC2B200AD9966 /* NativeAdEventDelegate.swift */; };
+		C0D3A00A0000000000000001 /* NativeAdOMSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3A0090000000000000001 /* NativeAdOMSession.swift */; };
 		FAEE4D17262DC2B200AD9966 /* NativeRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAEE4CEE262DC2B200AD9966 /* NativeRequest.swift */; };
 		FAEE4D18262DC2B200AD9966 /* NativeAsset.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAEE4CEF262DC2B200AD9966 /* NativeAsset.swift */; };
 		FAEE4D19262DC2B200AD9966 /* NativeEventTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAEE4CF0262DC2B200AD9966 /* NativeEventTracker.swift */; };
@@ -1411,6 +1414,8 @@
 		C0D3A0030000000000000001 /* BaseInterstitialAdUnitTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseInterstitialAdUnitTestHelpers.swift; sourceTree = "<group>"; };
 		C0D3A0050000000000000001 /* NativeAdTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdTestHelpers.swift; sourceTree = "<group>"; };
 		C0D3A0070000000000000001 /* NativeAdImpressionTrackersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdImpressionTrackersTests.swift; sourceTree = "<group>"; };
+		C0D3A00B0000000000000001 /* NativeAdOMSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdOMSessionTests.swift; sourceTree = "<group>"; };
+		C0D3A00D0000000000000001 /* OMCommandRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OMCommandRecorder.swift; sourceTree = "<group>"; };
 		C0EC5F69315CB8E2BBB2B65A /* AdLoadManagerProtocol.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AdLoadManagerProtocol.swift; sourceTree = "<group>"; };
 		C279647EE3B4C4C67D156168 /* CreativeParityExpectations.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CreativeParityExpectations.swift; sourceTree = "<group>"; };
 		C2885D79111F9C5BF3F00AF7 /* VastAdsBuilderWrapperTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VastAdsBuilderWrapperTest.swift; sourceTree = "<group>"; };
@@ -1474,6 +1479,7 @@
 		FAEE4CEA262DC2B200AD9966 /* BannerBasedAdUnitProtocol.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BannerBasedAdUnitProtocol.swift; sourceTree = "<group>"; };
 		FAEE4CEC262DC2B200AD9966 /* NativeAdDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NativeAdDelegate.swift; sourceTree = "<group>"; };
 		FAEE4CED262DC2B200AD9966 /* NativeAdEventDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NativeAdEventDelegate.swift; sourceTree = "<group>"; };
+		C0D3A0090000000000000001 /* NativeAdOMSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdOMSession.swift; sourceTree = "<group>"; };
 		FAEE4CEE262DC2B200AD9966 /* NativeRequest.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NativeRequest.swift; sourceTree = "<group>"; };
 		FAEE4CEF262DC2B200AD9966 /* NativeAsset.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NativeAsset.swift; sourceTree = "<group>"; };
 		FAEE4CF0262DC2B200AD9966 /* NativeEventTracker.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NativeEventTracker.swift; sourceTree = "<group>"; };
@@ -2995,6 +3001,8 @@
 				92C85D9527A9DC9D0080BAC5 /* NativeAdTests.swift */,
 				C0D3A0050000000000000001 /* NativeAdTestHelpers.swift */,
 				C0D3A0070000000000000001 /* NativeAdImpressionTrackersTests.swift */,
+				C0D3A00B0000000000000001 /* NativeAdOMSessionTests.swift */,
+				C0D3A00D0000000000000001 /* OMCommandRecorder.swift */,
 				9285B46B27AAC9C1009BD3D3 /* NativeAdMarkupTest.swift */,
 				929638B927AB1FE900D30F3D /* NativeAssetObjectsTests */,
 				929638C427ABB64300D30F3D /* NativeAdMarkupAssetTests.swift */,
@@ -3167,6 +3175,7 @@
 				92C85D5827A96A750080BAC5 /* NativeAdResponse */,
 				FAEE4CEC262DC2B200AD9966 /* NativeAdDelegate.swift */,
 				FAEE4CED262DC2B200AD9966 /* NativeAdEventDelegate.swift */,
+				C0D3A0090000000000000001 /* NativeAdOMSession.swift */,
 				FAEE4CEE262DC2B200AD9966 /* NativeRequest.swift */,
 				FAEE4CEF262DC2B200AD9966 /* NativeAsset.swift */,
 				FAEE4CF0262DC2B200AD9966 /* NativeEventTracker.swift */,
@@ -3482,6 +3491,8 @@
 				92C85D9627A9DC9D0080BAC5 /* NativeAdTests.swift in Sources */,
 				C0D3A0060000000000000001 /* NativeAdTestHelpers.swift in Sources */,
 				C0D3A0080000000000000001 /* NativeAdImpressionTrackersTests.swift in Sources */,
+				C0D3A00C0000000000000001 /* NativeAdOMSessionTests.swift in Sources */,
+				C0D3A00E0000000000000001 /* OMCommandRecorder.swift in Sources */,
 				922AFCE42735573900732C53 /* ServerConnectionTest.swift in Sources */,
 				925D5D9F2737C33800A8A2B5 /* NetworkParameterBuilderTest.swift in Sources */,
 				53169F1B2D424289007355E8 /* ExternalUserIdTests.swift in Sources */,
@@ -3763,6 +3774,7 @@
 				5A423C8C2DBA2F0A008EE9EA /* ORTBMacrosHelper.swift in Sources */,
 				FAEE4D15262DC2B200AD9966 /* NativeAdDelegate.swift in Sources */,
 				FAEE4D16262DC2B200AD9966 /* NativeAdEventDelegate.swift in Sources */,
+				C0D3A00A0000000000000001 /* NativeAdOMSession.swift in Sources */,
 				929638C727ABD66D00D30F3D /* JsonDecodable.swift in Sources */,
 				5A423CA62DBA4E28008EE9EA /* ORTBRewardedCompletionVideo.swift in Sources */,
 				5BC37A8E271F1D0000444D5E /* RewardedAdUnit.swift in Sources */,

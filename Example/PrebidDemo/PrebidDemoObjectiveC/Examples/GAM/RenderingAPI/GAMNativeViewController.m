@@ -51,7 +51,7 @@ NSString * const gamRenderingNativeAdUnitId = @"/21808260008/apollo_custom_templ
     NativeAssetData *cta = [[NativeAssetData alloc] initWithType:DataAssetCtatext required:true];
     NativeAssetData *sponsored = [[NativeAssetData alloc] initWithType:DataAssetSponsored required:true];
     
-    // Image pixels only: in-app native ads (NativeAd) don't run JavaScript trackers.
+    // The impression needs an image tracker: NativeAd runs JavaScript trackers only for event 555, Open Measurement.
     NativeEventTracker * eventTracker = [[NativeEventTracker alloc] initWithEvent:EventType.Impression
                                                                           methods:@[EventTracking.Image]];
     

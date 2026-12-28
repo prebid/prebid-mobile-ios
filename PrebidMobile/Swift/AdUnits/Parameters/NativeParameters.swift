@@ -23,7 +23,7 @@ public class NativeParameters: NSObject {
     public var assets: [NativeAsset]?
     
     /// An array of `NativeEventTracker` objects specifying the event tracking settings for the native ad.
-    /// In-app native ads (`NativeAd`) support image trackers only, so request `EventTracking.Image` for them.
+    /// In-app native ads (`NativeAd`) support image trackers and Open Measurement verification scripts only.
     /// See `NativeEventTracker`.
     public var eventtrackers: [NativeEventTracker]?
     

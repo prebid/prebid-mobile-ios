@@ -275,6 +275,7 @@ class PrebidParameterBuilder: NSObject, ParameterBuilder {
                     if let ver = adConfiguration.nativeAdConfiguration?.version {
                         nextNative.ver = ver
                     }
+                    nextNative.api = PrebidConstants.supportedNativeAPISignals.map { NSNumber(value: $0.value) }
                 }
             }
 

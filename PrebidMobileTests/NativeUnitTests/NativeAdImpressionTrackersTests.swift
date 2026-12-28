@@ -288,26 +288,12 @@ class NativeAdImpressionTrackersTests: XCTestCase {
         return tracker
     }
 
-    /// Creates the ad from a cached bid of 1.25, as the SDK does, with a tracker manager that records requests.
+    /// Creates the ad with a tracker manager that records requests.
     private func makeNativeAd(
         eventTrackers: [[String : Any]]? = nil,
         impTrackers: [String]? = nil
     ) throws -> NativeAd {
-        var markup: [String : Any] = [
-            "assets": [["title": ["text": "title"]]],
-            "link": ["url": "https://t.example/click"]
-        ]
-        markup["eventtrackers"] = eventTrackers
-        markup["imptrackers"] = impTrackers
-
-        let bid: [String : Any] = [
-            "id": "bid-id",
-            "impid": "imp-id",
-            "price": 1.25,
-            "adm": try jsonString(markup)
-        ]
-        let cacheId = try XCTUnwrap(CacheManager.shared.save(content: jsonString(bid)))
-        let nativeAd = try XCTUnwrap(NativeAd.create(cacheId: cacheId))
+        let nativeAd = try NativeAd.makeForTesting(eventTrackers: eventTrackers, impTrackers: impTrackers)
 
         nativeAd.trackerManager = TrackerManager.makeForTesting(
             executeNetworkRequest: { [weak self] request, completion in
@@ -320,9 +306,5 @@ class NativeAdImpressionTrackersTests: XCTestCase {
         )
 
         return nativeAd
-    }
-
-    private func jsonString(_ object: [String : Any]) throws -> String {
-        try XCTUnwrap(String(data: JSONSerialization.data(withJSONObject: object), encoding: .utf8))
     }
 }

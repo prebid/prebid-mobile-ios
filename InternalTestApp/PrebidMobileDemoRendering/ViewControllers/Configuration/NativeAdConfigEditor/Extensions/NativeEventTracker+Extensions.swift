@@ -18,7 +18,7 @@ import PrebidMobile
 
 extension Array where Self.Element == NativeEventTracker {
     static var defaultNativeEventTrackers: [NativeEventTracker] {
-        // Image pixels only: in-app native ads (NativeAd) don't run JavaScript trackers.
+        // The impression needs an image tracker: NativeAd runs JavaScript trackers only for event 555, Open Measurement.
         return [NativeEventTracker(event: EventType.Impression, methods: [EventTracking.Image])]
     }
 }

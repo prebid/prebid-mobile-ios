@@ -106,6 +106,11 @@ public class PrebidConstants: NSObject {
         return [.MRAID_1, .MRAID_2, .MRAID_3, .OMID_1]
     }
     
+    /// `NativeAd` runs the Open Measurement verification scripts of an ad.
+    static var supportedNativeAPISignals: [Signals.Api] {
+        return [.OMID_1]
+    }
+    
     static var companionHTMLTemplate: String {
         """
         <html>

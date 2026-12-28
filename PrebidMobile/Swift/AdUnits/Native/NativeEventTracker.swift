@@ -17,10 +17,15 @@ import UIKit
 
 /// Class representing an event tracker for native ads, sent in the request (OpenRTB Native 1.2, section 4.7).
 ///
-/// In-app native ads, which the SDK returns as `NativeAd` and the app draws with its own views, support image trackers
-/// only. The SDK fires `EventTracking.Image` trackers for `EventType.Impression` and `EventType.ViewableImpression50`,
-/// once the ad's view has been at least 50% visible for one second. It skips JavaScript trackers, which have no page to
-/// run in, and the other events, so request only `EventTracking.Image` for in-app native ads.
+/// For in-app native ads, which the SDK returns as `NativeAd` and the app draws with its own views, the SDK fires
+/// `EventTracking.Image` trackers for `EventType.Impression` and `EventType.ViewableImpression50`, once the ad's view
+/// has been at least 50% visible for one second.
+///
+/// The only JavaScript trackers that run for these ads are Open Measurement verification scripts. They have the custom
+/// event 555, as in the IAB guidance "OpenRTB support for OMSDK", and the SDK runs them in an OM SDK session for the
+/// ad's view. Request them with `EventType(integerLiteral: 555)` and `EventTracking.js`. The SDK skips other JavaScript
+/// trackers, which have no page to run in, and the other events, so request only `EventTracking.Image` for the
+/// impression events.
 ///
 /// For native ads drawn by the Prebid Universal Creative in the ad server's web view, trackers are up to the creative,
 /// not the SDK.
@@ -81,13 +86,15 @@ public class EventType: SingleContainerInt {
     public static let Custom = EventType(500)
 }
 
-/// Native event tracking type. In-app native ads (`NativeAd`) support only `Image`.
+/// Native event tracking type. In-app native ads (`NativeAd`) support `Image`, and `js` only for Open Measurement
+/// verification scripts (event 555).
 public class EventTracking: SingleContainerInt {
     
-    /// Represents image-based event tracking: a pixel requested with an HTTP GET. The only method that `NativeAd` fires.
+    /// Represents image-based event tracking: a pixel requested with an HTTP GET.
     @objc public static let Image = EventTracking(1)
     
-    /// Represents JavaScript-based event tracking. In-app native ads (`NativeAd`) don't run scripts and skip these trackers.
+    /// Represents JavaScript-based event tracking. For in-app native ads (`NativeAd`), only Open Measurement verification
+    /// scripts (event 555) run. Other JavaScript trackers are skipped.
     @objc public static let js = EventTracking(2)
     
     /// Represents a custom event tracking method.

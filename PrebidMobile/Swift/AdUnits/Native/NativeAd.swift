@@ -37,6 +37,13 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
     /// Requests the impression and click pixels.
     var trackerManager = TrackerManager.shared
     
+    /// Creates the Open Measurement session. Lazy, so an ad without verification scripts doesn't activate OM SDK.
+    lazy var measurementWrapper = OpenMeasurementWrapper.shared
+    
+    /// The custom event of a tracker that is an Open Measurement verification script, from the IAB guidance
+    /// "OpenRTB support for OMSDK".
+    private static let omidEvent = 555
+    
     private static let nativeAdIABShouldBeViewableForTrackingDuration = 1.0
     private static let nativeAdCheckViewabilityForTrackingFrequency = 0.25
     
@@ -48,6 +55,8 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
     private var viewabilityValue = 0
     private var impressionHasBeenTracked = false
     private weak var viewForTracking: UIView?
+    //Open Measurement
+    private var omSession: NativeAdOMSession?
     //Click Handling
     private var gestureRecognizerRecords = [NativeAdGestureRecognizerRecord]()
     
@@ -208,6 +217,9 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
     }
     
     /// Registers a view for tracking viewability and click events.
+    ///
+    /// Call it on the main thread. If the ad has Open Measurement verification scripts, they start measuring the view here.
+    /// They stop when the view is registered for another ad, or when the view or the ad is deallocated.
     /// - Parameters:
     ///   - view: The view to register.
     ///   - clickableViews: An array of views that should be clickable.
@@ -227,6 +239,8 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
             return false
         } else {
             viewForTracking = view
+            // Goes before the viewability checks start: creating the session takes time on the main thread.
+            startOMSession(for: view)
             setupViewabilityTracker()
             attachGestureRecognizersToNativeView(nativeView: view, withClickableViews: clickableViews)
             return true
@@ -236,6 +250,7 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
     private func unregisterViewFromTracking() {
         detachAllGestureRecognizers()
         viewForTracking = nil
+        omSession = nil
         invalidateTimer(viewabilityTimer)
     }
     
@@ -292,6 +307,7 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
             Log.debug("Firing impression trackers")
             trackerManager.fireTrackerURLArray(arrayWithURLs: impressionTrackerURLs(), completion: nil)
             eventManager.trackEvent(.impression)
+            omSession?.trackImpression()
             // The impression is the view being visible for long enough. It doesn't depend on the ad's trackers:
             // an ad may have none that the SDK can fire, and a pixel request may fail or wait for the network.
             delegate?.adDidLogImpression?(ad: self)
@@ -305,11 +321,12 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
     /// impression pixel. Buyers may send the same URL in both fields while they migrate to Native 1.2.
     ///
     /// The other trackers are skipped. A script has no page to run in, so requesting its URL would only download it,
-    /// and firing a pixel for an event the SDK doesn't measure would report that event as met.
+    /// and firing a pixel for an event the SDK doesn't measure would report that event as met. Verification scripts
+    /// for Open Measurement aren't pixels either: see `verificationParameters()`.
     func impressionTrackerURLs() -> [String] {
         let measuredEvents = [EventType.Impression.value, EventType.ViewableImpression50.value]
         
-        let eventTrackerURLs = (eventTrackers ?? []).compactMap { tracker -> String? in
+        let eventTrackerURLs = (eventTrackers ?? []).filter { !isVerificationScript($0) }.compactMap { tracker -> String? in
             let event = tracker.event ?? EventType.Impression.value
             let method = tracker.method ?? EventTracking.Image.value
             
@@ -324,6 +341,52 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
         var uniqueURLs = Set<String>()
         return (eventTrackerURLs + (nativeAdMarkup?.imptrackers ?? []))
             .filter { !$0.isEmpty && uniqueURLs.insert($0).inserted }
+    }
+    
+    //MARK: Open Measurement
+    private func startOMSession(for view: UIView) {
+        NativeAdOMSession.endSession(of: view)
+        
+        let verificationParameters = self.verificationParameters()
+        guard !verificationParameters.verificationResources.isEmpty else {
+            return
+        }
+        
+        guard Thread.isMainThread else {
+            Log.error("Open Measurement session can only be created on the main thread")
+            return
+        }
+        
+        omSession = NativeAdOMSession(
+            view: view,
+            verificationParameters: verificationParameters,
+            wrapper: measurementWrapper
+        )
+    }
+    
+    /// The verification scripts of the ad: its JavaScript trackers with the custom event 555. The vendor key and the
+    /// parameters are optional, and a blank one counts as missing.
+    func verificationParameters() -> VideoVerificationParameters {
+        let verificationParameters = VideoVerificationParameters()
+        verificationParameters.verificationResources = (eventTrackers ?? []).filter(isVerificationScript).map { tracker in
+            let resource = VideoVerificationResource()
+            resource.url = tracker.url
+            resource.vendorKey = nonBlankString(tracker.ext?["vendorKey"])
+            resource.params = nonBlankString(tracker.ext?["verification_parameters"])
+            return resource
+        }
+        return verificationParameters
+    }
+    
+    private func nonBlankString(_ value: Any?) -> String? {
+        guard let string = value as? String, !string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return nil
+        }
+        return string
+    }
+    
+    private func isVerificationScript(_ tracker: NativeEventTrackerResponse) -> Bool {
+        tracker.event == Self.omidEvent && tracker.method == EventTracking.js.value
     }
     
     //MARK: Click handling
