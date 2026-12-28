@@ -707,7 +707,8 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
     }
 
     private func MRAID_updateLocation() {
-        if Prebid.shared.locationUpdatesEnabled && LocationManager.shared.coordinatesAreValid {
+        // `shareGeoLocation` also decides whether bid requests carry the location.
+        if Prebid.shared.shareGeoLocation && Prebid.shared.locationUpdatesEnabled && LocationManager.shared.coordinatesAreValid {
             let locationManager = LocationManager.shared
             evaluateJavaScript(MRAIDJavascriptCommands.updateLocation(locationManager.coordinates,
                                                                       accuracy: locationManager.horizontalAccuracy,
