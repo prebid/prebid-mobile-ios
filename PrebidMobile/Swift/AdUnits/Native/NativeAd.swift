@@ -314,7 +314,7 @@ public class NativeAd: NSObject, CacheExpiryDelegate {
             let method = tracker.method ?? EventTracking.Image.value
             
             guard method == EventTracking.Image.value, measuredEvents.contains(event) else {
-                Log.debug("Skipping native event tracker (event \(event), method \(method)): \(tracker.url ?? "no url")")
+                Log.debug("Skipping native event tracker (event \(event), method \(method), host \(URL.hostForLog(tracker.url)))")
                 return nil
             }
             

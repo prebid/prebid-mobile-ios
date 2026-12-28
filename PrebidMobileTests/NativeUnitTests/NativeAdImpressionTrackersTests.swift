@@ -106,6 +106,30 @@ class NativeAdImpressionTrackersTests: XCTestCase {
         XCTAssertEqual(requestedURLs, ["https://t.example/imp"])
     }
 
+    // A URL may hold tokens, and the price of the bid replaces its macro in any part of the URL.
+    func testLogOfASkippedTrackerHasOnlyTheHostOfItsURL() throws {
+        let nativeAd = try makeNativeAd(eventTrackers: [
+            tracker(event: 3, method: 1, url: "https://secret:secret@t.example/secret/${AUCTION_PRICE}?p=${AUCTION_PRICE}&t=secret#secret"),
+            tracker(event: 1, method: 2, url: "secret.js?p=${AUCTION_PRICE}"),
+            tracker(event: 4, method: 1)
+        ])
+
+        let log = withExtendedLifetime(LogToFileLock()) {
+            XCTAssertEqual(nativeAd.impressionTrackerURLs(), [])
+            return Log.getLogFileAsString() ?? ""
+        }
+
+        let messages = log.components(separatedBy: .newlines).compactMap { line in
+            line.range(of: "Skipping native event tracker").map { String(line[$0.lowerBound...]) }
+        }
+        XCTAssertEqual(messages, [
+            "Skipping native event tracker (event 3, method 1, host t.example)",
+            "Skipping native event tracker (event 1, method 2, host unknown)",
+            "Skipping native event tracker (event 4, method 1, host unknown)"
+        ], "Log: \(log)")
+        XCTAssertFalse(log.contains("secret"), "Log: \(log)")
+    }
+
     // MARK: - imptrackers
 
     func testFiresEveryImpTracker() throws {

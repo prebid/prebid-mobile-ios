@@ -29,6 +29,12 @@ extension URL {
         return URL(string: str)
     }
     
+    /// The part of a bid's URL that a log message may show. The user info, the path, the query and the fragment may
+    /// hold tokens or the price of the bid.
+    static func hostForLog(_ str: String?) -> String {
+        str.flatMap { URL(string: $0)?.host } ?? "unknown"
+    }
+    
     /// Returns a URL for a document stored in the temporary directory.
     static func temporaryURL(for docName: String) -> URL? {
         let temporaryDirectoryURL = URL(fileURLWithPath: NSTemporaryDirectory())
