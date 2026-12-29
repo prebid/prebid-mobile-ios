@@ -19,6 +19,10 @@ To [add the Prebid Mobile SDK package dependency](https://developer.apple.com/do
 3. Select the version of the Prebid Mobile SDK you want to use. For new projects, we recommend using the Up to Next Major Version.
 4. In the package selection screen, make sure to check the modules you need for your integration and link it to your application target.
 
+## SDK size and startup
+
+See the [release notes](https://github.com/prebid/prebid-mobile-ios/releases) for the core SDK's added binary size, initialization time and startup stability check. The [measurement guide](docs/release-metrics.md) explains how to interpret and reproduce the results.
+
 ## CocoaPods and Carthage
 
 Version `3.4.1` is the last one published to CocoaPods trunk (`PrebidMobile`, `PrebidMobileGAMEventHandlers`, `PrebidMobileAdMobAdapters`, `PrebidMobileMAXAdapters`) and the last Carthage tag (`3.4.1-carthage`). These versions stay installable, but later versions are available only through SPM. See [#1379](https://github.com/prebid/prebid-mobile-ios/issues/1379) for the decision.
