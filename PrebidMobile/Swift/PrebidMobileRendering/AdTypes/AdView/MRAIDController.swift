@@ -219,7 +219,8 @@ class MRAIDController: NSObject, ExposureChangeDelegate {
         // The same check as for ordinary links.
         guard webView.wasRecentlyTapped() else {
             webView.MRAID_error("open() needs a tap by the user", action: MRAIDAction.open.rawValue)
-            throw MRAIDCommandError(message: "User has not recently tapped. MRAID.open() is blocked for: \(urlString)")
+            // The message is logged. It has no URL, because the URL's query can hold user data.
+            throw MRAIDCommandError(message: "MRAID.open() is blocked: the user has not recently tapped the ad")
         }
 
         Log.info("Attempting to MRAID.open() url \(urlString)")

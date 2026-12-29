@@ -34,6 +34,23 @@ final class MRAIDOpenTapTests: PBMHTMLCreativeTest_Base {
         XCTAssertEqual(errors, [.open])
     }
 
+    func testOpenWithoutTapDoesNotLogTheURL() {
+        let logger = RecordingLogger()
+        Log.setCustomLogger(logger)
+        defer { Log.setCustomLogger(SDKConsoleLogger()) }
+
+        let url = "https://name:password@example.com:8443/secret-path?key=secret-query#secret-fragment"
+        let encodedURL = url.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
+        htmlCreative.webView(mockWebView, receivedMRAIDLink: UtilitiesForTesting.getMRAIDURL("open/\(encodedURL)"))
+
+        XCTAssertEqual(logger.warnings.count, 1, "\(logger.warnings)")
+        for message in logger.messages {
+            for part in ["password", "example.com", "8443", "secret"] {
+                XCTAssertFalse(message.contains(part), message)
+            }
+        }
+    }
+
     func testOpenAfterTapOpensAndCountsClick() {
         expectClick(true)
 
@@ -59,6 +76,23 @@ final class MRAIDOpenTapTests: PBMHTMLCreativeTest_Base {
         secondPart.recordTapEvent(secondPart.tapGestureRecognizer)
         htmlCreative.webView(secondPart, receivedMRAIDLink: openCommand)
         XCTAssertEqual(clicks, 1)
+    }
+
+    private final class RecordingLogger: PrebidLogger {
+        private(set) var messages = [String]()
+        private(set) var warnings = [String]()
+
+        func error(_ object: Any, filename: String, line: Int, function: String) { messages.append("\(object)") }
+        func info(_ object: Any, filename: String, line: Int, function: String) { messages.append("\(object)") }
+        func debug(_ object: Any, filename: String, line: Int, function: String) { messages.append("\(object)") }
+        func verbose(_ object: Any, filename: String, line: Int, function: String) { messages.append("\(object)") }
+        func severe(_ object: Any, filename: String, line: Int, function: String) { messages.append("\(object)") }
+        func whereAmI(filename: String, line: Int, function: String) {}
+
+        func warn(_ object: Any, filename: String, line: Int, function: String) {
+            messages.append("\(object)")
+            warnings.append("\(object)")
+        }
     }
 
     private func expectClick(_ isExpected: Bool) {
