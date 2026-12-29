@@ -484,6 +484,7 @@
 		922AFD5F2737304100732C53 /* ModalPresentationControllerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD5E2737304100732C53 /* ModalPresentationControllerTest.swift */; };
 		922AFD612737306900732C53 /* ModalViewControllerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD602737306900732C53 /* ModalViewControllerTest.swift */; };
 		922AFD63273730D000732C53 /* PBMMRAIDCommandTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD62273730D000732C53 /* PBMMRAIDCommandTest.swift */; };
+		A1D0C0DE28122026000000B1 /* MRAIDUserDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0C0DE28122026000000A1 /* MRAIDUserDataTests.swift */; };
 		922AFD65273730FB00732C53 /* PBMMRAIDControllerTest_Base.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD64273730FB00732C53 /* PBMMRAIDControllerTest_Base.swift */; };
 		922AFD672737313000732C53 /* PBMMRAIDControllerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD662737313000732C53 /* PBMMRAIDControllerTest.swift */; };
 		922AFD6B2737319700732C53 /* PBMORTBAbstractTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AFD6A2737319700732C53 /* PBMORTBAbstractTest.swift */; };
@@ -1239,6 +1240,7 @@
 		922AFD5E2737304100732C53 /* ModalPresentationControllerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModalPresentationControllerTest.swift; sourceTree = "<group>"; };
 		922AFD602737306900732C53 /* ModalViewControllerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModalViewControllerTest.swift; sourceTree = "<group>"; };
 		922AFD62273730D000732C53 /* PBMMRAIDCommandTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBMMRAIDCommandTest.swift; sourceTree = "<group>"; };
+		A1D0C0DE28122026000000A1 /* MRAIDUserDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MRAIDUserDataTests.swift; sourceTree = "<group>"; };
 		922AFD64273730FB00732C53 /* PBMMRAIDControllerTest_Base.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBMMRAIDControllerTest_Base.swift; sourceTree = "<group>"; };
 		922AFD662737313000732C53 /* PBMMRAIDControllerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBMMRAIDControllerTest.swift; sourceTree = "<group>"; };
 		922AFD6A2737319700732C53 /* PBMORTBAbstractTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBMORTBAbstractTest.swift; sourceTree = "<group>"; };
@@ -2689,6 +2691,7 @@
 				922AFD5E2737304100732C53 /* ModalPresentationControllerTest.swift */,
 				922AFD602737306900732C53 /* ModalViewControllerTest.swift */,
 				922AFD62273730D000732C53 /* PBMMRAIDCommandTest.swift */,
+				A1D0C0DE28122026000000A1 /* MRAIDUserDataTests.swift */,
 				922AFD64273730FB00732C53 /* PBMMRAIDControllerTest_Base.swift */,
 				922AFD662737313000732C53 /* PBMMRAIDControllerTest.swift */,
 				922AFD6A2737319700732C53 /* PBMORTBAbstractTest.swift */,
@@ -3581,6 +3584,7 @@
 				922AFD34273726CF00732C53 /* EventManagerTest.swift in Sources */,
 				925D5E762737F5D500A8A2B5 /* RewardedVideoEventsTest.swift in Sources */,
 				922AFD63273730D000732C53 /* PBMMRAIDCommandTest.swift in Sources */,
+				A1D0C0DE28122026000000B1 /* MRAIDUserDataTests.swift in Sources */,
 				47D9AC490494470802390400 /* MockDeviceAccessManager.swift in Sources */,
 				922AFC8F27352C0100732C53 /* MockServerConnection.swift in Sources */,
 				53A368F12AB83C9D00A03B3E /* PrebidRequestTests.swift in Sources */,

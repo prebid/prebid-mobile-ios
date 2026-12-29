@@ -498,14 +498,19 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
         }
     }
 
-    func buildMraidEnvObject() -> String {
-        // `%@` printed "(null)" for a nil bundle identifier.
+    // MRAID 3.0 (3.1.2) asks for an empty string when an optional value isn't provided.
+    func buildMraidEnvObject(bundle: BundleProtocol = Bundle.main) -> String {
+        // The same consent check decides whether bid requests carry the ID.
+        let advertisingID = targeting.isAllowedAccessDeviceData()
+            ? ASIdentifierManager.shared().advertisingIdentifier.uuidString
+            : ""
+
         let entries = [
             "version: '3.0'",
             "sdk: 'prebid-mobile-sdk'",
             "sdkVersion: '\(Functions.sdkVersion)'",
-            "appId: '\(Bundle.main.bundleIdentifier ?? "(null)")'",
-            "ifa: '\(ASIdentifierManager.shared().advertisingIdentifier.uuidString)'",
+            "appId: '\(bundle.bundleIdentifier ?? "")'",
+            "ifa: '\(advertisingID)'",
             "limitAdTracking: \(!ASIdentifierManager.shared().isAdvertisingTrackingEnabled ? "true" : "false")",
             "coppa: \(targeting.coppa?.isEqual(to: NSNumber(value: 1)) == true ? "true" : "false")"
         ]
@@ -707,7 +712,8 @@ class WebView: UIView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandle
     }
 
     private func MRAID_updateLocation() {
-        if Prebid.shared.locationUpdatesEnabled && LocationManager.shared.coordinatesAreValid {
+        // `shareGeoLocation` also decides whether bid requests carry the location.
+        if Prebid.shared.shareGeoLocation && Prebid.shared.locationUpdatesEnabled && LocationManager.shared.coordinatesAreValid {
             let locationManager = LocationManager.shared
             evaluateJavaScript(MRAIDJavascriptCommands.updateLocation(locationManager.coordinates,
                                                                       accuracy: locationManager.horizontalAccuracy,
