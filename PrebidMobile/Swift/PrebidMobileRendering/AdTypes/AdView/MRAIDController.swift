@@ -106,7 +106,7 @@ class MRAIDController: NSObject, ExposureChangeDelegate {
 
         switch command {
         case MRAIDAction.open.rawValue:
-            try handleMRAIDCommandOpen(mraidCommand)
+            try handleMRAIDCommandOpen(mraidCommand, webView: webView)
         case MRAIDAction.expand.rawValue:
             try handleMRAIDCommandExpand(mraidCommand, originURL: url)
         case MRAIDAction.resize.rawValue:
@@ -206,13 +206,21 @@ class MRAIDController: NSObject, ExposureChangeDelegate {
 
     // MARK: - MRAID commands
 
-    private func handleMRAIDCommandOpen(_ command: MRAIDCommand) throws {
+    // `webView` is the one that sent the command: the second part of an expanded ad has its own web view.
+    private func handleMRAIDCommandOpen(_ command: MRAIDCommand, webView: WebView) throws {
         guard let urlString = command.arguments.first else {
             throw MRAIDCommandError(message: "No arguments to MRAID.open()")
         }
 
         guard let url = NSURL.pbmURLWithoutEncoding(from: urlString) else {
             throw MRAIDCommandError(message: "Could not create URL from string: \(urlString)")
+        }
+
+        // The same check as for ordinary links.
+        guard webView.wasRecentlyTapped() else {
+            webView.MRAID_error("open() needs a tap by the user", action: MRAIDAction.open.rawValue)
+            // The message is logged. It has no URL, because the URL's query can hold user data.
+            throw MRAIDCommandError(message: "MRAID.open() is blocked: the user has not recently tapped the ad")
         }
 
         Log.info("Attempting to MRAID.open() url \(urlString)")

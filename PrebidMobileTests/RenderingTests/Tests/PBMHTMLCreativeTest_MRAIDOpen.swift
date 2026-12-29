@@ -59,6 +59,7 @@ class PBMHTMLCreativeTest_MRAIDOpen: PBMHTMLCreativeTest_Base {
             return escapedTestURL
         })
         
+        self.mockWebView.recordTapEvent(self.mockWebView.tapGestureRecognizer)
         for testURL in testURLs {
             self.htmlCreative.webView(self.mockWebView, receivedMRAIDLink:UtilitiesForTesting.getMRAIDURL("open/\(testURL)"))
         }
@@ -130,6 +131,7 @@ class PBMHTMLCreativeTest_MRAIDOpen: PBMHTMLCreativeTest_Base {
         
         UtilitiesForTesting.executeTestClosure({
             self.htmlCreative.setupView()
+            self.mockWebView.recordTapEvent(self.mockWebView.tapGestureRecognizer)
             self.htmlCreative.webView(self.mockWebView, receivedMRAIDLink:UtilitiesForTesting.getMRAIDURL("open/invalidscheme"))
         }, checkLogFor:["Could not determine URL scheme from url: invalidscheme"])
         
@@ -152,6 +154,7 @@ class PBMHTMLCreativeTest_MRAIDOpen: PBMHTMLCreativeTest_Base {
         
         self.htmlCreative.setupView()
         
+        self.mockWebView.recordTapEvent(self.mockWebView.tapGestureRecognizer)
         self.htmlCreative.webView(self.mockWebView, receivedMRAIDLink:UtilitiesForTesting.getMRAIDURL("open/http%3A%2F%2Fexample.com"))
         
         self.waitForExpectations(timeout: 1, handler: nil)
