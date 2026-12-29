@@ -20,7 +20,7 @@ import XCTest
 
 @_spi(PBMInternal) @testable import PrebidMobile
 
-// MARK: - The advertising ID and the location an MRAID ad gets
+// MARK: - The identifiers and the location an MRAID ad gets
 
 final class MRAIDUserDataTests: XCTestCase {
 
@@ -69,6 +69,23 @@ final class MRAIDUserDataTests: XCTestCase {
 
         XCTAssertFalse(env.contains(advertisingID.uuidString), env)
         XCTAssertTrue(env.contains("ifa: ''"), env)
+    }
+
+    // MARK: App ID
+
+    func testAppIDIsTheBundleIdentifier() {
+        let env = makeWebView().buildMraidEnvObject(bundle: MockBundle())
+
+        XCTAssertTrue(env.contains("appId: 'Mock.Bundle.Identifier'"), env)
+    }
+
+    func testAppIDIsEmptyWithoutBundleIdentifier() {
+        let bundle = MockBundle()
+        bundle.mockBundleIdentifier = nil
+
+        let env = makeWebView().buildMraidEnvObject(bundle: bundle)
+
+        XCTAssertTrue(env.contains("appId: ''"), env)
     }
 
     // MARK: Location
