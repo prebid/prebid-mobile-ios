@@ -26,7 +26,9 @@ create_test_simulator "$PREBID_SIMULATOR_NAME-ReleaseMetrics"
 boot_test_simulator
 products="$work/build/Build/Products"
 for app in BaseApp CoreApp; do
-    xcrun simctl install "$SIMULATOR_ID" "$products/Release-iphonesimulator/$app.app"
+    # Bounded like the other simctl calls, so that a stalled CoreSimulator cannot hold the runner.
+    simulator_run_with_timeout 300 xcrun simctl install "$SIMULATOR_ID" \
+        "$products/Release-iphonesimulator/$app.app"
 done
 python3 scripts/release-metrics/measure.py "$products/Release-iphoneos" "$SIMULATOR_ID" "${1:-}" > "$work/report.md"
 cat "$work/report.md"

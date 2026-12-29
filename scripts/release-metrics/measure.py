@@ -7,8 +7,18 @@ import statistics
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 LAUNCHES = 20
+# The probe asks for a main-queue turn 1 second after initialization returns. If the turn comes
+# later than this many seconds, the main thread was blocked. Android reports an app as not
+# responding after the same time. A lower limit also counts the delays of a busy host.
+RESPONSE_LIMIT = 5
+
+
+class Startup(NamedTuple):
+    synchronous: float  # milliseconds until initializeSDK returns
+    queued: float  # milliseconds of main-queue work that initialization leaves behind
 
 
 def binary_size(app):
@@ -19,7 +29,8 @@ def binary_size(app):
 
 
 def simulator_description(udid):
-    devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "-j"]))["devices"]
+    listing = subprocess.check_output(["xcrun", "simctl", "list", "devices", "-j"], timeout=60)
+    devices = json.loads(listing)["devices"]
     for runtime, entries in devices.items():
         for device in entries:
             if device["udid"] == udid:
@@ -39,17 +50,21 @@ def run_app(udid, app):
 
 def launch(udid, version):
     result = run_app(udid, "CoreApp")
-    match = re.search(r"^PREBID_READY (\S+) ([1-9][0-9]*)$", result.stdout, re.MULTILINE)
+    match = re.search(r"^PREBID_READY (\S+) ([1-9][0-9]*) ([0-9]+) ([0-9]+)$", result.stdout, re.MULTILINE)
     if result.returncode or not match:
         print(result.stdout, result.stderr, file=sys.stderr)
         return None
     if version and match[1] != version:
         raise ValueError(f"Measured SDK {match[1]} does not match release {version}")
-    return int(match[2]) / 1_000_000
+    synchronous, queued, response = (int(match[index]) / 1_000_000 for index in (2, 3, 4))
+    if response > RESPONSE_LIMIT * 1000:
+        print(f"The main thread responded after {response:.0f} ms", file=sys.stderr)
+        return None
+    return Startup(synchronous, queued)
 
 
 def report(added_bytes, attempts, simulator, xcode):
-    samples = [duration for duration in attempts if duration is not None]
+    samples = [startup for startup in attempts if startup is not None]
     if added_bytes <= 0 or not samples:
         raise ValueError("Cannot report an empty size delta or zero successful launches")
     return f"""## iOS core SDK measurements
@@ -57,12 +72,14 @@ def report(added_bytes, attempts, simulator, xcode):
 | Metric | Result |
 | --- | --- |
 | Added binary size (arm64 Release, including OM SDK) | {added_bytes / 2**20:.2f} MiB ({added_bytes:,} bytes) |
-| Synchronous SDK startup (median of successful launches) | {statistics.median(samples):.2f} ms |
-| Startup stability (initialized and responsive after 1 second) | {len(samples)}/{len(attempts)} launches |
+| Synchronous SDK startup (median of successful launches) | {statistics.median(s.synchronous for s in samples):.2f} ms |
+| Main-thread work queued by SDK startup (median of successful launches) | {statistics.median(s.queued for s in samples):.2f} ms |
+| Startup stability (initialized, main thread responsive within {RESPONSE_LIMIT} seconds) | {len(samples)}/{len(attempts)} launches |
 
 Size compares uncompressed binaries of the same app with and without the core Swift package. Adapters are excluded.
 Each launch used a new process on the {simulator} simulator ({xcode}, {platform.machine()} host).
-Timing covers first SDK access through the return of `initializeSDK` with the server status check disabled.
+Synchronous startup covers first SDK access through the return of `initializeSDK` with the server status check disabled.
+Queued work runs on the main thread right after that. It includes the web view that reads the user agent, which the SDK creates on the first launch after an install or an iOS update.
 This startup check does not measure production crash rates.
 """
 
@@ -74,17 +91,17 @@ def measure_startup(udid, version):
         raise RuntimeError(f"Baseline app failed to launch: {baseline.stdout} {baseline.stderr}")
     attempts = []
     for number in range(1, LAUNCHES + 1):
-        duration = launch(udid, version)
-        outcome = f"{duration:.3f} ms" if duration is not None else "failed"
+        startup = launch(udid, version)
+        outcome = f"{startup.synchronous:.3f} ms, then {startup.queued:.3f} ms queued" if startup else "failed"
         print(f"Launch {number}/{LAUNCHES}: {outcome}", file=sys.stderr)
-        attempts.append(duration)
+        attempts.append(startup)
     return attempts
 
 
 def main(products, udid, version):
     added_bytes = binary_size(products / "CoreApp.app") - binary_size(products / "BaseApp.app")
     simulator = simulator_description(udid)
-    xcode = subprocess.check_output(["xcodebuild", "-version"], text=True).splitlines()[0]
+    xcode = subprocess.check_output(["xcodebuild", "-version"], text=True, timeout=60).splitlines()[0]
     print(report(added_bytes, measure_startup(udid, version), simulator, xcode))
 
 

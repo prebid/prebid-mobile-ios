@@ -37,8 +37,13 @@ jobs:
             metrics:
               - 'scripts/measureRelease.sh'
               - 'scripts/release-metrics/**'
+              - 'scripts/simulator.sh'
               - 'scripts/syncSPM.sh'
+              - 'PrebidMobile/Package.swift'
               - '.github/workflows/SPM.yml'
+              - '.github/workflows/PR_checks_jobs.yml'
+              - '.github/actions/select-xcode/**'
+              - '.xcode-version'
             adapters:
               - 'EventHandlers/**'
               - 'PrebidMobile/**'
@@ -100,6 +105,7 @@ jobs:
         run: ./scripts/verifySPM.sh
       - name: Check release measurements
         if: needs.select.outputs.metrics == 'true'
+        timeout-minutes: 35
         run: |
           python3 -B -m unittest discover -s scripts/release-metrics
           ./scripts/measureRelease.sh

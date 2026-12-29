@@ -9,9 +9,9 @@
 #
 # create_test_simulator installs an EXIT trap that deletes the simulator, and every simctl call
 # handles SIGINT, SIGTERM and SIGHUP while it runs. A sourcing script must not set its own traps
-# for EXIT or for those signals. The callers use create_test_simulator and boot_test_simulator;
-# every other function and variable here starts with simulator_ or SIMULATOR_, so that it cannot
-# clash with a caller's names.
+# for EXIT or for those signals. The callers use create_test_simulator, boot_test_simulator and,
+# for their own simctl calls, simulator_run_with_timeout; every other function and variable here
+# starts with simulator_ or SIMULATOR_, so that it cannot clash with a caller's names.
 
 PREBID_SIMULATOR_NAME="${PREBID_SIMULATOR_NAME:-iPhone-17-Pro-PrebidMobile}"
 PREBID_SIMULATOR_DEVICE_TYPE="${PREBID_SIMULATOR_DEVICE_TYPE:-com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro}"
