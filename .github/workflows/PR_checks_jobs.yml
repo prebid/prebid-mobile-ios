@@ -16,6 +16,7 @@ jobs:
     outputs:
       full: ${{ steps.select.outputs.full }}
       adapters: ${{ steps.changes.outputs.adapters }}
+      metrics: ${{ steps.changes.outputs.metrics }}
 
     steps:
       - name: Select checks for this pull request
@@ -33,6 +34,11 @@ jobs:
         uses: dorny/paths-filter@v3
         with:
           filters: |
+            metrics:
+              - 'scripts/measureRelease.sh'
+              - 'scripts/release-metrics/**'
+              - 'scripts/syncSPM.sh'
+              - '.github/workflows/SPM.yml'
             adapters:
               - 'EventHandlers/**'
               - 'PrebidMobile/**'
@@ -82,6 +88,7 @@ jobs:
 
   verify-spm-demo:
     name: Verify SPM Consumer Demo
+    needs: select
     runs-on: macos-26
 
     steps:
@@ -91,6 +98,12 @@ jobs:
         uses: ./.github/actions/select-xcode
       - name: Build consumer against candidate packages
         run: ./scripts/verifySPM.sh
+      - name: Check release measurements
+        if: needs.select.outputs.metrics == 'true'
+        run: |
+          python3 -B -m unittest discover -s scripts/release-metrics
+          ./scripts/measureRelease.sh
+          cat .build/release-metrics/report.md >> "$GITHUB_STEP_SUMMARY"
 
   build-development-apps:
     name: Build Demo and Internal Apps
