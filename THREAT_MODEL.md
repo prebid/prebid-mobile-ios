@@ -9,10 +9,10 @@ Prebid Mobile iOS is a header bidding SDK, a library inside a publisher's iOS ap
   - `AdTypes/Video/`: VAST documents and wrapper chains.
   - `AdTypes/AdView/`, `AdTypes/MRAIDCommand.swift`: web view setup, MRAID commands, video playback and clicks.
   - `Utilities/DeepLinkPlus.swift`, `Utilities/DeepLinkPlusHelper.swift`, `Prebid/PBMCore/SafariVCOpener.swift`: click URLs, deep links and the in-app browser.
-  - `Networking/`, `ServerSideConfiguration/`: requests, downloads, and the cache of the scripts below.
+  - `Networking/`, `ServerSideConfiguration/`: requests, downloads, and how the scripts below are loaded.
 - `AdUnits/Native/`, `TrackerManager.swift` and `Addendum/` under `PrebidMobile/Swift/`: native ads, trackers, and the helpers that look for a Prebid ad inside the ad server's own web views.
 - `EventHandlers/`: the connection to the ad server SDKs.
-- `js/`: `mraid.js` and the Open Measurement script. The SDK downloads them and runs them in ad web views, so they are production code.
+- `js/`: `mraid.js` and the Open Measurement service script. The SDK downloads `mraid.js`. Depending on the SDK version, it downloads the Open Measurement script from here or ships with its own copy. Both scripts run with the ads, so they are production code.
 - `Package.swift`, `scripts/`, `.github/`: build and release integrity.
 
 `Example/`, `InternalTestApp/`, `tools/` and tests are not in scope. The ad server SDKs, the Open Measurement SDK, WebKit and Prebid Server are separate systems. How this repository handles their data is in scope.
@@ -30,7 +30,7 @@ Prebid Mobile iOS is a header bidding SDK, a library inside a publisher's iOS ap
 
 **The app is trusted.** This covers everything it passes to the SDK: configuration, targeting, the Prebid Server address, user IDs and plugin renderers. The consent values that the app's consent platform stores are trusted too.
 
-**The ad server SDKs and the scripts in `js/` are trusted.**
+**The ad server SDKs and the scripts in `js/` are trusted**, including any copy that ships with the SDK.
 
 **Everything that comes from a bidder or advertiser is untrusted.** The Prebid Server that the publisher chose is honest, but it relays bidder content, so its response is untrusted as well:
 
@@ -67,7 +67,7 @@ The SDK needs UIKit and WebKit, so it builds as a whole only with Xcode on macOS
 
 - Anything that needs a hostile app, hostile publisher configuration or a jailbroken device.
 - What an ad does inside its own web view: its scripts, its network requests, and misleading content.
-- False impressions, clicks or viewability that an ad reports about itself.
+- False impressions, clicks or viewability that an ad reports about itself. This covers ads that cheat, not bugs in how the SDK measures. A missing, early or repeated impression, or wrong viewability, is a product bug: it isn't a security finding by itself, so please report it as a normal public issue.
 - Cleartext `http` requests that the app's App Transport Security settings allow.
 - Public identifiers in requests, such as account, configuration and ad unit IDs.
 - Bugs in the ad server SDKs, the Open Measurement SDK, WebKit, Prebid Server and third-party dependencies, unless this repository causes them or fails to contain them.
