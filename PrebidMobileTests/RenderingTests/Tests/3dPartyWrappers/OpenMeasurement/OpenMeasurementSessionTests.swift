@@ -15,6 +15,7 @@
 
 import XCTest
 import WebKit
+import OMSDK_Prebidorg
 
 @testable import PrebidMobile
 
@@ -63,5 +64,41 @@ class OpenMeasurementSessionTests: XCTestCase {
 
         XCTAssertTrue((Log.getLogFileAsString() ?? "").contains("‼️"))
         withExtendedLifetime(webView) {}
+    }
+
+    private func makeRealNativeSession() throws -> OpenMeasurementSession {
+        let libraryManager = MockPrebidJSLibraryManager()
+        libraryManager.omsdkScript = "{}"
+        let wrapper = OpenMeasurementWrapper()
+        wrapper.libraryManager = libraryManager
+
+        let resource = VideoVerificationResource()
+        resource.url = "https://example.com/omid.js"
+        let verificationParameters = VideoVerificationParameters()
+        verificationParameters.verificationResources.append(resource)
+
+        let session = wrapper.initializeNativeVideoSession(UIView(), verificationParameters: verificationParameters)
+        return try XCTUnwrap(session as? OpenMeasurementSession)
+    }
+
+    /// `finish()` leaves work on OM SDK's own queue, and `stop()` releases the session before that work runs. OM SDK
+    /// 1.6.14 crashed there. It is a race, so repeat it.
+    func testStopReleasesTheFinishedNativeSessionWithoutACrash() throws {
+        for _ in 0..<50 {
+            weak var omidSession: OMIDPrebidorgAdSession?
+
+            try autoreleasepool {
+                let session = try makeRealNativeSession()
+                omidSession = session.session
+                XCTAssertNotNil(omidSession)
+                session.start()
+                session.stop()
+            }
+
+            XCTAssertNil(omidSession, "stop() must release the finished OMID session")
+        }
+
+        // Give the queued work of the last sessions time to run.
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
     }
 }

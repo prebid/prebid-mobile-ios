@@ -22,7 +22,8 @@ let package = Package(
                 "PrebidMobileOMSDK",
             ],
             path: "PrebidMobile",
-            sources: ["Swift"]
+            sources: ["Swift"],
+            resources: [.copy("Resources/omsdk.js")]
         ),
         .binaryTarget(
             name: "PrebidMobileOMSDK",

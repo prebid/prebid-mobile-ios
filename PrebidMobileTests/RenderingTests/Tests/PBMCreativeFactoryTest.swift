@@ -21,7 +21,7 @@ class PBMCreativeFactoryTest: XCTestCase {
     
     override func setUp() {
         super.setUp()
-        PrebidJSLibraryManager.shared.downloadLibraries()
+        PrebidJSLibraryManager.shared.prepareLibraries()
     }
     
     func testNoCreativeModelsFactoryFail() {
