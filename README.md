@@ -23,6 +23,8 @@ To [add the Prebid Mobile SDK package dependency](https://developer.apple.com/do
 
 See the [release notes](https://github.com/prebid/prebid-mobile-ios/releases) for the core SDK's added binary size, initialization time and startup stability check. The [measurement guide](docs/release-metrics.md) explains how to interpret and reproduce the results.
 
+The SDK now waits for location updates by default. To include a cached location in early bids when available, set `Prebid.shared.readsCachedLocationOnStart = true` before initialization or access to `locationUpdatesEnabled`. This can block the main thread. See [startup behavior](docs/release-metrics.md#what-publishers-should-expect) for the user-agent and location trade-offs.
+
 ## CocoaPods and Carthage
 
 Version `3.4.1` is the last one published to CocoaPods trunk (`PrebidMobile`, `PrebidMobileGAMEventHandlers`, `PrebidMobileAdMobAdapters`, `PrebidMobileMAXAdapters`) and the last Carthage tag (`3.4.1-carthage`). These versions stay installable, but later versions are available only through SPM. See [#1379](https://github.com/prebid/prebid-mobile-ios/issues/1379) for the decision.

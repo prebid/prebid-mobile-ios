@@ -18,44 +18,107 @@ import WebKit
 @objc(PBMUserAgentService) @objcMembers
 public class UserAgentService: NSObject {
     
-    public static let shared = UserAgentService()
-    
-    public private(set) lazy var userAgent: String = store.userAgent ?? ""
-    
-    private var store: UserAgentPersistence
-    private var webViews = [WKWebView]()
+    public static let shared: UserAgentService = {
+        let service = UserAgentService()
+        service.prewarmAfterFirstFrame()
+        return service
+    }()
 
-    required init(store: UserAgentPersistence? = nil) {
-        self.store = store ?? UserAgentDefaults()
-        super.init()
-        fetchUserAgent()
+    // A cache hit completes synchronously on the caller's thread. WebKit and the
+    // list of waiting callers stay on the main queue, including on a cache miss.
+    private let lock = NSLock()
+    private var cachedUserAgent: String
+    public var userAgent: String {
+        lock.withLock { cachedUserAgent }
     }
-    
-    func fetchUserAgent(completion: ((String) -> Void)? = nil) {
-        // user agent has been already generated
-        guard userAgent.isEmpty else {
-            completion?(userAgent)
+
+    private var store: UserAgentPersistence
+    private let readUserAgent: (@escaping (String?) -> Void) -> Void
+    // nil means idle. A prewarm in progress has an empty list until the first bid.
+    private var waiting: [(String) -> Void]?
+    private var displayLink: CADisplayLink?
+    private var sawFirstTick = false
+
+    required init(
+        store: UserAgentPersistence = UserAgentDefaults(),
+        readUserAgent: @escaping (@escaping (String?) -> Void) -> Void = UserAgentService.readFromWebKit
+    ) {
+        self.store = store
+        self.cachedUserAgent = store.userAgent ?? ""
+        self.readUserAgent = readUserAgent
+        super.init()
+    }
+
+    func prewarmAfterFirstFrame() {
+        guard userAgent.isEmpty else { return }
+        DispatchQueue.main.async {
+            guard self.userAgent.isEmpty, self.waiting == nil, self.displayLink == nil else { return }
+            let link = CADisplayLink(target: self, selector: #selector(self.displayTick))
+            self.displayLink = link
+            self.sawFirstTick = false
+            link.add(to: .main, forMode: .default)
+        }
+    }
+
+    // A display link fires before drawing. Give the app a refresh interval to
+    // present its first frame before starting WebKit. A bid can start it sooner.
+    @objc private func displayTick() {
+        guard sawFirstTick else {
+            sawFirstTick = true
             return
         }
-        
+        startOrJoinLookup(completion: nil)
+    }
+
+    func fetchUserAgent(completion: @escaping (String) -> Void) {
+        let cached = userAgent
+        guard cached.isEmpty else {
+            completion(cached)
+            return
+        }
+
         DispatchQueue.main.async {
-            let webView = WKWebView()
-            self.webViews.append(webView)
-            webView.evaluateJavaScript("navigator.userAgent") { [weak self] result, error in
-                guard let self = self else { return }
-                
-                if let error {
-                    Log.error(error.localizedDescription)
-                }
-                
-                if let result = result, self.userAgent.isEmpty  {
-                    self.userAgent = "\(result)"
-                    store.userAgent = self.userAgent
-                }
-                
-                self.webViews.removeAll(where: { $0 == webView })
-                
-                completion?(self.userAgent)
+            self.startOrJoinLookup(completion: completion)
+        }
+    }
+
+    private func startOrJoinLookup(completion: ((String) -> Void)?) {
+        displayLink?.invalidate()
+        displayLink = nil
+
+        // Another lookup may have completed while this call was queued.
+        let cached = userAgent
+        guard cached.isEmpty else {
+            completion?(cached)
+            return
+        }
+
+        if waiting != nil {
+            if let completion { waiting?.append(completion) }
+            return
+        }
+        waiting = completion.map { [$0] } ?? []
+
+        readUserAgent { result in
+            if let result, !result.isEmpty {
+                self.lock.withLock { self.cachedUserAgent = result }
+                self.store.userAgent = result
+            }
+
+            // Clear the list before calling out so a failed lookup can be retried.
+            let callbacks = self.waiting ?? []
+            self.waiting = nil
+            let value = self.userAgent
+            callbacks.forEach { $0(value) }
+        }
+    }
+
+    private static func readFromWebKit(completion: @escaping (String?) -> Void) {
+        let webView = WKWebView()
+        webView.evaluateJavaScript("navigator.userAgent") { result, error in
+            if let error { Log.error(error.localizedDescription) }
+            withExtendedLifetime(webView) {
+                completion(result as? String)
             }
         }
     }

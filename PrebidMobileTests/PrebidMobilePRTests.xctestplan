@@ -94,7 +94,6 @@
         "InternalUserConsentDataManagerTests\/testUSPrivacy_NoOptOut()",
         "InternalUserConsentDataManagerTests\/testUSPrivacy_NotASubject()",
         "InternalUserConsentDataManagerTests\/testUSPrivacy_Unset()",
-        "LocationManagerTest",
         "LocationManagerTest\/testConcurrentLocationPropertyAccessDoesNotCrash()",
         "LocationManagerTest\/testCoordinatesAreInitiallyInvalid()",
         "LocationManagerTest\/testCoordinatesAreValid()",
