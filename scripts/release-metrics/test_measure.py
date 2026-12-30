@@ -109,3 +109,13 @@ class ReleaseMetricsTests(unittest.TestCase):
         report = first_bid.measure_first_bid("sim", run_app, pairs=2)
         self.assertIn("| Cold | 1.20 ms | 1/2 |", report)
         self.assertIn("| Cached | 1.20 ms | 0/2 |", report)
+
+    @patch("first_bid.sys.stderr")
+    def test_all_cold_bids_timing_out_cannot_produce_a_latency(self, stderr):
+        def run_app(udid, app, cache, flag, port):
+            marker = "cold timeout 2000000000" if cache == "--cold" else "cached ok 12300000"
+            return subprocess.CompletedProcess([], 0, f"PREBID_BID {marker}", "")
+
+        report = first_bid.measure_first_bid("sim", run_app, pairs=1)
+        self.assertIn("| Cold | No completed bids | 1/1 |", report)
+        self.assertIn("| Cached | 12.30 ms | 0/1 |", report)

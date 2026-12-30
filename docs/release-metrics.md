@@ -31,9 +31,11 @@ adapters, mediation SDKs and application-specific integration code.
   deferred to a later display refresh. A reduction here does not imply the same
   reduction in total work, launch time or time to first ad.
 - **Cold and cached** describe the user agent. Each of 20 pairs starts two
-  fresh processes. The first clears the probe app's settings to simulate a new
-  installation or an iOS update. The second reuses the user agent saved by the
-  first. The probe checks the actual value as soon as initialization returns.
+  fresh processes. Both clear the probe app's settings. The first leaves the
+  cache empty. The second seeds the same OS-specific user-agent fixture as
+  the unit tests before the timer starts. This isolates cache hits from WebKit
+  callbacks that may still be pending when the preceding process exits.
+  The probe checks the actual cache state as soon as initialization returns.
   A mismatched cache state counts as an unsuccessful sample for the requested
   group. Each group has its own medians and success count.
 - **Startup stability** counts how many processes in each group initialize
@@ -76,7 +78,8 @@ on the Mac's loopback interface checks that the OpenRTB `device.ua` matches
 the nonempty HTTP user agent and returns HTTP 204. The table shows the median
 time from fetch to the no-bid callback and the timeout count. It excludes
 banner construction, real auction latency and creative rendering. Timeouts
-do not contribute to the median. These samples never enter release notes.
+do not contribute to the median. If all requests time out, the report shows
+no duration for that group. These samples never enter release notes.
 
 ## Reproduce a release
 

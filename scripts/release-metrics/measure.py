@@ -61,6 +61,8 @@ def launch(udid, version, cache="cold"):
     if match[2] != cache:
         print(f"Expected {cache} user agent, observed {match[2]}", file=sys.stderr)
         return None
+    if cache == "cold" and "PREBID_PREWARM false" in result.stdout.splitlines():
+        print("User agent still pending at the responsiveness check", file=sys.stderr)
     synchronous, queued, response = (int(match[index]) / 1_000_000 for index in (3, 4, 5))
     if response > RESPONSE_LIMIT * 1000:
         print(f"The main thread responded after {response:.0f} ms", file=sys.stderr)
@@ -90,7 +92,7 @@ Size compares uncompressed binaries of the same app with and without the core Sw
 {table}
 
 Each launch used a new process on the {simulator} simulator ({xcode}, {platform.machine()} host).
-Cold launches clear the app settings. Cached launches reuse the saved user agent.
+Each launch clears app settings. Cached launches seed an OS-specific user agent before timing.
 Times are medians across successful launches. Synchronous startup covers first SDK access through the return of `initializeSDK` with the server status check disabled.
 The queue interval excludes deferred WebKit work and bidding. A successful launch initialized and responded on the main thread within {RESPONSE_LIMIT} seconds.
 This startup check does not measure production crash rates.

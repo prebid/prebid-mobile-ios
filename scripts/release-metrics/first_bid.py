@@ -51,7 +51,6 @@ def measure_first_bid(udid, run_app, pairs=5):
     rows = ["### Immediate first bid against a local HTTP 204 response",
             "", "| User agent | Median fetchDemand to no-bid callback | Timeouts |", "| --- | --- | --- |"]
     for cache, times in samples.items():
-        if not times:
-            raise ValueError(f"No successful {cache} bids")
-        rows.append(f"| {cache.capitalize()} | {statistics.median(times):.2f} ms | {timeouts[cache]}/{pairs} |")
+        latency = f"{statistics.median(times):.2f} ms" if times else "No completed bids"
+        rows.append(f"| {cache.capitalize()} | {latency} | {timeouts[cache]}/{pairs} |")
     return "\n".join(rows)

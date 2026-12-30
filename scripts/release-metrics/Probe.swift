@@ -10,8 +10,18 @@ struct Probe: App {
         var serverURL = "https://example.invalid/openrtb2/auction"
         #if targetEnvironment(simulator)
         let arguments = ProcessInfo.processInfo.arguments
-        if !arguments.contains("--cached"), let domain = Bundle.main.bundleIdentifier {
+        if let domain = Bundle.main.bundleIdentifier {
             UserDefaults.standard.removePersistentDomain(forName: domain)
+        }
+        // Match the fixture in SetupTests.seedUserAgent(). A process exits after
+        // the one-second check, potentially before its WebKit callback. Prepare
+        // each sample independently, outside the interval being measured.
+        if arguments.contains("--cached") {
+            let version = UIDevice.current.systemVersion
+            let agent = "Mozilla/5.0 (iPhone; CPU iPhone OS "
+                + version.replacingOccurrences(of: ".", with: "_")
+                + " like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
+            UserDefaults.standard.set([version: agent], forKey: "PBMUserAgentService_UserAgentStore")
         }
         let port = arguments.contains("--bid") ? arguments.last.flatMap { UInt16($0) } : nil
         if let port {
@@ -44,6 +54,7 @@ struct Probe: App {
         // A blocked main thread delays this block. measure.py checks how late it ran.
         DispatchQueue.main.asyncAfter(deadline: returned + 1) {
             let responded = nanoseconds(from: returned, to: .now())
+            print("PREBID_PREWARM \(!UserAgentService.shared.userAgent.isEmpty)")
             print("PREBID_READY \(Prebid.shared.version) \(cache) \(nanoseconds(from: start, to: returned)) \(queued) \(responded)")
             exit(EXIT_SUCCESS)
         }
