@@ -66,38 +66,39 @@ class OpenMeasurementSessionTests: XCTestCase {
         withExtendedLifetime(webView) {}
     }
 
-    /// `finish()` cancels the session's JS timers in a block on OM SDK's own queue, and OM SDK crashes in that block
-    /// when the session is already gone. `stop()` keeps the finished session for a second, then lets it go.
-    func testStopKeepsTheFinishedOMIDSessionForASecond() throws {
-        let webView = WKWebView()
-        weak var omidSession: OMIDPrebidorgAdSession?
+    private func makeRealNativeSession() throws -> OpenMeasurementSession {
+        let libraryManager = MockPrebidJSLibraryManager()
+        libraryManager.omsdkScript = "{}"
+        let wrapper = OpenMeasurementWrapper()
+        wrapper.libraryManager = libraryManager
 
-        try autoreleasepool {
-            let session = try makeRealSession(webView: webView)
-            omidSession = session.session
-            session.start()
-            session.stop()
-            XCTAssertNil(session.session)
-        }
+        let resource = VideoVerificationResource()
+        resource.url = "https://example.com/omid.js"
+        let verificationParameters = VideoVerificationParameters()
+        verificationParameters.verificationResources.append(resource)
 
-        XCTAssertNotNil(omidSession, "The finished OMID session must outlive stop()")
+        let session = wrapper.initializeNativeVideoSession(UIView(), verificationParameters: verificationParameters)
+        return try XCTUnwrap(session as? OpenMeasurementSession)
+    }
 
-        let retained = expectation(description: "The finished OMID session stays alive for at least 500 ms")
-        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(500)) { [weak omidSession] in
-            XCTAssertNotNil(omidSession, "The finished OMID session was released before 500 ms")
-            retained.fulfill()
-        }
+    /// `finish()` leaves work on OM SDK's own queue, and `stop()` releases the session before that work runs. OM SDK
+    /// 1.6.14 crashed there. It is a race, so repeat it.
+    func testStopReleasesTheFinishedNativeSessionWithoutACrash() throws {
+        for _ in 0..<50 {
+            weak var omidSession: OMIDPrebidorgAdSession?
 
-        let released = expectation(description: "The finished OMID session is released")
-        func check() {
-            if omidSession == nil {
-                released.fulfill()
-            } else {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: check)
+            try autoreleasepool {
+                let session = try makeRealNativeSession()
+                omidSession = session.session
+                XCTAssertNotNil(omidSession)
+                session.start()
+                session.stop()
             }
+
+            XCTAssertNil(omidSession, "stop() must release the finished OMID session")
         }
-        check()
-        wait(for: [retained, released], timeout: 5)
-        withExtendedLifetime(webView) {}
+
+        // Give the queued work of the last sessions time to run.
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
     }
 }
