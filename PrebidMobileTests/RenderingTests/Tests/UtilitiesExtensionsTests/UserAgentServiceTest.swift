@@ -112,3 +112,95 @@ class UserAgentServiceTest: XCTestCase {
         XCTAssert(userAgentService.userAgent.isEmpty == false)
     }
 }
+
+// These tests exercise startup and concurrent requests without launching WebKit.
+final class UserAgentStartupTests: XCTestCase {
+    func testCachedLookupCompletesInlineWithoutWebKit() {
+        let store = MockUserAgentPersistence()
+        store.userAgent = "cached"
+        let service = UserAgentService(store: store) { _ in XCTFail("Unexpected lookup") }
+        service.prewarmAfterFirstFrame()
+        var value: String?
+        service.fetchUserAgent { value = $0 }
+        XCTAssertEqual(value, "cached")
+    }
+
+    func testImmediateRequestsShareOneLookupAndCancelScheduledPrewarm() {
+        let store = MockUserAgentPersistence()
+        var lookups = 0
+        var finish: ((String?) -> Void)?
+        let service = UserAgentService(store: store) { completion in
+            XCTAssertTrue(Thread.isMainThread)
+            lookups += 1
+            finish = completion
+        }
+        let checked = expectation(description: "All callers completed")
+        var results: [String] = []
+        service.prewarmAfterFirstFrame()
+        service.prewarmAfterFirstFrame()
+        DispatchQueue.main.async {
+            // The initialization queue has drained but no display refresh has run.
+            XCTAssertEqual(lookups, 0)
+        }
+        for _ in 0..<3 {
+            service.fetchUserAgent { results.append($0) }
+        }
+        DispatchQueue.main.async {
+            XCTAssertEqual(lookups, 1)
+            XCTAssertTrue(results.isEmpty)
+            finish?("agent")
+            finish = nil
+            XCTAssertEqual(results, ["agent", "agent", "agent"])
+            XCTAssertEqual(store.userAgent, "agent")
+            XCTAssertEqual(service.userAgent, "agent")
+            checked.fulfill()
+        }
+        wait(for: [checked], timeout: 2)
+    }
+
+    func testFailureReleasesWaitersAndAllowsRetryFromCallback() {
+        let store = MockUserAgentPersistence()
+        var lookups = 0
+        let service = UserAgentService(store: store) { completion in
+            lookups += 1
+            let value = lookups == 1 ? nil : "retry"
+            DispatchQueue.main.async { completion(value) }
+        }
+        let done = expectation(description: "Both failures and retry")
+        done.expectedFulfillmentCount = 3
+        service.fetchUserAgent { value in
+            XCTAssertEqual(value, "")
+            XCTAssertNil(store.userAgent)
+            done.fulfill()
+            service.fetchUserAgent { retry in
+                XCTAssertEqual(retry, "retry")
+                done.fulfill()
+            }
+        }
+        service.fetchUserAgent { value in
+            XCTAssertEqual(value, "")
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 2)
+        XCTAssertEqual(lookups, 2)
+        XCTAssertEqual(store.userAgent, "retry")
+    }
+
+    func testQueuedCallRechecksCacheAfterLookupFinishes() {
+        var lookups = 0
+        let service = UserAgentService(store: MockUserAgentPersistence()) { completion in
+            lookups += 1
+            completion("agent")
+        }
+        let done = expectation(description: "Both requests completed")
+        done.expectedFulfillmentCount = 2
+        for _ in 0..<2 {
+            service.fetchUserAgent { value in
+                XCTAssertEqual(value, "agent")
+                done.fulfill()
+            }
+        }
+        wait(for: [done], timeout: 2)
+        XCTAssertEqual(lookups, 1)
+    }
+}

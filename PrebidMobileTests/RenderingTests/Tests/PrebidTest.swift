@@ -102,7 +102,7 @@ class PrebidTest: XCTestCase {
     func testLocationValues() {
         let sdkConfiguration = Prebid.shared
         XCTAssertTrue(sdkConfiguration.locationUpdatesEnabled)
-        XCTAssertTrue(sdkConfiguration.readsCachedLocationOnStart)
+        XCTAssertFalse(sdkConfiguration.readsCachedLocationOnStart)
         sdkConfiguration.locationUpdatesEnabled = false
         XCTAssertFalse(sdkConfiguration.locationUpdatesEnabled)
     }

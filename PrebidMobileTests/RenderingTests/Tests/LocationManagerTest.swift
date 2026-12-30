@@ -32,7 +32,7 @@ class LocationManagerTest: XCTestCase {
     
     let expectationTimeout: TimeInterval = 1
 
-    private var initialReadsCachedLocationOnStart = true
+    private var initialReadsCachedLocationOnStart = false
 
     override func setUp() {
         super.setUp()
@@ -248,8 +248,8 @@ class LocationManagerTest: XCTestCase {
         PBMAssertEq(locationManager.coordinates.longitude, self.location.coordinate.longitude)
     }
     
-    func testCachedLocationIsReadOnSetupByDefault() {
-        XCTAssertTrue(Prebid.shared.readsCachedLocationOnStart)
+    func testCachedLocationIsReadOnSetupWhenEnabled() {
+        Prebid.shared.readsCachedLocationOnStart = true
 
         let mockCLLocationManager = MockCLLocationManagerRendering(enableLocationServices: true, authorizationStatus: .authorizedAlways)
         mockCLLocationManager.stubbedLocation = location
@@ -262,8 +262,8 @@ class LocationManagerTest: XCTestCase {
         PBMAssertEq(locationManager.coordinates.longitude, location.coordinate.longitude)
     }
 
-    func testCachedLocationIsNotReadWhenTheFlagIsOff() {
-        Prebid.shared.readsCachedLocationOnStart = false
+    func testDefaultWaitsForLocationUpdatesWithoutReadingTheCache() {
+        XCTAssertFalse(Prebid.shared.readsCachedLocationOnStart)
 
         let mockCLLocationManager = MockCLLocationManagerRendering(enableLocationServices: true, authorizationStatus: .authorizedAlways)
         mockCLLocationManager.stubbedLocation = location
@@ -272,12 +272,16 @@ class LocationManagerTest: XCTestCase {
 
         PBMAssertEq(mockCLLocationManager.locationReadCount, 0)
         XCTAssertNil(locationManager.location)
+
+        mockCLLocationManager.delegate?.locationManager?(CLLocationManager(), didUpdateLocations: [location])
+        XCTAssertEqual(locationManager.location, location)
     }
 
     // `setup(with:)` reads the flag when it runs, so turning it off after `LocationManager.shared`
     // exists still prevents the read. `shared` cannot be rebuilt per test, so the assertion is on a
     // manager that takes the same deferred-setup path.
     func testCachedLocationIsNotReadWhenTheFlagIsTurnedOffAfterTheSharedManagerExists() {
+        Prebid.shared.readsCachedLocationOnStart = true
         XCTAssertNotNil(LocationManager.shared)
 
         let mockCLLocationManager = MockCLLocationManagerRendering(enableLocationServices: true, authorizationStatus: .authorizedAlways)
@@ -293,6 +297,7 @@ class LocationManagerTest: XCTestCase {
     }
 
     func testCachedLocationIsNotReadWhenLocationUpdatesAreDisabled() {
+        Prebid.shared.readsCachedLocationOnStart = true
         let mockCLLocationManager = MockCLLocationManagerRendering(enableLocationServices: true, authorizationStatus: .authorizedAlways)
         mockCLLocationManager.stubbedLocation = location
 
