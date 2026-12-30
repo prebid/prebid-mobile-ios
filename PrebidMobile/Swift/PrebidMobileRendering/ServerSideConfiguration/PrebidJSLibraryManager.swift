@@ -48,13 +48,13 @@ class PrebidJSLibraryManager: NSObject {
     init(connection: PrebidServerConnection = .shared,
          bundledOMSDKScript: String? = PrebidJSLibraryManager.bundledOMSDKScript) {
         self.connection = connection
-        // The IAB script reports versions such as '1.6.14-iab699'. Keep it paired with the native SDK.
+        // The IAB script reports versions such as '1.6.15-iab715'. Keep it paired with the native SDK.
         let versionMarker = "'\(Self.omsdkReleaseVersion(from: OMIDPrebidorgSDK.versionString()))-iab"
         serviceScript = bundledOMSDKScript.flatMap { $0.contains(versionMarker) ? $0 : nil }
         super.init()
     }
 
-    /// The native OM SDK reports its version with the partner namespace, such as `1.6.14-Prebidorg`.
+    /// The native OM SDK reports its version with the partner namespace, such as `1.6.15-Prebidorg`.
     static func omsdkReleaseVersion(from nativeVersionString: String) -> String {
         nativeVersionString.components(separatedBy: "-").first ?? nativeVersionString
     }

@@ -47,8 +47,8 @@ class PrebidJSLibraryManagerTests: XCTestCase {
 
     /// The native SDK adds the partner namespace to its version, and the service script does not.
     func testOMSDKReleaseVersionDropsPartnerNamespace() {
-        XCTAssertEqual(PrebidJSLibraryManager.omsdkReleaseVersion(from: "1.6.14-Prebidorg"), "1.6.14")
-        XCTAssertEqual(PrebidJSLibraryManager.omsdkReleaseVersion(from: "1.6.14"), "1.6.14")
+        XCTAssertEqual(PrebidJSLibraryManager.omsdkReleaseVersion(from: "1.6.15-Prebidorg"), "1.6.15")
+        XCTAssertEqual(PrebidJSLibraryManager.omsdkReleaseVersion(from: "1.6.15"), "1.6.15")
         XCTAssertEqual(PrebidJSLibraryManager.omsdkReleaseVersion(from: Prebid.shared.omsdkVersion) + "-Prebidorg",
                        Prebid.shared.omsdkVersion)
     }
